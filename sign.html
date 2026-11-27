@@ -144,7 +144,7 @@
         fd.append("_captcha", "false");
         fd.append("Formulardaten", textSummary);
         fd.append("attachment", blob, "Unterschrift_" + (p.get('t4') || "Kunde") + ".png");
-        const endpoint = ["https://", "formsubmit", ".co/", zielEmail].join("");
+        const endpoint = ["https://", "formsubmit", ".co/ajax/", zielEmail].join("");
         try {
           const res = await fetch(endpoint, { method: "POST", body: fd });
           if(res.ok) finish();
@@ -172,6 +172,7 @@
 </script>
 </body>
 </html>
+
 
 
 
