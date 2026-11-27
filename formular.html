@@ -1,0 +1,265 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>PTH Formular-Zentrale</title>
+<style>
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { margin: 0; display: flex; background: #e2e8f0; color: #1e293b; height: 100vh; overflow: hidden; }
+  .links { width: 410px; min-width: 410px; background: #fff; padding: 15px; height: 100vh; overflow-y: auto; border-right: 2px solid #cbd5e1; }
+  .rechts { flex: 1; padding: 25px; display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; height: 100vh; }
+  .blatt { width: 210mm; min-height: 297mm; background: #fff; padding: 15mm 20mm; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative; color: #000; }
+  .btn { width: 100%; padding: 11px; color: #fff; border: none; border-radius: 5px; font-size: 14px; font-weight: bold; cursor: pointer; margin-bottom: 8px; }
+  details { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px; margin-bottom: 8px; padding: 7px 10px; }
+  summary { font-weight: bold; font-size: 12px; color: #0f2942; cursor: pointer; }
+  .sec { padding-top: 8px; border-top: 1px solid #e2e8f0; margin-top: 6px; }
+  label { font-weight: bold; font-size: 11px; display: block; margin-bottom: 2px; color: #475569; }
+  input[type="text"], input[type="file"], select { width: 100%; padding: 6px; margin-bottom: 6px; border: 1px solid #94a3b8; border-radius: 4px; font-size: 12px; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .g3 { display: grid; grid-template-columns: 1.2fr 1.5fr 0.7fr; gap: 5px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f2942; padding-bottom: 10px; margin-bottom: 20px; gap: 10px; }
+  .logo-box { min-width: 50px; display: flex; align-items: center; }
+  .logo-box img { max-width: 150px; object-fit: contain; display: none; }
+  .comp-mid { flex: 1; text-align: center; }
+  .comp-mid strong { font-size: 15px; color: #0f2942; display: block; margin-bottom: 2px; }
+  .comp-mid span { font-size: 11px; color: #334155; display: block; line-height: 1.35; }
+  h1 { text-align: center; font-size: 20px; margin: 8px 0 4px 0; }
+  h2.sub { text-align: center; font-size: 14px; margin: 0 0 22px 0; color: #1e293b; }
+  .linie { display: inline-block; border-bottom: 1px dotted #000; min-width: 135px; text-align: center; font-weight: bold; padding: 0 5px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  th { font-size: 11px; color: #555; text-align: left; padding-bottom: 4px; font-weight: normal; }
+  td { border-bottom: 1px solid #000; padding: 8px 4px 4px 4px; text-align: left; height: 26px; }
+  td.val { font-weight: bold; }
+  .chk-line { display: flex; align-items: center; margin-bottom: 7px; font-size: 13px; }
+  .chk-lbl { width: 220px; }
+  .box { width: 15px; height: 15px; border: 1.5px solid #000; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; }
+  .sign-area { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 65px; }
+  .sign-col { width: 40%; border-top: 1px solid #000; padding-top: 5px; font-size: 12px; position: relative; }
+  .sign-val { position: absolute; top: -21px; left: 4px; font-weight: bold; font-size: 13px; }
+  .footer { position: absolute; bottom: 12mm; left: 20mm; right: 20mm; border-top: 1px solid #cbd5e1; padding-top: 6px; font-size: 10px; color: #475569; text-align: center; }
+  @media print {
+    body { background: #fff; height: auto; overflow: visible; display: block; }
+    .links { display: none !important; }
+    .rechts { padding: 0; height: auto; overflow: visible; display: block; }
+    .blatt { box-shadow: none; width: 100%; min-height: auto; padding: 14mm 18mm; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="links">
+  <button class="btn" style="background:#16a34a;" onclick="window.print()">🖨️ Als PDF speichern / drucken</button>
+  <button class="btn" style="background:#0f2942;" onclick="openQr()">📱 QR-Code für Handy-Unterschrift</button>
+
+  <details>
+    <summary>1. Logos (Oben Links & Rechts)</summary>
+    <div class="sec">
+      <label>Logo Links:</label><input type="file" accept="image/*" onchange="loadImg(this,'imgL','pth_l')">
+      <label>Höhe Links (px):</label><input type="text" id="hL" value="55" onkeyup="upd()">
+      <label>Logo Rechts:</label><input type="file" accept="image/*" onchange="loadImg(this,'imgR','pth_r')">
+      <label>Höhe Rechts (px):</label><input type="text" id="hR" value="55" onkeyup="upd()">
+    </div>
+  </details>
+
+  <details open>
+    <summary>2. Firmendaten & Empfänger-E-Mail</summary>
+    <div class="sec">
+      <label>Firma:</label><input type="text" id="f1" value="PTH Finanz- und Versicherungsservice GmbH" onkeyup="upd()">
+      <label>Straße & Nummer:</label><input type="text" id="f2" value="Wiener Neustädterstraße 7" onkeyup="upd()">
+      <label>PLZ & Ort:</label><input type="text" id="f3" value="2514 Traiskirchen" onkeyup="upd()">
+      <label>Telefon:</label><input type="text" id="f4" value="+43 2252 508747" onkeyup="upd()">
+      <label>Empfänger-E-Mail für Unterschriften:</label>
+      <select id="f5" onchange="upd()"></select>
+      <div style="display:flex; gap:4px; margin-bottom:6px;">
+        <input type="text" id="newMail" placeholder="Neue Mail hinzufügen..." style="margin-bottom:0;">
+        <button type="button" onclick="addMail()" style="padding:0 10px; background:#0f2942; color:#fff; border:none; border-radius:4px; cursor:pointer; font-weight:bold;">+</button>
+        <button type="button" onclick="delMail()" style="padding:0 8px; background:#dc2626; color:#fff; border:none; border-radius:4px; cursor:pointer;">🗑</button>
+      </div>
+    </div>
+  </details>
+
+  <details open>
+    <summary>3. Titel, Datum & Kennzeichen</summary>
+    <div class="sec">
+      <label>Haupttitel:</label><input type="text" id="t1" value="Wechselkennzeichen" onkeyup="upd()">
+      <label>Untertitel:</label><input type="text" id="t2" value="Freigabeansuchen – Vertragsauflösungsansuchen" onkeyup="upd()">
+      <div class="g2">
+        <div><label>Datum:</label><input type="text" id="t3" placeholder="Leer = Linie" onkeyup="upd()"></div>
+        <div><label>Kennzeichen:</label><input type="text" id="t4" placeholder="Leer = Linie" onkeyup="upd()"></div>
+      </div>
+    </div>
+  </details>
+
+  <details open>
+    <summary>4. Fahrzeuge (1 bis 3)</summary>
+    <div class="sec">
+      <label>1. Fahrzeug (neu) – Marke | FIN | kW:</label>
+      <div class="g3"><input type="text" id="c1m" placeholder="Marke" onkeyup="upd()"><input type="text" id="c1f" placeholder="FIN" onkeyup="upd()"><input type="text" id="c1k" placeholder="kW" onkeyup="upd()"></div>
+      <label>2. Fahrzeug (best.) – Marke | FIN | kW:</label>
+      <div class="g3"><input type="text" id="c2m" placeholder="Marke" onkeyup="upd()"><input type="text" id="c2f" placeholder="FIN" onkeyup="upd()"><input type="text" id="c2k" placeholder="kW" onkeyup="upd()"></div>
+      <label>3. Fahrzeug (best.) – Marke | FIN | kW:</label>
+      <div class="g3"><input type="text" id="c3m" placeholder="Marke" onkeyup="upd()"><input type="text" id="c3f" placeholder="FIN" onkeyup="upd()"><input type="text" id="c3k" placeholder="kW" onkeyup="upd()"></div>
+    </div>
+  </details>
+
+  <details open>
+    <summary>5. Versicherung & Ort/Datum</summary>
+    <div class="sec">
+      <label><input type="checkbox" id="k1" onchange="upd()"> Kfz-Kaskoversicherung stornieren</label>
+      <label><input type="checkbox" id="k2" onchange="upd()"> Kfz-Insassenunfallversicherung stornieren</label>
+      <label>Beauftragte Versicherung:</label><input type="text" id="v1" placeholder="Leer = Linie" onkeyup="upd()">
+      <label>Ort, Datum (unten links):</label><input type="text" id="o1" placeholder="z.B. Traiskirchen, 27.11.2026" onkeyup="upd()">
+    </div>
+  </details></div>
+<div class="rechts">
+  <div class="blatt">
+    <div class="top-bar">
+      <div class="logo-box"><img id="imgL" style="height:55px;"></div>
+      <div class="comp-mid">
+        <strong id="of1">PTH Finanz- und Versicherungsservice GmbH</strong>
+        <span id="of2">Wiener Neustädterstraße 7 · 2514 Traiskirchen</span>
+        <span id="of3">Tel: +43 2252 508747 · E-Mail: office@pth-service.at</span>
+      </div>
+      <div class="logo-box" style="justify-content:flex-end;"><img id="imgR" style="height:55px;"></div>
+    </div>
+
+    <h1 id="ot1">Wechselkennzeichen</h1>
+    <h2 class="sub" id="ot2">Freigabeansuchen – Vertragsauflösungsansuchen</h2>
+
+    <p style="line-height:1.8; font-size:13px;">Das am <span id="ot3" class="linie">&nbsp;</span> zugewiesene Wechselkennzeichen <span id="ot4" class="linie" style="min-width:185px;">&nbsp;</span> wird für folgende Fahrzeuge verwendet:</p>
+
+    <table>
+      <tr><th style="width:25px;"></th><th style="width:32%;">Art / Marke</th><th style="width:38%;">Fahrgestellnummer</th><th style="width:15%;">kW-Anzahl</th><th></th></tr>
+      <tr><td>1.</td><td class="val" id="oc1m"></td><td class="val" id="oc1f"></td><td class="val" id="oc1k"></td><td style="text-align:right;color:#334155;">(neu)</td></tr>
+      <tr><td>2.</td><td class="val" id="oc2m"></td><td class="val" id="oc2f"></td><td class="val" id="oc2k"></td><td style="text-align:right;color:#334155;">(bestehend)</td></tr>
+      <tr><td>3.</td><td class="val" id="oc3m"></td><td class="val" id="oc3f"></td><td class="val" id="oc3k"></td><td style="text-align:right;color:#334155;">(bestehend)</td></tr>
+    </table>
+
+    <p style="line-height:1.6; font-size:13px; margin-top:20px;">Ich beantrage, dass der für das oben angeführte Fahrzeug bzw. für die oben angeführten Fahrzeuge bestehende Vertrag mit dem Datum der Zuweisung des Wechselkennzeichens storniert wird.</p>
+
+    <p style="font-size:13px; margin:16px 0 8px 0;">Ich ersuche weiters um Stornierung der bestehenden</p>
+    <div class="chk-line"><span class="chk-lbl">Kfz-Kaskoversicherung</span><span class="box" id="ok1"></span></div>
+    <div class="chk-line"><span class="chk-lbl">Kfz-Insassenunfallversicherung</span><span class="box" id="ok2"></span></div>
+
+    <p style="line-height:1.8; font-size:13px; margin-top:20px;">Ich beauftrage die <span id="ov1" class="linie" style="min-width:185px;">&nbsp;</span> Versicherung die Vertragsauflösung bei meinem Vorversicherer zu veranlassen.</p>
+
+    <div class="sign-area">
+      <div class="sign-col"><div class="sign-val" id="oo1"></div>Ort, Datum</div>
+      <div class="sign-col">Unterschrift Versicherungsnehmer</div>
+    </div>
+
+    <div class="footer" id="ofoot">PTH Finanz- und Versicherungsservice GmbH · Wiener Neustädterstraße 7 · 2514 Traiskirchen</div>
+  </div>
+</div>
+
+<div id="qrModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); align-items:center; justify-content:center; z-index:999;">
+  <div style="background:#fff; padding:25px; border-radius:12px; text-align:center; max-width:340px;">
+    <h3 style="margin:0 0 8px 0; color:#0f2942;">📱 Mit Handy scannen</h3>
+    <p style="font-size:12px; color:#475569; margin:0 0 12px 0;">Kunde scannt diesen Code mit der Kamera und unterschreibt direkt am Smartphone.</p>
+    <img id="qrPic" style="width:220px; height:220px; border:1px solid #cbd5e1; padding:8px; border-radius:8px; display:block; margin:0 auto;">
+    <a id="qrHref" href="#" target="_blank" style="display:block; margin-top:10px; font-size:12px; color:#0f2942; font-weight:bold;">🔗 Direkt im Browser öffnen</a>
+    <button onclick="document.getElementById('qrModal').style.display='none'" style="margin-top:15px; width:100%; padding:10px; background:#e2e8f0; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Schließen</button>
+  </div>
+</div>
+
+<script>
+  const ids = ['hL','hR','f1','f2','f3','f4','f5','t1','t2','t3','t4','c1m','c1f','c1k','c2m','c2f','c2k','c3m','c3f','c3k','v1','o1'];
+  const g = id => document.getElementById(id).value;
+  let mailList = JSON.parse(localStorage.getItem('pth_mails')) || ["office@pth-service.at", "traiskirchen@pth-service.at", "zwoelfaxing@pth-service.at"];
+
+  function renderMails(selVal) {
+    const sel = document.getElementById('f5'); sel.innerHTML = '';
+    mailList.forEach(m => { const o = new Option(m, m); if(m === selVal) o.selected = true; sel.add(o); });
+  }
+  function addMail() {
+    const inp = document.getElementById('newMail'), val = inp.value.trim();
+    if(!val || !val.includes('@')) return alert("Bitte gültige E-Mail eingeben.");
+    if(!mailList.includes(val)) { mailList.push(val); localStorage.setItem('pth_mails', JSON.stringify(mailList)); }
+    inp.value = ''; renderMails(val); upd();
+  }
+  function delMail() {
+    if(mailList.length <= 1) return;
+    const cur = g('f5'); mailList = mailList.filter(m => m !== cur);
+    localStorage.setItem('pth_mails', JSON.stringify(mailList)); renderMails(mailList[0]); upd();
+  }
+
+  function upd() {
+    document.getElementById('imgL').style.height = (g('hL') || 55) + 'px';
+    document.getElementById('imgR').style.height = (g('hR') || 55) + 'px';
+    document.getElementById('of1').innerText = g('f1');
+    document.getElementById('of2').innerText = [g('f2'), g('f3')].filter(Boolean).join(' · ');
+    document.getElementById('of3').innerText = [g('f4') ? 'Tel: '+g('f4') : '', g('f5') ? 'E-Mail: '+g('f5') : ''].filter(Boolean).join(' · ');
+    document.getElementById('ofoot').innerText = [g('f1'), g('f2'), g('f3'), g('f4'), g('f5')].filter(Boolean).join(' · ');
+    document.getElementById('ot1').innerText = g('t1');
+    document.getElementById('ot2').innerText = g('t2');
+    document.getElementById('ot3').innerHTML = g('t3') || '&nbsp;';
+    document.getElementById('ot4').innerHTML = g('t4') || '&nbsp;';
+    ['1','2','3'].forEach(n => {
+      document.getElementById('oc'+n+'m').innerText = g('c'+n+'m');
+      document.getElementById('oc'+n+'f').innerText = g('c'+n+'f');
+      document.getElementById('oc'+n+'k').innerText = g('c'+n+'k');
+    });
+    document.getElementById('ok1').innerText = document.getElementById('k1').checked ? '✓' : '';
+    document.getElementById('ok2').innerText = document.getElementById('k2').checked ? '✓' : '';
+    document.getElementById('ov1').innerHTML = g('v1') || '&nbsp;';
+    document.getElementById('oo1').innerText = g('o1');
+    try {
+      const d = { k1: document.getElementById('k1').checked, k2: document.getElementById('k2').checked };
+      ids.forEach(i => d[i] = g(i));
+      localStorage.setItem('pth_final', JSON.stringify(d));
+    } catch(e) {}
+  }
+
+  function loadImg(inp, imgId, key) {
+    if (inp.files && inp.files[0]) {
+      const r = new FileReader();
+      r.onload = e => {
+        const img = document.getElementById(imgId); img.src = e.target.result; img.style.display = 'block';
+        try { localStorage.setItem(key, e.target.result); } catch(err) {}
+      };
+      r.readAsDataURL(inp.files[0]);
+    }
+  }
+
+  function openQr() {
+    const host = window.location.protocol === "file:" ? ("https://" + "magenta-trifle-1618e9.netlify.app") : window.location.origin; const base = host + "/sign.html";
+    const q = new URLSearchParams({
+      mail: g('f5'), f1: g('f1'), f2: [g('f2'), g('f3')].filter(Boolean).join(', '),
+      t1: g('t1'), t2: g('t2'), t3: g('t3'), t4: g('t4'),
+      c1: [g('c1m'), g('c1f'), g('c1k')].filter(Boolean).join(' | '),
+      c2: [g('c2m'), g('c2f'), g('c2k')].filter(Boolean).join(' | '),
+      c3: [g('c3m'), g('c3f'), g('c3k')].filter(Boolean).join(' | '),
+      k1: document.getElementById('k1').checked ? '1' : '0',
+      k2: document.getElementById('k2').checked ? '1' : '0',
+      v1: g('v1'), o1: g('o1')
+    });
+    const full = base + "?" + q.toString();
+    document.getElementById('qrHref').href = full;
+    const srv = ["https://", "quickchart", ".io/qr?size=250&text="].join("");
+    document.getElementById('qrPic').src = srv + encodeURIComponent(full);
+    document.getElementById('qrModal').style.display = 'flex';
+  }
+
+  try {
+    const s = JSON.parse(localStorage.getItem('pth_final'));
+    renderMails(s ? s.f5 : mailList[0]);
+    if (s) {
+      ids.forEach(i => { if (s[i] !== undefined) document.getElementById(i).value = s[i]; });
+      document.getElementById('k1').checked = !!s.k1;
+      document.getElementById('k2').checked = !!s.k2;
+    }
+    [['pth_l','imgL'],['pth_r','imgR']].forEach(p => {
+      const src = localStorage.getItem(p[0]);
+      if (src) { const img = document.getElementById(p[1]); img.src = src; img.style.display = 'block'; }
+    });
+  } catch(e) { renderMails(mailList[0]); }
+  upd();
+</script>
+</body>
+</html>
+
+</div>
+
+
+

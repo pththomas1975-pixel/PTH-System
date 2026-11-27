@@ -1,0 +1,101 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PTH Digitale Unterschrift</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; padding: 15px; background: #f1f5f9; color: #1e293b; }
+  .card { max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .head { border-bottom: 2px solid #0f2942; padding-bottom: 10px; margin-bottom: 15px; text-align: center; }
+  .head strong { color: #0f2942; font-size: 16px; display: block; }
+  .head span { font-size: 11px; color: #64748b; }
+  h1 { font-size: 18px; text-align: center; margin: 5px 0; }
+  h2 { font-size: 13px; text-align: center; color: #475569; margin: 0 0 15px 0; }
+  .box-data { background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; font-size: 13px; line-height: 1.6; margin-bottom: 15px; }
+  .pad-wrap { border: 2px dashed #0f2942; border-radius: 8px; background: #fff; touch-action: none; margin: 10px 0; }
+  canvas { width: 100%; height: 180px; display: block; }
+  .btns { display: flex; gap: 10px; margin-top: 12px; }
+  button { flex: 1; padding: 13px; border: none; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; }
+  .btn-clear { background: #e2e8f0; color: #334155; flex: 0.4; }
+  .btn-send { background: #16a34a; color: #fff; }
+  .success-msg { display: none; text-align: center; padding: 30px 10px; color: #16a34a; }
+</style>
+</head>
+<body>
+<div class="card" id="mainCard">
+  <div class="head">
+    <strong id="f1">PTH Finanz- und Versicherungsservice GmbH</strong>
+    <span id="f2">Traiskirchen & Zwölfaxing</span>
+  </div>
+  <h1 id="t1">Wechselkennzeichen</h1>
+  <h2 id="t2">Freigabeansuchen – Vertragsauflösungsansuchen</h2>
+  <div class="box-data" id="summary"></div>
+  <p style="font-size:12px; line-height:1.5;">Ich beantrage die Stornierung der bestehenden Verträge zum Datum der Zuweisung und beauftrage die angeführte Versicherung mit der Vertragsauflösung beim Vorversicherer.</p>
+  <div style="font-size:12px; font-weight:bold; color:#0f2942;">Bitte hier mit dem Finger unterschreiben:</div>
+  <div class="pad-wrap"><canvas id="pad"></canvas></div>
+  <div class="btns">
+    <button type="button" class="btn-clear" onclick="clearPad()">🔄 Löschen</button>
+    <button type="button" class="btn-send" id="sendBtn" onclick="sendMail()">✉️ Unterschrift absenden</button>
+  </div>
+</div>
+<div class="card success-msg" id="successBox">
+  <h2 style="color:#16a34a; font-size:22px;">✅ Vielen Dank!</h2>
+  <p style="color:#1e293b; font-size:14px;">Ihre Unterschrift und das Formular wurden erfolgreich an <b>PTH Finanz- und Versicherungsservice</b> übermittelt.</p>
+  <button onclick="window.print()" style="margin-top:15px; background:#0f2942; color:#fff; width:100%;">📄 Kopie speichern</button>
+</div>
+<script>
+  const p = new URLSearchParams(window.location.search);
+  const zielEmail = p.get('mail') || "office@pth-service.at";
+  if(p.get('f1')) document.getElementById('f1').innerText = p.get('f1');
+  if(p.get('f2')) document.getElementById('f2').innerText = p.get('f2');
+  if(p.get('t1')) document.getElementById('t1').innerText = p.get('t1');
+  if(p.get('t2')) document.getElementById('t2').innerText = p.get('t2');
+
+  let textSummary = "", html = "";
+  const add = (l, v) => { if(v){ html += "<b>"+l+":</b> "+v+"<br>"; textSummary += l+": "+v+"\n"; } };
+  add("Datum Zuweisung", p.get('t3'));
+  add("Wechselkennzeichen", p.get('t4'));
+  add("1. Fahrzeug (neu)", p.get('c1'));
+  add("2. Fahrzeug (best.)", p.get('c2'));
+  add("3. Fahrzeug (best.)", p.get('c3'));
+  if(p.get('k1')==='1') { html += '☑ Kfz-Kaskoversicherung stornieren<br>'; textSummary += 'Kfz-Kasko stornieren: JA\n'; }
+  if(p.get('k2')==='1') { html += '☑ Kfz-Insassenunfallversicherung stornieren<br>'; textSummary += 'Insassenunfall stornieren: JA\n'; }
+  add("Beauftragte Versicherung", p.get('v1'));
+  add("Ort, Datum", p.get('o1'));
+  document.getElementById('summary').innerHTML = html || 'Keine Formulardaten übermittelt.';
+
+  const canvas = document.getElementById('pad'), ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth || 320; canvas.height = 180;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = '#000';
+  let drawing = false, hasSigned = false;
+
+  const pos = e => { const r = canvas.getBoundingClientRect(); const t = (e.touches && e.touches.length) ? e.touches.item(0) : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; };
+  const start = e => { drawing = true; hasSigned = true; ctx.beginPath(); const pt = pos(e); ctx.moveTo(pt.x, pt.y); };
+  const move = e => { if(!drawing) return; e.preventDefault(); const pt = pos(e); ctx.lineTo(pt.x, pt.y); ctx.stroke(); };
+  canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', () => drawing = false);
+  canvas.addEventListener('touchstart', start, {passive:false}); canvas.addEventListener('touchmove', move, {passive:false}); window.addEventListener('touchend', () => drawing = false);
+
+  function clearPad() { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); hasSigned = false; }
+  function sendMail() {
+    if(!hasSigned) { alert("Bitte zuerst im Feld unterschreiben."); return; }
+    const btn = document.getElementById('sendBtn'); btn.disabled = true; btn.innerText = "⏳ Wird gesendet...";
+    canvas.toBlob(async (blob) => {
+      const fd = new FormData();
+      fd.append("_subject", "Unterschrift: " + (p.get('t1') || "Formular") + " (" + (p.get('t4') || "Kunde") + ")");
+      fd.append("_captcha", "false");
+      fd.append("Formulardaten", textSummary);
+      fd.append("attachment", blob, "Unterschrift_" + (p.get('t4') || "Kunde") + ".png");
+      const endpoint = "https://" + "formsubmit.co/" + zielEmail;
+      try {
+        const res = await fetch(endpoint, { method: "POST", body: fd });
+        if(res.ok) { document.getElementById('mainCard').style.display = 'none'; document.getElementById('successBox').style.display = 'block'; }
+        else { alert("Fehler beim Senden."); btn.disabled = false; btn.innerText = "✉️ Unterschrift absenden"; }
+      } catch(e) { alert("Verbindungsfehler."); btn.disabled = false; btn.innerText = "✉️ Unterschrift absenden"; }
+    }, "image/png");
+  }
+</script>
+</body>
+</html>
+
