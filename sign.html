@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>PTH Digitale Unterschrift</title>
 <style>
   body { font-family: Arial, sans-serif; margin: 0; padding: 15px; background: #f1f5f9; color: #1e293b; }
@@ -13,14 +13,23 @@
   h1 { font-size: 18px; text-align: center; margin: 5px 0; }
   h2 { font-size: 13px; text-align: center; color: #475569; margin: 0 0 15px 0; }
   .box-data { background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; font-size: 13px; line-height: 1.6; margin-bottom: 15px; }
-  .pad-wrap { border: 2px dashed #0f2942; border-radius: 8px; background: #fff; touch-action: none; margin: 10px 0; }
-  canvas { width: 100%; height: 180px; display: block; }
+  .pad-wrap { border: 2px dashed #0f2942; border-radius: 8px; background: #fff; touch-action: none; margin: 10px 0; overflow: hidden; }
+  canvas { width: 100%; height: 200px; display: block; touch-action: none; cursor: crosshair; }
   .btns { display: flex; gap: 10px; margin-top: 12px; }
   button { flex: 1; padding: 13px; border: none; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; }
   .btn-clear { background: #e2e8f0; color: #334155; flex: 0.4; }
   .btn-send { background: #16a34a; color: #fff; }
   .success-msg { display: none; text-align: center; padding: 30px 10px; color: #16a34a; }
 </style>
+
+<script>
+  (function(){
+    var s = document.createElement('script');
+    s.src = ["https://", "unpkg", ".com/peerjs@1.5.4/dist/peerjs.min.js"].join("");
+    s.onload = function(){ if(typeof initPeer === 'function') initPeer(); };
+    document.head.appendChild(s);
+  })();
+</script>
 </head>
 <body>
 <div class="card" id="mainCard">
@@ -65,37 +74,104 @@
   add("Ort, Datum", p.get('o1'));
   document.getElementById('summary').innerHTML = html || 'Keine Formulardaten übermittelt.';
 
-  const canvas = document.getElementById('pad'), ctx = canvas.getContext('2d');
-  canvas.width = canvas.offsetWidth || 320; canvas.height = 180;
-  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = '#000';
+  const canvas = document.getElementById('pad');
+  const ctx = canvas.getContext('2d');
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width || 320;
+    canvas.height = 200;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#000000';
+  }
+  resizeCanvas();
+
   let drawing = false, hasSigned = false;
+  function getCoords(e) {
+    const r = canvas.getBoundingClientRect();
+    const touch = (e.touches && e.touches.length > 0) ? e.touches.item(0) : e;
+    return { x: touch.clientX - r.left, y: touch.clientY - r.top };
+  }
+  function startDraw(e) {
+    if (e.cancelable) e.preventDefault();
+    drawing = true;
+    hasSigned = true;
+    const pt = getCoords(e);
+    ctx.beginPath();
+    ctx.moveTo(pt.x, pt.y);
+  }
+  function moveDraw(e) {
+    if (!drawing) return;
+    if (e.cancelable) e.preventDefault();
+    const pt = getCoords(e);
+    ctx.lineTo(pt.x, pt.y);
+    ctx.stroke();
+  }
+  function endDraw() { drawing = false; }
 
-  const pos = e => { const r = canvas.getBoundingClientRect(); const t = (e.touches && e.touches.length) ? e.touches.item(0) : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; };
-  const start = e => { drawing = true; hasSigned = true; ctx.beginPath(); const pt = pos(e); ctx.moveTo(pt.x, pt.y); };
-  const move = e => { if(!drawing) return; e.preventDefault(); const pt = pos(e); ctx.lineTo(pt.x, pt.y); ctx.stroke(); };
-  canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', () => drawing = false);
-  canvas.addEventListener('touchstart', start, {passive:false}); canvas.addEventListener('touchmove', move, {passive:false}); window.addEventListener('touchend', () => drawing = false);
+  canvas.addEventListener('pointerdown', startDraw);
+  canvas.addEventListener('pointermove', moveDraw);
+  window.addEventListener('pointerup', endDraw);
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', moveDraw, { passive: false });
+  window.addEventListener('touchend', endDraw);
 
-  function clearPad() { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); hasSigned = false; }
-  function sendMail() {
+  function clearPad() {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    hasSigned = false;
+  }
+
+    function sendMail() {
     if(!hasSigned) { alert("Bitte zuerst im Feld unterschreiben."); return; }
-    const btn = document.getElementById('sendBtn'); btn.disabled = true; btn.innerText = "⏳ Wird gesendet...";
-    canvas.toBlob(async (blob) => {
-      const fd = new FormData();
-      fd.append("_subject", "Unterschrift: " + (p.get('t1') || "Formular") + " (" + (p.get('t4') || "Kunde") + ")");
-      fd.append("_captcha", "false");
-      fd.append("Formulardaten", textSummary);
-      fd.append("attachment", blob, "Unterschrift_" + (p.get('t4') || "Kunde") + ".png");
-      const endpoint = "https://" + "formsubmit.co/" + zielEmail;
-      try {
-        const res = await fetch(endpoint, { method: "POST", body: fd });
-        if(res.ok) { document.getElementById('mainCard').style.display = 'none'; document.getElementById('successBox').style.display = 'block'; }
-        else { alert("Fehler beim Senden."); btn.disabled = false; btn.innerText = "✉️ Unterschrift absenden"; }
-      } catch(e) { alert("Verbindungsfehler."); btn.disabled = false; btn.innerText = "✉️ Unterschrift absenden"; }
-    }, "image/png");
+    const btn = document.getElementById('sendBtn'); btn.disabled = true; btn.innerText = "⏳ Wird übermittelt...";
+    const mode = p.get('mode') || 'both';
+    const targetPeer = p.get('peer');
+    const dataUrl = canvas.toDataURL("image/png");
+
+    const finish = () => {
+      document.getElementById('mainCard').style.display = 'none';
+      document.getElementById('successBox').style.display = 'block';
+    };
+
+    const doMail = () => {
+      canvas.toBlob(async (blob) => {
+        const fd = new FormData();
+        fd.append("_subject", "Unterschrift: " + (p.get('t1') || "Formular") + " (" + (p.get('t4') || "Kunde") + ")");
+        fd.append("_captcha", "false");
+        fd.append("Formulardaten", textSummary);
+        fd.append("attachment", blob, "Unterschrift_" + (p.get('t4') || "Kunde") + ".png");
+        const endpoint = ["https://", "formsubmit", ".co/", zielEmail].join("");
+        try {
+          const res = await fetch(endpoint, { method: "POST", body: fd });
+          if(res.ok) finish();
+          else { alert("Fehler beim E-Mail-Versand."); btn.disabled = false; btn.innerText = "✉️ Unterschrift absenden"; }
+        } catch(e) { alert("Verbindungsfehler."); btn.disabled = false; btn.innerText = "✉️ Unterschrift absenden"; }
+      }, "image/png");
+    };
+
+        if ((mode === 'pc' || mode === 'both') && targetPeer && typeof Peer !== 'undefined') {
+      let sent = false;
+      const proceed = () => { if(sent) return; sent = true; if(mode === 'both') doMail(); else finish(); };
+      setTimeout(proceed, 3500);
+      const peer = new Peer();
+      peer.on('open', () => {
+        const conn = peer.connect(targetPeer);
+        conn.on('open', () => {
+          conn.send({ sig: dataUrl });
+          setTimeout(proceed, 400);
+        });
+      });
+    } else {
+      doMail();
+    }
   }
 </script>
 </body>
 </html>
+
+
 

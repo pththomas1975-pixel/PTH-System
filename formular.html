@@ -45,6 +45,15 @@
     @page { size: A4; margin: 0; }
   }
 </style>
+
+<script>
+  (function(){
+    var s = document.createElement('script');
+    s.src = ["https://", "unpkg", ".com/peerjs@1.5.4/dist/peerjs.min.js"].join("");
+    s.onload = function(){ if(typeof initPeer === 'function') initPeer(); };
+    document.head.appendChild(s);
+  })();
+</script>
 </head>
 <body>
 
@@ -77,6 +86,12 @@
         <button type="button" onclick="delMail()" style="padding:0 8px; background:#dc2626; color:#fff; border:none; border-radius:4px; cursor:pointer;">🗑</button>
       </div>
     </div>
+      <label>Übertragungsart nach Handy-Unterschrift:</label>
+      <select id="sigMode" onchange="upd()">
+        <option value="both">Beides (Direkt ins Dokument + E-Mail)</option>
+        <option value="pc">Nur direkt ins Dokument am PC</option>
+        <option value="mail">Nur per E-Mail senden</option>
+      </select>
   </details>
 
   <details open>
@@ -146,7 +161,7 @@
 
     <div class="sign-area">
       <div class="sign-col"><div class="sign-val" id="oo1"></div>Ort, Datum</div>
-      <div class="sign-col">Unterschrift Versicherungsnehmer</div>
+      <div class="sign-col"><img id="sigOnDoc" style="position:absolute; bottom:22px; left:5px; max-height:60px; max-width:210px; display:none; pointer-events:none;">Unterschrift Versicherungsnehmer</div>
     </div>
 
     <div class="footer" id="ofoot">PTH Finanz- und Versicherungsservice GmbH · Wiener Neustädterstraße 7 · 2514 Traiskirchen</div>
@@ -164,7 +179,7 @@
 </div>
 
 <script>
-  const ids = ['hL','hR','f1','f2','f3','f4','f5','t1','t2','t3','t4','c1m','c1f','c1k','c2m','c2f','c2k','c3m','c3f','c3k','v1','o1'];
+  const ids = ['sigMode','hL','hR','f1','f2','f3','f4','f5','t1','t2','t3','t4','c1m','c1f','c1k','c2m','c2f','c2k','c3m','c3f','c3k','v1','o1'];
   const g = id => document.getElementById(id).value;
   let mailList = JSON.parse(localStorage.getItem('pth_mails')) || ["office@pth-service.at", "traiskirchen@pth-service.at", "zwoelfaxing@pth-service.at"];
 
@@ -222,9 +237,30 @@
     }
   }
 
+    let pthPeer = null, pthPeerId = "";
+  function initPeer() {
+    if (typeof Peer === 'undefined') return;
+    pthPeerId = 'pth-' + Math.random().toString(36).substring(2, 10);
+    pthPeer = new Peer(pthPeerId);
+    pthPeer.on('connection', conn => {
+      conn.on('data', data => {
+        if (data && data.sig) {
+          const img = document.getElementById('sigOnDoc');
+          img.src = data.sig;
+          img.style.display = 'block';
+          document.getElementById('qrModal').style.display = 'none';
+        }
+      });
+    });
+  }
+  window.addEventListener('DOMContentLoaded', initPeer);
+
   function openQr() {
-    const host = window.location.protocol === "file:" ? ("https://" + "magenta-trifle-1618e9.netlify.app") : window.location.origin; const base = host + "/sign.html";
+    const host = window.location.protocol === "file:" ? ("https://" + "magenta-trifle-1618e9.netlify.app") : window.location.origin;
+    const base = host + "/sign.html";
     const q = new URLSearchParams({
+      mode: g('sigMode') || 'both',
+      peer: pthPeerId,
       mail: g('f5'), f1: g('f1'), f2: [g('f2'), g('f3')].filter(Boolean).join(', '),
       t1: g('t1'), t2: g('t2'), t3: g('t3'), t4: g('t4'),
       c1: [g('c1m'), g('c1f'), g('c1k')].filter(Boolean).join(' | '),
@@ -260,6 +296,9 @@
 </html>
 
 </div>
+
+
+
 
 
 
