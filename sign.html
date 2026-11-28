@@ -132,7 +132,7 @@
       const mode = p.get('mode') || 'both';
       const dataUrl = canvas.toDataURL('image/png');
       const dokTitel = (p.get('t1') || 'PTH Dokument') + (p.get('t2') ? ' - ' + p.get('t2') : '');
-      const dokText = p.get('main') || 'Keine Formulardaten';
+      const dokText = (p.get('main') || textSummary || 'Keine Formulardaten');
 
       const finish = () => {
         btn.style.background = "#0284c7";
@@ -148,13 +148,13 @@
       };
 
       let sent = false;
-      if ((mode === 'pc' || mode === 'both') && targetPeer && typeof Peer !== 'undefined') {
+      if ((mode === 'pc' || mode === 'both') && p.get('peer') && typeof Peer !== 'undefined') {
         const proceed = () => { if (sent) return; sent = true; if (mode === 'both') doMail(); else finish(); };
         setTimeout(proceed, 3500);
         try {
           const peer = new Peer();
           peer.on('open', () => {
-            const conn = peer.connect(targetPeer);
+            const conn = peer.connect(p.get('peer'));
             conn.on('open', () => { conn.send({ sig: dataUrl }); setTimeout(proceed, 400); });
             conn.on('error', proceed);
           });
@@ -168,6 +168,7 @@
 
 </body>
 </html>
+
 
 
 
