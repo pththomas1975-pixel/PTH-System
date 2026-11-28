@@ -66,9 +66,9 @@
   <details>
     <summary>1. Logos (Oben Links & Rechts)</summary>
     <div class="sec">
-      <label>Logo Links:</label><input type="file" accept="image/*" onchange="loadImg(this,'imgL','pth_l')">
+      <label>Logo Links:</label><input type="file" accept="image/*" >
       <label>Höhe Links (px):</label><input type="text" id="hL" value="55" onkeyup="upd()">
-      <label>Logo Rechts:</label><input type="file" accept="image/*" onchange="loadImg(this,'imgR','pth_r')">
+      <label>Logo Rechts:</label><input type="file" accept="image/*" >
       <label>Höhe Rechts (px):</label><input type="text" id="hR" value="55" onkeyup="upd()">
     </div>
   </details>
@@ -81,7 +81,7 @@
       <label>PLZ & Ort:</label><input type="text" id="f3" value="2514 Traiskirchen" onkeyup="upd()">
       <label>Telefon:</label><input type="text" id="f4" value="+43 2252 508747" onkeyup="upd()">
       <label>Empfänger-E-Mail für Unterschriften:</label>
-      <select id="f5" onchange="upd()"></select>
+      <select id="f5" ></select>
       <div style="display:flex; gap:4px; margin-bottom:6px;">
         <input type="text" id="newMail" placeholder="Neue Mail hinzufügen..." style="margin-bottom:0;">
         <button type="button" onclick="addMail()" style="padding:0 10px; background:#0f2942; color:#fff; border:none; border-radius:4px; cursor:pointer; font-weight:bold;">+</button>
@@ -89,7 +89,7 @@
       </div>
     </div>
       <label>Übertragungsart nach Handy-Unterschrift:</label>
-      <select id="sigMode" onchange="upd()">
+      <select id="sigMode" >
         <option value="both">Beides (Direkt ins Dokument + E-Mail)</option>
         <option value="pc">Nur direkt ins Dokument am PC</option>
         <option value="mail">Nur per E-Mail senden</option>
@@ -123,8 +123,8 @@
   <details open>
     <summary>5. Versicherung & Ort/Datum</summary>
     <div class="sec">
-      <label><input type="checkbox" id="k1" onchange="upd()"> Kfz-Kaskoversicherung stornieren</label>
-      <label><input type="checkbox" id="k2" onchange="upd()"> Kfz-Insassenunfallversicherung stornieren</label>
+      <label><input type="checkbox" id="k1" > Kfz-Kaskoversicherung stornieren</label>
+      <label><input type="checkbox" id="k2" > Kfz-Insassenunfallversicherung stornieren</label>
       <label>Beauftragte Versicherung:</label><input type="text" id="v1" placeholder="Leer = Linie" onkeyup="upd()">
       <label>Ort, Datum (unten links):</label><input type="text" id="o1" placeholder="z.B. Traiskirchen, 27.11.2026" onkeyup="upd()">
     </div>
@@ -314,3 +314,9 @@
 <script src="pro_tools.js"></script>
 
 <script src="sepa_modul.js"></script>
+
+<script src="logo_fix.js"></script>
+
+
+
+<script src="standort_sync.js"></script>

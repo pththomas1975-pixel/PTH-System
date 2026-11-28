@@ -1,15 +1,30 @@
 ﻿window.addEventListener('load', function() {
+  const links = document.querySelector('.links');
+  const rechts = document.querySelector('.rechts');
+  if (!links || !rechts) return;
   const mk = (t, c, x) => { const e = document.createElement(t); if(c) e.style.cssText = c; if(x) e.innerText = x; return e; };
 
-  // 1. Zweiten Firmenstandort links unter "Firmendaten & Empfänger-E-Mail" ergänzen
-  const det2 = Array.from(document.querySelectorAll('.links details')).find(d => d.innerText.includes('Empfänger-E-Mail'));
-  if (det2 && !document.getElementById('f2_b')) {
+  // 1. Zentrale Standort-Auswahl & Eingabefelder für 2. Standort einbauen
+  const det2 = Array.from(links.querySelectorAll('details')).find(d => d.innerText.includes('Empfänger-E-Mail'));
+  if (det2 && !document.getElementById('pthStandortMode')) {
+    const modeBox = mk('div', 'background:#eff6ff; border:1px solid #93c5fd; border-radius:6px; padding:8px; margin-bottom:10px;');
+    modeBox.appendChild(mk('div', 'font-weight:bold; font-size:11px; color:#1e3a8a; margin-bottom:4px;', '🏢 Aktiver Standort für alle Dokumente:'));
+    const mSel = mk('select', 'margin:0; font-weight:bold; font-size:12px; color:#0f2942;');
+    mSel.id = 'pthStandortMode';
+    mSel.add(new Option('📍 Nur Standort 1 (Hauptfiliale)', 's1'));
+    mSel.add(new Option('📍 Nur Standort 2 (2. Filiale)', 's2'));
+    mSel.add(new Option('🏢 Beide Standorte im Briefkopf', 'both'));
+    mSel.value = localStorage.getItem('pth_st_mode') || 's1';
+    mSel.onchange = () => localStorage.setItem('pth_st_mode', mSel.value);
+    modeBox.appendChild(mSel);
+    det2.insertBefore(modeBox, det2.children.item(1));
+
     const box2 = mk('div', 'margin-top:10px; padding-top:8px; border-top:1px dashed #cbd5e1;');
-    box2.appendChild(mk('div', 'font-weight:bold; font-size:11px; color:#1e3a8a; margin-bottom:4px;', '📍 2. Standort (z.B. Filiale Zwölfaxing):'));
+    box2.appendChild(mk('div', 'font-weight:bold; font-size:11px; color:#1e3a8a; margin-bottom:4px;', '📍 Daten für 2. Standort:'));
     const mkInp = (id, ph) => {
       const i = mk('input', ''); i.id = id; i.type = 'text'; i.placeholder = ph;
       i.value = localStorage.getItem('pth_' + id) || '';
-      i.onkeyup = () => { localStorage.setItem('pth_' + id, i.value); if (window.syncPthStandort2) window.syncPthStandort2(); };
+      i.onkeyup = () => localStorage.setItem('pth_' + id, i.value);
       return i;
     };
     box2.appendChild(mkInp('f2_b', 'Straße & Hausnummer (2. Standort)'));
@@ -19,34 +34,8 @@
     det2.appendChild(box2);
   }
 
-  // 2. Standard-Formular (Wechselkennzeichen) live um 2. Standort im Briefkopf & Fußzeile erweitern
-  window.syncPthStandort2 = function() {
-    const v = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
-    const s2 = [v('f2_b'), v('f3_b'), v('f4_b') ? 'Tel: ' + v('f4_b') : '', v('f5_b')].filter(Boolean).join(' · ');
-    const stdHead = document.querySelector('.blatt .kopf-mitte');
-    if (stdHead) {
-      let extra = document.getElementById('stdHeadS2');
-      if (!extra) { extra = mk('span', 'font-size:10px; color:#334155; display:block; margin-top:2px;'); extra.id = 'stdHeadS2'; stdHead.appendChild(extra); }
-      extra.innerText = s2 ? ('Standort 2: ' + s2) : '';
-    }
-    const stdFoot = document.querySelector('.blatt .fusszeile');
-    if (stdFoot && s2 && stdFoot.innerText.indexOf(v('f2_b')) === -1) {
-      stdFoot.innerText = stdFoot.innerText + ' | Standort 2: ' + s2;
-    }
-  };
-  setTimeout(window.syncPthStandort2, 300);
-});
-
-window.addEventListener('load', function() {
-  const mk = (t, c, x) => { const e = document.createElement(t); if(c) e.style.cssText = c; if(x) e.innerText = x; return e; };
-
-  // Beobachte das linke Panel und ergänze automatisch Radierer- & Versetzen-Werkzeuge
-  const links = document.querySelector('.links');
-  const rechts = document.querySelector('.rechts');
-  if (!links || !rechts) return;
-
+  // 2. Weißer Radierer für fremde Logos / Bereiche auf hochgeladenen PDFs
   setInterval(function() {
-    // A. Bei fremden PDFs: Button "⬜ Bereich löschen (Radierer)" in die Werkzeug-Box einfügen
     const pdfToolGrids = Array.from(links.querySelectorAll('div')).filter(d => d.innerText.indexOf('+ Textfeld') !== -1 && d.innerText.indexOf('+ Firmendaten') !== -1);
     pdfToolGrids.forEach(gr => {
       if (gr.querySelector('#pthEraserBtn')) return;
@@ -60,8 +49,7 @@ window.addEventListener('load', function() {
         mask.innerText = '⬜ Abdeckung (ziehen & Ecke skalieren)';
         mask.onmousedown = e => {
           if (e.offsetX > mask.clientWidth - 16 && e.offsetY > mask.clientHeight - 16) return;
-          e.preventDefault();
-          const r = pageBox.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = mask.offsetLeft, oy = mask.offsetTop;
+          e.preventDefault(); const sx = e.clientX, sy = e.clientY, ox = mask.offsetLeft, oy = mask.offsetTop;
           document.onmousemove = ev => { mask.style.left = (ox + ev.clientX - sx) + 'px'; mask.style.top = (oy + ev.clientY - sy) + 'px'; };
           document.onmouseup = () => { document.onmousemove = null; document.onmouseup = null; };
         };
@@ -71,26 +59,10 @@ window.addEventListener('load', function() {
       gr.appendChild(bErase);
     });
 
-    // B. Sobald "Bearbeitung beenden (Ausfüll-Modus)" geklickt wird, Rahmen der Radierer unsichtbar machen (rein weiß!)
     const isEdit = links.innerText.indexOf('Bearbeitung beenden') !== -1;
     document.querySelectorAll('.pth-eraser-box').forEach(m => {
       m.style.border = isEdit ? '1.5px dashed #ef4444' : 'none';
       m.style.color = isEdit ? '#94a3b8' : 'transparent';
     });
-
-    // C. In eigenen PTH-Formularen: Zweiten Standort automatisch mit in den Briefkopf & Fußzeile schreiben
-    const v = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
-    const s2 = [v('f2_b'), v('f3_b'), v('f4_b') ? 'Tel: ' + v('f4_b') : '', v('f5_b')].filter(Boolean).join(' · ');
-    if (s2) {
-      const natSheets = Array.from(rechts.querySelectorAll('div')).filter(el => el.style.minHeight === '297mm');
-      natSheets.forEach(sh => {
-        const spans = sh.querySelectorAll('span');
-        if (spans.length >= 2 && !sh.querySelector('.pth-nat-s2')) {
-          const sp2 = mk('span', 'font-size:10px; color:#334155; display:block; margin-top:2px;', 'Filiale 2: ' + s2);
-          sp2.className = 'pth-nat-s2';
-          spans.item(1).parentNode.appendChild(sp2);
-        }
-      });
-    }
-  }, 600);
+  }, 500);
 });
