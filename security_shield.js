@@ -59,3 +59,53 @@
   ['mousemove', 'keydown', 'click', 'touchstart'].forEach(ev => window.addEventListener(ev, resetIdle, { passive: true }));
   resetIdle();
 })();
+
+window.pthSha256 = async function(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+};
+
+window.addEventListener('DOMContentLoaded', function() {
+  const szLoginBtn = Array.from(document.querySelectorAll('button')).find(b => b.innerText.trim() === 'Öffnen' && b.closest('.sz-box'));
+  const szPwInp = szLoginBtn ? szLoginBtn.closest('.sz-box').querySelector('input[type="password"]') : null;
+  if (!szLoginBtn || !szPwInp) return;
+
+  const cleanBtn = szLoginBtn.cloneNode(true);
+  szLoginBtn.parentNode.replaceChild(cleanBtn, szLoginBtn);
+
+  let szFails = parseInt(sessionStorage.getItem('pth_sz_fails') || '0', 10);
+  const verifySz = async () => {
+    const lockUntil = parseInt(sessionStorage.getItem('pth_sz_lock') || '0', 10);
+    if (Date.now() < lockUntil) {
+      alert('⏳ Zu viele Fehlversuche. Bitte noch ' + Math.ceil((lockUntil - Date.now())/1000) + ' Sekunden warten.');
+      return;
+    }
+    const val = szPwInp.value;
+    const hVal = await window.pthSha256(val);
+    const customSaved = localStorage.getItem('pth_sz_custom_pw');
+    const defaultHash = "9c3a74957a29098c9961f47b83164d26825551a946476f750317c8d8404f5b4a";
+
+    if ((customSaved && val === customSaved) || (!customSaved && hVal === defaultHash)) {
+      sessionStorage.setItem('pth_sz_fails', '0');
+      szPwInp.value = '';
+      if (typeof openSzPanel === 'function') openSzPanel();
+      else {
+        const loginBox = cleanBtn.closest('.sz-box');
+        if (loginBox) loginBox.style.display = 'none';
+        document.querySelectorAll('.sz-box').forEach(b => { if (b !== loginBox && !b.closest('#vbModal')) b.style.display = 'block'; });
+      }
+    } else {
+      szFails++;
+      sessionStorage.setItem('pth_sz_fails', szFails);
+      if (szFails >= 3) {
+        sessionStorage.setItem('pth_sz_lock', Date.now() + 60000);
+        alert('🚫 3 Fehlversuche! Der Systemzentralen-Login ist für 60 Sekunden gesperrt.');
+      } else {
+        alert('❌ Falsches Passwort! (' + szFails + '/3)');
+      }
+    }
+  };
+
+  cleanBtn.onclick = verifySz;
+  szPwInp.onkeydown = e => { if (e.key === 'Enter') verifySz(); };
+});

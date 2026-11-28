@@ -243,7 +243,7 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
 </div></div>
 <script>
 var DEF = {
-  pw:"pth2026", logoL:"", logoR:"", lhL:54, lhR:54, p:"#1E293B", pd:"#990000",
+  pw:"", logoL:"", logoR:"", lhL:54, lhR:54, p:"#1E293B", pd:"#990000",
   s1t:"Zulassungsstelle", s1b:"Traiskirchen", s2t:"Zulassungsstelle", s2b:"Zwölfaxing",
   ht:"Ihr Partner für KFZ-Zulassung, Versicherung & Finanzierung",
   hs:"Unabhängiger Marktvergleich und persönliche Betreuung für Privatkunden und Betriebe.",
@@ -412,7 +412,7 @@ window.addEventListener('DOMContentLoaded', function() {
     wrap.appendChild(mk('div', 'font-weight:bold; font-size:12px; color:#1e3a8a; margin-bottom:5px;', '🔒 Passwort für „PDF Mitarbeiter“-Bereich:'));
     const row = mk('div', 'display:flex; gap:6px;');
     const inp = mk('input', 'flex:1; padding:7px; border:1px solid #94a3b8; border-radius:6px; font-weight:bold;');
-    inp.id = 'pthMaPwInp'; inp.type = 'text'; inp.value = localStorage.getItem('pth_ma_pw') || 'PTH2026';
+    inp.id = 'pthMaPwInp'; inp.type = 'text'; inp.value = localStorage.getItem('pth_ma_pw') || '';
     const btn = mk('button', 'padding:7px 12px; background:#1e3a8a; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;', '💾 Speichern');
     btn.type = 'button';
     btn.onclick = () => { const nv = inp.value.trim(); if (!nv) return alert('Bitte Passwort eingeben.'); localStorage.setItem('pth_ma_pw', nv); alert('✅ Passwort gespeichert!'); };
@@ -437,7 +437,7 @@ window.addEventListener('DOMContentLoaded', function() {
     window.open((window.location.protocol === 'file:' && isOuter) ? 'PTH-System/formular.html' : 'formular.html', '_blank');
   }
   function checkPw() {
-    if (pwInp.value === (localStorage.getItem('pth_ma_pw') || 'PTH2026')) { sessionStorage.setItem('pth_ma_auth', '1'); modal.style.display = 'none'; pwInp.value = ''; goFormular(); }
+    if (pwInp.value === (localStorage.getItem('pth_ma_pw') || '')) { sessionStorage.setItem('pth_ma_auth', '1'); modal.style.display = 'none'; pwInp.value = ''; goFormular(); }
     else { alert('❌ Falsches Passwort!'); pwInp.focus(); }
   }
   bOk.onclick = checkPw; pwInp.onkeydown = e => { if (e.key === 'Enter') checkPw(); }; bCancel.onclick = () => { modal.style.display = 'none'; pwInp.value = ''; };
@@ -623,7 +623,7 @@ window.addEventListener('DOMContentLoaded', function() {
         inner.style.display = 'block'; unlockBtn.style.display = 'none'; lockInfo.style.display = 'none'; renderNlList();
       } else {
         const pw = prompt('🔒 Bitte Mitarbeiter-Passwort eingeben:');
-        if (pw && (pw === (localStorage.getItem('pth_ma_pw') || 'PTH2026'))) {
+        if (pw && (pw === (localStorage.getItem('pth_ma_pw') || ''))) {
           sessionStorage.setItem('pth_ma_auth', '1');
           inner.style.display = 'block'; unlockBtn.style.display = 'none'; lockInfo.style.display = 'none'; renderNlList();
         } else if (pw !== null) alert('❌ Falsches Passwort!');
@@ -679,6 +679,7 @@ window.addEventListener('DOMContentLoaded', function() {
   docGrid.parentNode.insertBefore(tabBar, docGrid);
 });
 </script>
+
 
 
 
