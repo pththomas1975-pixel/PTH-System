@@ -1,5 +1,6 @@
-<!DOCTYPE html>
-<html lang="de-AT" style="--p: #1E293B; --pd: #990000;"><head>
+﻿ <!DOCTYPE html>
+<html lang="de-AT">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PTH – KFZ Zulassung · Versichern · Finanzieren</title>
@@ -66,12 +67,13 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
 .st-box strong{display:block;font-size:.88rem;color:var(--pd);margin-bottom:4px}
 @media(max-width:860px){.h-sym{flex-direction:column}.sz-grid{grid-template-columns:1fr}.sz-block.full{grid-column:span 1}.hero-full h1{font-size:1.55rem}.tafel{min-width:260px;padding:14px 30px}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
 <header><div class="wrap h-sym">
   <div class="logo-slot" onclick="closeSub()">
     <img id="logoImgL" alt="Logo Links" style="display:none">
-    <svg id="logoEmbL" width="145" height="54" viewBox="0 0 360 136" style="display: block;"><ellipse cx="180" cy="68" rx="174" ry="62" fill="#B91C1C" stroke="#450A0A" stroke-width="4"></ellipse><ellipse cx="180" cy="66" rx="165" ry="54" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5"></ellipse><text x="180" y="76" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="62" letter-spacing="18" fill="#1E293B" stroke="#FFFFFF" stroke-width="1.5">PTH</text><text x="180" y="102" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="14.5" fill="#FFFFFF">KFZ Zulassung · Versichern · Finanzieren</text></svg>
+    <svg id="logoEmbL" width="145" height="54" viewBox="0 0 360 136"><ellipse cx="180" cy="68" rx="174" ry="62" fill="#B91C1C" stroke="#450A0A" stroke-width="4"/><ellipse cx="180" cy="66" rx="165" ry="54" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5"/><text x="180" y="76" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="62" letter-spacing="18" fill="#1E293B" stroke="#FFFFFF" stroke-width="1.5">PTH</text><text x="180" y="102" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="14.5" fill="#FFFFFF">KFZ Zulassung · Versichern · Finanzieren</text></svg>
   </div>
   <div class="h-center">
     <strong>PTH Finanz- und Versicherungsservice GmbH</strong>
@@ -85,7 +87,7 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
   </div>
   <div class="logo-slot" onclick="closeSub()">
     <img id="logoImgR" alt="Logo Rechts" style="display:none">
-    <svg id="logoEmbR" width="145" height="54" viewBox="0 0 360 136" style="display: block;"><ellipse cx="180" cy="68" rx="174" ry="62" fill="#B91C1C" stroke="#450A0A" stroke-width="4"></ellipse><ellipse cx="180" cy="66" rx="165" ry="54" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5"></ellipse><text x="180" y="76" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="62" letter-spacing="18" fill="#1E293B" stroke="#FFFFFF" stroke-width="1.5">PTH</text><text x="180" y="102" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="14.5" fill="#FFFFFF">KFZ Zulassung · Versichern · Finanzieren</text></svg>
+    <svg id="logoEmbR" width="145" height="54" viewBox="0 0 360 136"><ellipse cx="180" cy="68" rx="174" ry="62" fill="#B91C1C" stroke="#450A0A" stroke-width="4"/><ellipse cx="180" cy="66" rx="165" ry="54" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5"/><text x="180" y="76" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="62" letter-spacing="18" fill="#1E293B" stroke="#FFFFFF" stroke-width="1.5">PTH</text><text x="180" y="102" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="14.5" fill="#FFFFFF">KFZ Zulassung · Versichern · Finanzieren</text></svg>
   </div>
 </div></header>
 
@@ -104,7 +106,7 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
       </div>
       <button type="button" class="btn bp" id="vb-b">Jetzt VB senden →</button>
     </div>
-    <div id="sec-leist" class="hero-cards"><div class="card" onclick="openCard(0)"><h3>🚗 KFZ-Zulassung &amp; Privatkunden</h3><p style="margin:8px 0;font-size:.88rem;color:#5A6577">KFZ-Zulassung, Haushalt, Eigenheim, Rechtsschutz &amp; Haftpflicht.</p><strong style="color:var(--pd);font-size:.88rem">Details &amp; Unterlagen öffnen →</strong></div><div class="card" onclick="openCard(1)"><h3>🏢 Gewerbe &amp; KMU</h3><p style="margin:8px 0;font-size:.88rem;color:#5A6577">Betriebshaftpflicht, Cyber-Schutz &amp; Firmenfuhrpark.</p><strong style="color:var(--pd);font-size:.88rem">Gewerbe-Leistungen ansehen →</strong></div><div class="card" onclick="openCard(2)"><h3>💶 Finanzierung &amp; Vorsorge</h3><p style="margin:8px 0;font-size:.88rem;color:#5A6577">KFZ- &amp; Wohnbaufinanzierung sowie Kranken- &amp; Pensionsvorsorge.</p><strong style="color:var(--pd);font-size:.88rem">Finanzierungs-Check öffnen →</strong></div></div>
+    <div id="sec-leist" class="hero-cards"></div>
     <div class="hero-btns">
       <button type="button" class="btn btn-wht" onclick="goSec('sec-loc')">Beratung vereinbaren</button>
       <button type="button" class="btn btn-out" onclick="goSec('sec-docs')">Dokumente laden</button>
@@ -113,15 +115,9 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
 
   <main class="wrap">
     <section id="sec-docs"><h2>📄 Dokumenten-Center (PDF)</h2>
-<div style="background:linear-gradient(135deg,#0f2942,#1e3a8a); color:#fff; padding:18px 22px; border-radius:12px; margin:15px 0 20px 0; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:15px;">
-  <div>
-    <strong style="font-size:16px; display:block; margin-bottom:4px;">✍️ Wechselkennzeichen – Online ausfüllen &amp; digital unterschreiben</strong>
-    <span style="font-size:13px; opacity:0.9;">Direkt am Handy oder PC ausfüllen, signieren und an unsere Zulassungsstelle senden.</span>
-  </div>
-  <button type="button" onclick="window.open('formular.html','_blank')" style="background:#d97706; color:#fff; border:none; padding:11px 18px; border-radius:8px; font-weight:bold; font-size:14px; cursor:pointer;">Jetzt öffnen →</button>
-</div><div id="doc-grid" class="grid"><div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><strong>Vollmacht KFZ-Zulassung</strong><div style="font-size:.82rem;opacity:.7">downloads/vollmacht-kfz.pdf</div></div><a href="downloads/vollmacht-kfz.pdf" download="" class="btn bp">⬇ PDF</a></div><div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><strong>Europäischer Unfallbericht</strong><div style="font-size:.82rem;opacity:.7">downloads/unfallbericht.pdf</div></div><a href="downloads/unfallbericht.pdf" download="" class="btn bp">⬇ PDF</a></div><div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><strong>Maklervollmacht &amp; DSGVO</strong><div style="font-size:.82rem;opacity:.7">downloads/maklervollmacht.pdf</div></div><a href="downloads/maklervollmacht.pdf" download="" class="btn bp">⬇ PDF</a></div></div></section>
-    <section id="sec-links"><h2>🔗 Fixe Links &amp; Online-Portale</h2><div id="link-grid" class="grid"><a href="https://ihr-crm-system.at" target="_blank" rel="noopener" class="card" style="text-decoration:none;font-weight:700;color:var(--p)">Onlinemakler ↗</a><a href="https://fpth-finanz.at" target="_blank" rel="noopener" class="card" style="text-decoration:none;font-weight:700;color:var(--p)">VVO Versicherungssuche ↗</a><a href="https://gisa.gv.at" target="_blank" rel="noopener" class="card" style="text-decoration:none;font-weight:700;color:var(--p)">GISA-Register ↗</a><a href="https://" target="_blank" rel="noopener" class="card" style="text-decoration:none;font-weight:700;color:var(--p)">Versicherungsvergleich ↗</a></div></section>
-    <section id="sec-loc" style="text-align:center"><h2>📍 Meine Standorte</h2><div id="loc-grid" class="loc-wrap"><div id="loc-1" class="loc-card" style="display: flex; flex-direction: column; justify-content: space-between;"><h3>📍 Filiale Traiskirchen</h3><p style="margin:8px 0 4px;font-weight:600">Wiener Neustädter Straße 7<br>2514 Traiskirchen</p><p style="font-size:.88rem;color:#5A6577;margin-bottom:14px">📞 +43 2252 508747<br>✉️ traiskirchen@zulassung-pth.at</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Wiener%20Neust%C3%A4dter%20Stra%C3%9Fe%207%2C%202514%20Traiskirchen" target="_blank" rel="noopener" class="btn bp" style="margin-top: auto; align-self: center;">🗺️ In Google Maps öffnen</a></div><div id="loc-2" class="loc-card" style="display: flex; flex-direction: column; justify-content: space-between;"><h3>📍 Filiale Zwölfaxing</h3><p style="margin:8px 0 4px;font-weight:600">Schwechaterstraße 81-83<br>2322 Zwölfaxing</p><p style="font-size:.88rem;color:#5A6577;margin-bottom:14px">📞 +43 1 7061694 0<br>✉️ zwoelfaxing@zulassung-pth.at</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Schwechaterstra%C3%9Fe%2081-83%2C%202322%20Zw%C3%B6lfaxing" target="_blank" rel="noopener" class="btn bp" style="margin-top: auto; align-self: center;">🗺️ In Google Maps öffnen</a></div></div></section>
+<div style="background:linear-gradient(135deg,#0f2942,#1e3a8a); color:#fff; padding:18px 22px; border-radius:12px; margin:15px 0 20px 0; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:15px;"><div><strong style="font-size:16px; display:block; margin-bottom:4px;">🔒 PDF Mitarbeiter – Formular- &amp; Unterschriften-Zentrale</strong><span style="font-size:13px; opacity:0.9;">Interner Mitarbeiterbereich zum Ausfüllen, Erstellen &amp; digitalen Signieren von Dokumenten.</span></div><button type="button" onclick="openMitarbeiterPdf()" style="background:#d97706; color:#fff; border:none; padding:11px 18px; border-radius:8px; font-weight:bold; font-size:14px; cursor:pointer;">Jetzt öffnen →</button></div><div id="doc-grid" class="grid"></div></section>
+    <section id="sec-links"><h2>🔗 Fixe Links &amp; Online-Portale</h2><div id="link-grid" class="grid"></div></section>
+    <section id="sec-loc" style="text-align:center"><h2>📍 Meine Standorte</h2><div id="loc-grid" class="loc-wrap"></div></section>
   </main>
 </div>
 
@@ -138,11 +134,11 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
 </div>
 
 <footer><div class="wrap grid" style="margin:0 auto">
-  <div><strong>Impressum &amp; Kontakt</strong><br><span id="ftr-firm">PTH Finanz- und Versicherungsservice GmbH</span><br><span id="ftr-addr1">Wiener Neustädter Straße 7, 2514 Traiskirchen</span><br>Tel: <span id="ftr-imp-tel">+43 664 5255785</span> • Mail: <span id="ftr-imp-mail">office@fpth-finanz.at</span></div>
-  <div><strong>Firmenbuch &amp; Gewerbe</strong><br><span id="ftr-fn">FN 491615 p (LG Eisenstadt)</span><br><span id="ftr-gisa">GISA-Zahl: 32535389</span><br><span id="ftr-uid">UID-Nummer: ATU73419824 • WKO Niederösterreich</span></div>
-  <div><strong>Rechtliches &amp; Aufsicht</strong><br><span id="ftr-beh">Aufsichtsbehörde: Bezirkshauptmannschaft Baden</span><br><span id="ftr-recht">Berufsrecht: Gewerbeordnung (www.ris.bka.gv.at)</span></div>
+  <div><strong>Impressum &amp; Kontakt</strong><br><span id="ftr-firm"></span><br><span id="ftr-addr1"></span><br>Tel: <span id="ftr-imp-tel"></span> • Mail: <span id="ftr-imp-mail"></span></div>
+  <div><strong>Firmenbuch &amp; Gewerbe</strong><br><span id="ftr-fn"></span><br><span id="ftr-gisa"></span><br><span id="ftr-uid"></span></div>
+  <div><strong>Rechtliches &amp; Aufsicht</strong><br><span id="ftr-beh"></span><br><span id="ftr-recht"></span></div>
 </div></footer>
-
+<button type="button" class="sz-btn" onclick="openLogin()">⚙ Systemzentrale</button>
 
 <div class="modal" id="vbModal"><div class="sz-box" style="max-width:480px">
   <h3 id="vb-mtitle" style="color:var(--pd);margin-bottom:6px">📩 Versicherungsbestätigung senden</h3>
@@ -162,18 +158,115 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
   </div>
 </div></div>
 
+<div class="modal" id="loginModal"><div class="sz-box" style="max-width:380px">
+  <h3>🔒 Systemzentrale Login</h3>
+  <p style="font-size:.86rem;margin:8px 0">Bitte Passwort eingeben (Standard: <strong>pth2026</strong>):</p>
+  <input type="password" id="pwIn" onkeydown="if(event.key==='Enter')checkPw()" style="width:100%;padding:8px;border:1px solid var(--b);border-radius:4px">
+  <p id="pwErr" style="display:none;color:#DC2626;font-size:.82rem;margin-top:6px">Falsches Passwort!</p>
+  <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn bp" onclick="checkPw()">Öffnen</button><button type="button" class="btn bg" onclick="closeLogin()">Abbrechen</button></div>
+</div></div>
 
-
-
-
-
-
-
-
-
-
-
-<script>var C={"logoL":"","logoR":"","lhL":54,"lhR":54,"p":"#1E293B","pd":"#990000","s1t":"Zulassungsstelle","s1b":"Traiskirchen","s2t":"Zulassungsstelle","s2b":"Zwölfaxing","ht":"Ihr Partner für KFZ-Zulassung, Versicherung & Finanzierung","hs":"Unabhängiger Marktvergleich und persönliche Betreuung für Privatkunden und Betriebe.","st1n":"Filiale Traiskirchen","st1str":"Wiener Neustädter Straße 7","st1ort":"2514 Traiskirchen","st1tel":"+43 2252 508747","st1mail":"traiskirchen@zulassung-pth.at","st2n":"Filiale Zwölfaxing","st2str":"Schwechaterstraße 81-83","st2ort":"2322 Zwölfaxing","st2tel":"+43 1 7061694 0","st2mail":"zwoelfaxing@zulassung-pth.at","firm":"PTH Finanz- und Versicherungsservice GmbH","imptel":"+43 664 5255785","impmail":"office@fpth-finanz.at","fn":"FN 491615 p (LG Eisenstadt)","gisa":"GISA-Zahl: 32535389","uid":"UID-Nummer: ATU73419824 • WKO Niederösterreich","beh":"Aufsichtsbehörde: Bezirkshauptmannschaft Baden","recht":"Berufsrecht: Gewerbeordnung (www.ris.bka.gv.at)","vbt":"📩 Versicherungsbestätigung (VB) senden","vbs":"VB-Nummer oder Polizze direkt vorab an unsere Zulassungsstelle übermitteln","vbb":"Jetzt VB senden →","vbdef":"0","vbmails":[{"name":"Zulassungsstelle Traiskirchen","mail":"traiskirchen@zulassung-pth.at"},{"name":"Zulassungsstelle Zwölfaxing","mail":"zwoelfaxing@zulassung-pth.at"}],"cards":[{"title":"🚗 KFZ-Zulassung & Privatkunden","sub":"KFZ-Zulassung, Haushalt, Eigenheim, Rechtsschutz & Haftpflicht.","cta":"Details & Unterlagen öffnen →","mode":"page","url":"","body":"Behördliche KFZ-Zulassung für Baden & Bruck/Leitha sowie unabhängiger Versicherungsvergleich."},{"title":"🏢 Gewerbe & KMU","sub":"Betriebshaftpflicht, Cyber-Schutz & Firmenfuhrpark.","cta":"Gewerbe-Leistungen ansehen →","mode":"page","url":"","body":"Maßgeschneiderte Risikokonzepte für Einzelunternehmer und KMU."},{"title":"💶 Finanzierung & Vorsorge","sub":"KFZ- & Wohnbaufinanzierung sowie Kranken- & Pensionsvorsorge.","cta":"Finanzierungs-Check öffnen →","mode":"page","url":"","body":"KFZ-Leasing, Wohnbaufinanzierung sowie private Kranken- und Pensionsvorsorge."}],"docs":[{"t":"Vollmacht KFZ-Zulassung","f":"downloads/vollmacht-kfz.pdf"},{"t":"Europäischer Unfallbericht","f":"downloads/unfallbericht.pdf"},{"t":"Maklervollmacht & DSGVO","f":"downloads/maklervollmacht.pdf"}],"links":[{"t":"Onlinemakler","u":"https://ihr-crm-system.at"},{"t":"VVO Versicherungssuche","u":"https://fpth-finanz.at"},{"t":"GISA-Register","u":"https://gisa.gv.at"},{"t":"Versicherungsvergleich","u":"https://"}]};function byId(i){return document.getElementById(i)}function renderAll() {
+<div class="modal" id="szModal"><div class="sz-box">
+  <div class="sz-head">
+    <div><strong>🎛 SYSTEMZENTRALE</strong> <span style="color:#059669;font-weight:700;margin-left:8px">✅ Direkt gespeichert</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn" style="background:#059669;color:#fff" onclick="exportOnline()">🌐 Online-index.html exportieren</button>
+      <button type="button" class="btn bg" onclick="rst()">🔄 Reset</button>
+      <button type="button" class="btn bp" onclick="closeSZ()">✖ Schließen</button>
+    </div>
+  </div>
+  <div class="sz-grid">
+    <div class="sz-block"><h3>1. Logos, Farben &amp; Ortstafeln</h3>
+      <label>Passwort:</label><input id="i-pw" oninput="set('pw',this.value)">
+      <div class="row" style="margin-top:6px">
+        <div style="flex:1"><label>Logo Links hochladen:</label><input type="file" accept="image/*" onchange="upLogo('L',event)"><label>Höhe Links (px):</label><input type="number" id="i-lhL" oninput="set('lhL',this.value)"></div>
+        <div style="flex:1"><label>Logo Rechts hochladen:</label><input type="file" accept="image/*" onchange="upLogo('R',event)"><label>Höhe Rechts (px):</label><input type="number" id="i-lhR" oninput="set('lhR',this.value)"></div>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button type="button" class="btn bg" style="font-size:.78rem;padding:6px 10px" onclick="set('logoL','')">↺ Links Standard-Logo</button>
+        <button type="button" class="btn bg" style="font-size:.78rem;padding:6px 10px" onclick="set('logoR','')">↺ Rechts Standard-Logo</button>
+      </div>
+      <label>Farben:</label><div class="row"><input type="color" id="i-p" oninput="set('p',this.value)"><input type="color" id="i-pd" oninput="set('pd',this.value)"></div>
+      <label>Ortstafel 1 (Standort 1):</label><div class="row"><input id="i-s1t" oninput="set('s1t',this.value)"><input id="i-s1b" oninput="set('s1b',this.value)"></div>
+      <label>Ortstafel 2 (Standort 2):</label><div class="row"><input id="i-s2t" oninput="set('s2t',this.value)"><input id="i-s2b" oninput="set('s2b',this.value)"></div>
+    </div>
+    <div class="sz-block"><h3>2. Texte &amp; Standorte (inkl. Google Maps)</h3>
+      <label>Hauptüberschrift:</label><input id="i-ht" oninput="set('ht',this.value)">
+      <label>Untertitel:</label><input id="i-hs" oninput="set('hs',this.value)">
+      <div class="st-box">
+        <strong>📍 Standort 1 (Ortstafel 1)</strong>
+        <label>Bezeichnung:</label><input id="i-st1n" oninput="set('st1n',this.value)">
+        <label>Straße:</label><input id="i-st1str" oninput="set('st1str',this.value)">
+        <label>PLZ Ort:</label><input id="i-st1ort" oninput="set('st1ort',this.value)">
+        <label>Telefon:</label><input id="i-st1tel" oninput="set('st1tel',this.value)">
+        <label>E-Mail:</label><input id="i-st1mail" oninput="set('st1mail',this.value)">
+      </div>
+      <div class="st-box">
+        <strong>📍 Standort 2 (Ortstafel 2)</strong>
+        <label>Bezeichnung:</label><input id="i-st2n" oninput="set('st2n',this.value)">
+        <label>Straße:</label><input id="i-st2str" oninput="set('st2str',this.value)">
+        <label>PLZ Ort:</label><input id="i-st2ort" oninput="set('st2ort',this.value)">
+        <label>Telefon:</label><input id="i-st2tel" oninput="set('st2tel',this.value)">
+        <label>E-Mail:</label><input id="i-st2mail" oninput="set('st2mail',this.value)">
+      </div>
+    </div>
+    <div class="sz-block full"><h3>3. Leistungskacheln (Unterseite oder direkte Verknüpfung)</h3><div id="ed-cards"></div><button type="button" class="btn bp" style="margin-top:8px" onclick="addCard()">+ Neue Kachel hinzufügen</button></div>
+    <div class="sz-block full"><h3>4. PDF-Dokumente (Ordner: downloads/)</h3><div id="ed-docs"></div><button type="button" class="btn bp" style="margin-top:8px" onclick="addDoc()">+ PDF hinzufügen</button></div>
+    <div class="sz-block full"><h3>5. Fixe Links &amp; Portale</h3><div id="ed-links"></div><button type="button" class="btn bp" style="margin-top:8px" onclick="addLink()">+ Link hinzufügen</button></div>
+    <div class="sz-block full"><h3>6. Versicherungsbestätigung (Gelbe Kachel &amp; Empfänger-Mails)</h3>
+      <div class="row" style="margin-bottom:8px">
+        <div style="flex:1"><label>Kachel-Titel:</label><input id="i-vbt" oninput="set('vbt',this.value)"></div>
+        <div style="flex:1"><label>Untertitel:</label><input id="i-vbs" oninput="set('vbs',this.value)"></div>
+        <div style="flex:1"><label>Button-Text:</label><input id="i-vbb" oninput="set('vbb',this.value)"></div>
+      </div>
+      <label>Hinterlegte E-Mail-Empfänger für VB-Auswahl:</label>
+      <div id="ed-vbmails"></div>
+      <button type="button" class="btn bp" style="margin-top:8px" onclick="addVbMail()">+ E-Mail-Empfänger hinzufügen</button>
+      <div style="margin-top:10px"><label>Standard-Vorbelegung für VB-Felder (z.B. 0):</label><input id="i-vbdef" oninput="set('vbdef',this.value)"></div>
+    </div>
+    <div class="sz-block full"><h3>7. Impressum &amp; Rechtliche Angaben</h3>
+      <label>Firmenname:</label><input id="i-firm" oninput="set('firm',this.value)">
+      <div class="row" style="margin-top:4px">
+        <div style="flex:1"><label>Impressum Telefon:</label><input id="i-imptel" oninput="set('imptel',this.value)"></div>
+        <div style="flex:1"><label>Impressum E-Mail:</label><input id="i-impmail" oninput="set('impmail',this.value)"></div>
+      </div>
+      <label>Firmenbuch:</label><input id="i-fn" oninput="set('fn',this.value)">
+      <label>GISA-Zahl:</label><input id="i-gisa" oninput="set('gisa',this.value)">
+      <div class="row" style="margin-top:4px">
+        <div style="flex:1"><label>UID &amp; Kammer:</label><input id="i-uid" oninput="set('uid',this.value)"></div>
+        <div style="flex:1"><label>Aufsichtsbehörde:</label><input id="i-beh" oninput="set('beh',this.value)"></div>
+      </div>
+      <label>Berufsrecht:</label><input id="i-recht" oninput="set('recht',this.value)">
+    </div>
+  </div>
+</div></div>
+<script>
+var DEF = {
+  pw:"pth2026", logoL:"", logoR:"", lhL:54, lhR:54, p:"#1E293B", pd:"#990000",
+  s1t:"Zulassungsstelle", s1b:"Traiskirchen", s2t:"Zulassungsstelle", s2b:"Zwölfaxing",
+  ht:"Ihr Partner für KFZ-Zulassung, Versicherung & Finanzierung",
+  hs:"Unabhängiger Marktvergleich und persönliche Betreuung für Privatkunden und Betriebe.",
+  st1n:"Zentrale & Zulassungsstelle Traiskirchen", st1str:"Wiener Neustädter Straße 7", st1ort:"2514 Traiskirchen", st1tel:"+43 2252 508747", st1mail:"office@fpth-finanz.at",
+  st2n:"Zulassungsstelle Zwölfaxing", st2str:"Schwechaterstraße 81-83", st2ort:"2322 Zwölfaxing", st2tel:"+43 1 706 44 00", st2mail:"zwoelfaxing@fpth-finanz.at",
+  firm:"PTH Finanz- und Versicherungsservice GmbH", imptel:"+43 2252 508747", impmail:"office@fpth-finanz.at",
+  fn:"FN 491615 p (LG Eisenstadt)", gisa:"GISA-Zahl: 32535389", uid:"UID-Nummer: ATU73419824 • WKO Niederösterreich",
+  beh:"Aufsichtsbehörde: Bezirkshauptmannschaft Baden", recht:"Berufsrecht: Gewerbeordnung (www.ris.bka.gv.at)",
+  vbt:"📩 Versicherungsbestätigung (VB) senden", vbs:"VB-Nummer oder Polizze direkt vorab an unsere Zulassungsstelle übermitteln", vbb:"Jetzt VB senden →", vbdef:"0",
+  vbmails:[{name:"Zulassungsstelle Traiskirchen",mail:"office@fpth-finanz.at"},{name:"Zulassungsstelle Zwölfaxing",mail:"zwoelfaxing@fpth-finanz.at"}],
+  cards:[
+    {title:"🚗 KFZ-Zulassung & Privatkunden",sub:"KFZ-Zulassung, Haushalt, Eigenheim, Rechtsschutz & Haftpflicht.",cta:"Details & Unterlagen öffnen →",mode:"page",url:"",body:"Behördliche KFZ-Zulassung für Baden & Bruck/Leitha sowie unabhängiger Versicherungsvergleich."},
+    {title:"🏢 Gewerbe & KMU",sub:"Betriebshaftpflicht, Cyber-Schutz & Firmenfuhrpark.",cta:"Gewerbe-Leistungen ansehen →",mode:"page",url:"",body:"Maßgeschneiderte Risikokonzepte für Einzelunternehmer und KMU."},
+    {title:"💶 Finanzierung & Vorsorge",sub:"KFZ- & Wohnbaufinanzierung sowie Kranken- & Pensionsvorsorge.",cta:"Finanzierungs-Check öffnen →",mode:"page",url:"",body:"KFZ-Leasing, Wohnbaufinanzierung sowie private Kranken- und Pensionsvorsorge."}
+  ],
+  docs:[{t:"Vollmacht KFZ-Zulassung",f:"downloads/vollmacht-kfz.pdf"},{t:"Europäischer Unfallbericht",f:"downloads/unfallbericht.pdf"},{t:"Maklervollmacht & DSGVO",f:"downloads/maklervollmacht.pdf"}],
+  links:[{t:"Web-CRM Login",u:"https://ihr-crm-system.at"},{t:"Kunden-Polizzenordner",u:"https://fpth-finanz.at"},{t:"GISA-Register",u:"https://gisa.gv.at"}]
+};
+var C = JSON.parse(JSON.stringify(DEF));
+try { var s = localStorage.getItem("pth_v16"); if (s) C = Object.assign(C, JSON.parse(s)); } catch (e) {}
+function byId(i) { return document.getElementById(i); }
+</script>
+<script>
+function renderAll() {
   document.documentElement.style.setProperty("--p", C.p);
   document.documentElement.style.setProperty("--pd", C.pd);
   byId("h-title").textContent = C.ht; byId("h-sub").textContent = C.hs;
@@ -204,15 +297,57 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
 
   byId("loc-grid").innerHTML =
     '<div id="loc-1" class="loc-card"><h3>📍 ' + C.st1n + '</h3><p style="margin:8px 0 4px;font-weight:600">' + C.st1str + '<br>' + C.st1ort + '</p><p style="font-size:.88rem;color:#5A6577;margin-bottom:14px">📞 ' + C.st1tel + '<br>✉️ ' + C.st1mail + '</p><a href="' + m1 + '" target="_blank" rel="noopener" class="btn bp">🗺️ In Google Maps öffnen</a></div>' +
-    '<div id="loc-2" class="loc-card"><h3>📍 ' + C.st2n + '</h3><p style="margin:8px 0 4px;font-weight:600">' + C.st2str + '<br>' + C.st2ort + '</p><p style="font-size:.88rem;color:#5A6577;margin-bottom:14px">📞 ' + C.st2tel + '<br>✉️ ' + C.st2mail + '</p><a href="' + m2 + '" target="_blank" rel="noopener" class="btn bp">🗺️ In Google Maps öffnen</a></div>';
-}function openCard(idx) { var k = C.cards.at(idx); if (!k) return; if (k.mode === "link" && k.url) { window.open(k.url, "_blank", "noopener"); return; } byId("subTitle").textContent = k.title; byId("subBody").textContent = k.body || k.sub; byId("homeWrap").style.display = "none"; byId("subView").classList.add("active"); window.scrollTo(0, 0); }function closeSub() { byId("subView").classList.remove("active"); byId("homeWrap").style.display = "block"; }function goSec(i) { var el = byId(i); if (el) el.scrollIntoView({ behavior: "smooth" }); }function goLoc(id) { var el = byId(id); if (!el) return; el.scrollIntoView({ behavior: "smooth", block: "center" }); el.style.outline = "3px solid var(--pd)"; setTimeout(function() { el.style.outline = "none"; }, 1600); }function openVb() {
+    '<div id="loc-2" class="loc-card"><h3>📍 ' + C.st2n + '</h3><p style="margin:8px 0 4px;font-weight:600">' + C.st2str + '<br>' + C.st2ort + '</p><p style="font-size:.88rem;color:#5A6577;margin-bottom:14px">📞 ' + C.st2tel + '<br>✉️ ' + C.st2mail + '</p><a href="https://google.com target="_blank" rel="noopener" class="btn bp">🗺️ In Google Maps öffnen</a></div>';
+}
+</script>
+<script>
+function openCard(idx) { var k = C.cards.at(idx); if (!k) return; if (k.mode === "link" && k.url) { window.open(k.url, "_blank", "noopener"); return; } byId("subTitle").textContent = k.title; byId("subBody").textContent = k.body || k.sub; byId("homeWrap").style.display = "none"; byId("subView").classList.add("active"); window.scrollTo(0, 0); }
+function closeSub() { byId("subView").classList.remove("active"); byId("homeWrap").style.display = "block"; }
+function goSec(i) { var el = byId(i); if (el) el.scrollIntoView({ behavior: "smooth" }); }
+function goLoc(id) { var el = byId(id); if (!el) return; el.scrollIntoView({ behavior: "smooth", block: "center" }); el.style.outline = "3px solid var(--pd)"; setTimeout(function() { el.style.outline = "none"; }, 1600); }
+function openLogin() { byId("pwErr").style.display = "none"; byId("pwIn").value = ""; byId("loginModal").style.display = "flex"; }
+function closeLogin() { byId("loginModal").style.display = "none"; }
+function checkPw() { if (byId("pwIn").value === C.pw) { closeLogin(); openSZ(); } else { byId("pwErr").style.display = "block"; } }
+
+function openSZ() {
+  byId("i-pw").value = C.pw; byId("i-lhL").value = C.lhL; byId("i-lhR").value = C.lhR; byId("i-p").value = C.p; byId("i-pd").value = C.pd;
+  byId("i-s1t").value = C.s1t; byId("i-s1b").value = C.s1b; byId("i-s2t").value = C.s2t; byId("i-s2b").value = C.s2b;
+  byId("i-ht").value = C.ht; byId("i-hs").value = C.hs;
+  byId("i-st1n").value = C.st1n; byId("i-st1str").value = C.st1str; byId("i-st1ort").value = C.st1ort; byId("i-st1tel").value = C.st1tel; byId("i-st1mail").value = C.st1mail;
+  byId("i-st2n").value = C.st2n; byId("i-st2str").value = C.st2str; byId("i-st2ort").value = C.st2ort; byId("i-st2tel").value = C.st2tel; byId("i-st2mail").value = C.st2mail;
+  byId("i-vbt").value = C.vbt; byId("i-vbs").value = C.vbs; byId("i-vbb").value = C.vbb; byId("i-vbdef").value = C.vbdef;
+  byId("i-firm").value = C.firm; byId("i-imptel").value = C.imptel; byId("i-impmail").value = C.impmail; byId("i-fn").value = C.fn; byId("i-gisa").value = C.gisa; byId("i-uid").value = C.uid; byId("i-beh").value = C.beh; byId("i-recht").value = C.recht;
+  drawEd(); byId("szModal").style.display = "flex";
+}
+function closeSZ() { byId("szModal").style.display = "none"; }
+function set(k, v) { C[k] = v; saveS(); renderAll(); }
+function upLogo(side, e) { var f = e.target.files.item(0); if (!f) return; var r = new FileReader(); r.onload = function(ev) { if (side === "L") C.logoL = ev.target.result; else C.logoR = ev.target.result; saveS(); renderAll(); }; r.readAsDataURL(f); }
+
+function drawEd() {
+  var ec = byId("ed-cards"); ec.innerHTML = "";
+  C.cards.forEach(function(k, i) { ec.innerHTML += '<div class="k-item"><div class="row" style="margin-bottom:6px"><input value="' + k.title + '" oninput="C.cards.at(' + i + ').title=this.value;saveS();renderAll()"><input value="' + k.sub + '" oninput="C.cards.at(' + i + ').sub=this.value;saveS();renderAll()"><input value="' + k.cta + '" oninput="C.cards.at(' + i + ').cta=this.value;saveS();renderAll()"><button type="button" class="btn bg" onclick="C.cards.splice(' + i + ',1);saveS();drawEd();renderAll()">✕</button></div><div class="row" style="margin-bottom:6px"><select onchange="C.cards.at(' + i + ').mode=this.value;saveS();drawEd()"><option value="page" ' + (k.mode === "page" ? "selected" : "") + '>Unterseite</option><option value="link" ' + (k.mode === "link" ? "selected" : "") + '>Link</option></select><input placeholder="URL" value="' + (k.url || "") + '" oninput="C.cards.at(' + i + ').url=this.value;saveS()"></div><textarea rows="2" oninput="C.cards.at(' + i + ').body=this.value;saveS()">' + (k.body || "") + '</textarea></div>'; });
+  byId("ed-docs").innerHTML = "";
+  C.docs.forEach(function(d, i) { byId("ed-docs").innerHTML += '<div class="row" style="margin-bottom:6px"><input value="' + d.t + '" oninput="C.docs.at(' + i + ').t=this.value;saveS();renderAll()"><input value="' + d.f + '" oninput="C.docs.at(' + i + ').f=this.value;saveS();renderAll()"><button type="button" class="btn bg" onclick="C.docs.splice(' + i + ',1);saveS();drawEd();renderAll()">✕</button></div>'; });
+  byId("ed-links").innerHTML = "";
+  C.links.forEach(function(l, i) { byId("ed-links").innerHTML += '<div class="row" style="margin-bottom:6px"><input value="' + l.t + '" oninput="C.links.at(' + i + ').t=this.value;saveS();renderAll()"><input value="' + l.u + '" oninput="C.links.at(' + i + ').u=this.value;saveS();renderAll()"><button type="button" class="btn bg" onclick="C.links.splice(' + i + ',1);saveS();drawEd();renderAll()">✕</button></div>'; });
+  var vb = byId("ed-vbmails"); vb.innerHTML = "";
+  C.vbmails.forEach(function(v, i) { vb.innerHTML += '<div class="row" style="margin-bottom:6px"><input value="' + v.name + '" oninput="C.vbmails.at(' + i + ').name=this.value;saveS()"><input value="' + v.mail + '" oninput="C.vbmails.at(' + i + ').mail=this.value;saveS()"><button type="button" class="btn bg" onclick="C.vbmails.splice(' + i + ',1);saveS();drawEd()">✕</button></div>'; });
+}
+
+function addCard() { C.cards.push({ title: "Neue Leistung", sub: "Beschreibung", cta: "Mehr erfahren →", mode: "page", url: "", body: "Details..." }); saveS(); drawEd(); renderAll(); }
+function addDoc() { C.docs.push({ t: "Neues PDF", f: "downloads/neu.pdf" }); saveS(); drawEd(); renderAll(); }
+function addLink() { C.links.push({ t: "Neuer Link", u: "https://" }); saveS(); drawEd(); renderAll(); }
+function addVbMail() { C.vbmails.push({ name: "Neuer Empfänger", mail: "office@fpth-finanz.at" }); saveS(); drawEd(); }
+
+function openVb() {
   byId("vb-mtitle").textContent = C.vbt;
   var sel = byId("vb-loc"); sel.innerHTML = "";
   C.vbmails.forEach(function(v) { sel.innerHTML += '<option value="' + v.mail + '">' + v.name + ' (' + v.mail + ')</option>'; });
   var d = (C.vbdef !== undefined) ? C.vbdef : "0";
   byId("vb-num").value = d; byId("vb-kz").value = d; byId("vb-name").value = d;
   byId("vbModal").style.display = "flex";
-}function sendVb() {
+}
+function sendVb() {
   var d = (C.vbdef !== undefined) ? C.vbdef.trim() : "0";
   var m = byId("vb-loc").value, n = byId("vb-num").value.trim(), k = byId("vb-kz").value.trim(), p = byId("vb-name").value.trim();
   var fInput = byId("vb-file"), file = (fInput && fInput.files) ? fInput.files.item(0) : null;
@@ -220,4 +355,324 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
   if (file) { alert("Bitte hängen Sie die ausgewählte Datei '" + file.name + "' im E-Mail-Programm noch kurz als Anhang an."); }
   window.location.href = "mailto:" + encodeURIComponent(m) + "?subject=" + encodeURIComponent("VB-Übermittlung: " + (k || p)) + "&body=" + encodeURIComponent("VB-Nummer: " + n + "\nKennzeichen: " + (k || "-") + "\nKontakt: " + p + (file ? "\n\nAusgewählte Datei: " + file.name : ""));
   byId("vbModal").style.display = "none";
-}renderAll();</script></body></html>
+}
+
+function saveS() { try { localStorage.setItem("pth_v16", JSON.stringify(C)); } catch (e) {} }
+function rst() { if (!confirm("Zurücksetzen?")) return; try { localStorage.removeItem("pth_v16"); } catch (e) {} C = JSON.parse(JSON.stringify(DEF)); saveS(); openSZ(); renderAll(); }
+function exportOnline() {
+  var doc = document.documentElement.cloneNode(true);
+  ["szModal", "loginModal"].forEach(function(id) { var el = doc.querySelector("#" + id); if (el) el.remove(); });
+  var btn = doc.querySelector(".sz-btn"); if (btn) btn.remove();
+  var cleanC = JSON.parse(JSON.stringify(C)); delete cleanC.pw;
+  doc.querySelectorAll("script").forEach(function(s) { s.remove(); });
+  var sc = document.createElement("script");
+  sc.textContent = "var C=" + JSON.stringify(cleanC) + ";function byId(i){return document.getElementById(i)}" + renderAll.toString() + openCard.toString() + closeSub.toString() + goSec.toString() + goLoc.toString() + openVb.toString() + sendVb.toString() + "renderAll();";
+  doc.querySelector("body").appendChild(sc);
+  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["<!DOCTYPE html>\n" + doc.outerHTML], { type: "text/html;charset=utf-8" })); a.download = "index.html"; a.click();
+}
+renderAll();
+</script>
+<script id="fixPthMaps">
+  window.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('a, button').forEach(btn => {
+      if (btn.innerText.includes('In Google Maps öffnen')) {
+        const card = btn.closest('div');
+        if (card) {
+          card.style.display = 'flex'; card.style.flexDirection = 'column'; card.style.justifyContent = 'space-between';
+          btn.style.marginTop = 'auto'; btn.style.alignSelf = 'center';
+          const addr = card.innerText.includes('Zwölfaxing') ? 'Schwechaterstraße 81-83, 2322 Zwölfaxing' : 'Wiener Neustädter Straße 7, 2514 Traiskirchen';
+          const u = ["https://", "www.google.", "at/maps/place/", encodeURIComponent(addr)].join("");
+          btn.onclick = e => { e.preventDefault(); window.open(u, '_blank'); };
+        }
+      }
+    });
+  });
+</script>
+<form name="pth-newsletter" data-netlify="true" hidden><input type="text" name="email"><input type="text" name="datum"><input type="text" name="filiale"></form>
+<script src="PTH-System/newsletter.js"></script>
+</body>
+</html>
+
+
+
+
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+  const mk = (t, c, x) => { const e = document.createElement(t); if(c) e.style.cssText = c; if(x) e.innerText = x; return e; };
+
+  
+
+  document.querySelectorAll('.sz-box').forEach(box => {
+    if (box.closest('#vbModal') || box.querySelector('#pthMaPwInp')) return;
+    const wrap = mk('div', 'margin:12px 0; padding:10px; background:#eff6ff; border:1px solid #93c5fd; border-radius:8px;');
+    wrap.appendChild(mk('div', 'font-weight:bold; font-size:12px; color:#1e3a8a; margin-bottom:5px;', '🔒 Passwort für „PDF Mitarbeiter“-Bereich:'));
+    const row = mk('div', 'display:flex; gap:6px;');
+    const inp = mk('input', 'flex:1; padding:7px; border:1px solid #94a3b8; border-radius:6px; font-weight:bold;');
+    inp.id = 'pthMaPwInp'; inp.type = 'text'; inp.value = localStorage.getItem('pth_ma_pw') || 'PTH2026';
+    const btn = mk('button', 'padding:7px 12px; background:#1e3a8a; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;', '💾 Speichern');
+    btn.type = 'button';
+    btn.onclick = () => { const nv = inp.value.trim(); if (!nv) return alert('Bitte Passwort eingeben.'); localStorage.setItem('pth_ma_pw', nv); alert('✅ Passwort gespeichert!'); };
+    row.appendChild(inp); row.appendChild(btn); wrap.appendChild(row);
+    const fb = box.querySelector('button');
+    if (fb && fb.parentNode === box) box.insertBefore(wrap, fb); else box.appendChild(wrap);
+  });
+
+  const modal = mk('div', 'display:none; position:fixed; inset:0; background:rgba(15,23,42,0.8); z-index:9999; align-items:center; justify-content:center; padding:20px;');
+  const card = mk('div', 'background:#fff; padding:24px; border-radius:12px; max-width:360px; width:100%; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.3);');
+  card.appendChild(mk('h3', 'margin:0 0 8px 0; color:#0f2942;', '🔒 PDF Mitarbeiter-Zugang'));
+  card.appendChild(mk('p', 'font-size:13px; color:#475569; margin:0 0 14px 0;', 'Bitte Mitarbeiter-Passwort eingeben:'));
+  const pwInp = mk('input', 'width:100%; padding:10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:15px; margin-bottom:12px; text-align:center;');
+  pwInp.type = 'password'; pwInp.placeholder = 'Passwort...';
+  const btnRow = mk('div', 'display:flex; gap:8px;');
+  const bCancel = mk('button', 'flex:1; padding:10px; background:#e2e8f0; border:none; border-radius:8px; font-weight:bold; cursor:pointer;', 'Abbrechen'); bCancel.type = 'button';
+  const bOk = mk('button', 'flex:1; padding:10px; background:#d97706; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer;', 'Öffnen →'); bOk.type = 'button';
+  btnRow.appendChild(bCancel); btnRow.appendChild(bOk); card.appendChild(pwInp); card.appendChild(btnRow); modal.appendChild(card); document.body.appendChild(modal);
+
+  function goFormular() {
+    const isOuter = window.location.href.toLowerCase().includes('index%20aktuell') || !window.location.href.toLowerCase().includes('pth-system');
+    window.open((window.location.protocol === 'file:' && isOuter) ? 'PTH-System/formular.html' : 'formular.html', '_blank');
+  }
+  function checkPw() {
+    if (pwInp.value === (localStorage.getItem('pth_ma_pw') || 'PTH2026')) { sessionStorage.setItem('pth_ma_auth', '1'); modal.style.display = 'none'; pwInp.value = ''; goFormular(); }
+    else { alert('❌ Falsches Passwort!'); pwInp.focus(); }
+  }
+  bOk.onclick = checkPw; pwInp.onkeydown = e => { if (e.key === 'Enter') checkPw(); }; bCancel.onclick = () => { modal.style.display = 'none'; pwInp.value = ''; };
+    function fixLocLinks() {
+    var a1 = document.querySelector('#loc-1 a');
+    if (!a1 || a1.href.indexOf('query=') === -1) return;
+    var prefix = a1.href.substring(0, a1.href.indexOf('query=') + 6);
+    ['loc-1', 'loc-2'].forEach(function(id) {
+      var box = document.getElementById(id);
+      if (!box) return;
+      var p = box.querySelector('p');
+      var a = box.querySelector('a');
+      if (p && a) {
+        var txt = p.innerHTML.replace(/<br\s*\/?>/gi, ', ').replace(/<[^>]+>/g, '').trim();
+        a.href = prefix + encodeURIComponent(txt);
+      }
+    });
+  }
+  fixLocLinks();
+  setTimeout(fixLocLinks, 400);
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.closest('.sz-box button')) setTimeout(fixLocLinks, 200);
+  });
+  window.openMitarbeiterPdf = function() { if (sessionStorage.getItem('pth_ma_auth') === '1') goFormular(); else { modal.style.display = 'flex'; setTimeout(() => pwInp.focus(), 50); } };
+});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+  var vbModal = document.getElementById('vbModal');
+  if (!vbModal) return;
+  var sendBtn = vbModal.querySelector('button.bp');
+  if (!sendBtn) return;
+
+  sendBtn.onclick = async function(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var inputs = vbModal.querySelectorAll('input[type="text"], input:not([type])');
+    var fileInp = vbModal.querySelector('input[type="file"]');
+    var sel = vbModal.querySelector('select');
+
+    var mailTo = sel ? sel.value : 'traiskirchen@zulassung-pth.at';
+    var vbNr = inputs.item(0) ? inputs.item(0).value.trim() : '';
+    var kz = inputs.item(1) ? inputs.item(1).value.trim() : '';
+    var kontakt = inputs.item(2) ? inputs.item(2).value.trim() : '';
+    var file = (fileInp && fileInp.files && fileInp.files.length) ? fileInp.files.item(0) : null;
+
+    var subj = 'VB-Übermittlung: ' + (kz || vbNr || 'Zulassung');
+    var body = 'VB-Nummer / Polizze: ' + (vbNr || '-') + '\nKennzeichen / Name: ' + (kz || '-') + '\nRückruf / Kontakt: ' + (kontakt || '-');
+
+    if (file && navigator.canShare && navigator.canShare({ files: Array.of(file) })) {
+      try {
+        await navigator.share({ title: subj, text: body + '\n\nEmpfänger: ' + mailTo, files: Array.of(file) });
+        vbModal.style.display = 'none';
+        return;
+      } catch (err) {}
+    }
+
+    var mailLink = 'mailto:' + encodeURIComponent(mailTo) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body + (file ? '\n\n(Hinweis: Datei "' + file.name + '" bitte als Anhang mitsenden)' : ''));
+    if(window.registerPthNewsletter) window.registerPthNewsletter(kontakt, mailTo); window.location.href = mailLink;
+
+    if (file) {
+      alert('📧 Dein E-Mail-Programm wurde geöffnet!\n\nWichtig: Bitte die Datei "' + file.name + '" noch kurz in das geöffnete E-Mail-Fenster ziehen (anhängen) und absenden.');
+    }
+    vbModal.style.display = 'none';
+  };
+});
+</script>
+
+<script>
+
+  // 3. Passwortgeschützten Newsletter-Generator in die Systemzentrale (.sz-box) einbauen
+  document.querySelectorAll('.sz-box').forEach(box => {
+    if (box.closest('#vbModal') || box.querySelector('#pthNlAdminWrap')) return;
+    const wrap = mk('div', 'margin:14px 0; padding:12px; background:#f0fdf4; border:1.5px solid #86efac; border-radius:8px; text-align:left;');
+    wrap.id = 'pthNlAdminWrap';
+    wrap.appendChild(mk('div', 'font-weight:bold; font-size:13px; color:#166534; margin-bottom:6px;', '📧 PTH Newsletter- & Kundenverteiler (DSGVO / BCC)'));
+
+    const lockInfo = mk('div', 'font-size:12px; color:#334155; margin-bottom:8px;', 'Geschützter Bereich für Rundmails an Kunden mit Einwilligung.');
+    const unlockBtn = mk('button', 'padding:7px 12px; background:#16a34a; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer; font-size:12px;', '🔓 Newsletter-Zentrale öffnen');
+    unlockBtn.type = 'button';
+    wrap.appendChild(lockInfo); wrap.appendChild(unlockBtn);
+
+    const inner = mk('div', 'display:none; margin-top:10px; border-top:1px solid #bbf7d0; padding-top:10px;');
+
+    // Empfänger hinzufügen & Liste
+    const addRow = mk('div', 'display:flex; gap:5px; margin-bottom:6px;');
+    const mInp = mk('input', 'flex:1; padding:6px; border:1px solid #94a3b8; border-radius:5px; font-size:12px;'); mInp.type = 'email'; mInp.placeholder = 'Kunden-E-Mail hinzufügen...';
+    const mAdd = mk('button', 'padding:6px 10px; background:#0f2942; color:#fff; border:none; border-radius:5px; font-weight:bold; cursor:pointer;', '+'); mAdd.type = 'button';
+    addRow.appendChild(mInp); addRow.appendChild(mAdd); inner.appendChild(addRow);
+
+    const countLbl = mk('div', 'font-size:11px; font-weight:bold; color:#166534; margin-bottom:4px;', '');
+    const listBox = mk('div', 'max-height:110px; overflow-y:auto; background:#fff; border:1px solid #cbd5e1; border-radius:5px; padding:5px; margin-bottom:8px; font-size:11px;');
+    inner.appendChild(countLbl); inner.appendChild(listBox);
+
+    // CSV Import (aus Netlify Forms) & Export (auf Stick)
+    const csvRow = mk('div', 'display:flex; gap:5px; margin-bottom:10px;');
+    const bExp = mk('button', 'flex:1; padding:5px; background:#475569; color:#fff; border:none; border-radius:5px; font-size:11px; cursor:pointer;', '📥 Liste als CSV sichern'); bExp.type = 'button';
+    const bImp = mk('button', 'flex:1; padding:5px; background:#475569; color:#fff; border:none; border-radius:5px; font-size:11px; cursor:pointer;', '📤 Netlify-CSV laden'); bImp.type = 'button';
+    const fCsv = mk('input', 'display:none;'); fCsv.type = 'file'; fCsv.accept = '.csv,.txt';
+    csvRow.appendChild(bExp); csvRow.appendChild(bImp); csvRow.appendChild(fCsv); inner.appendChild(csvRow);
+
+    // Rundmail verfassen & per BCC senden
+    const subjInp = mk('input', 'width:100%; padding:7px; border:1px solid #94a3b8; border-radius:5px; margin-bottom:6px; font-size:12px;');
+    subjInp.type = 'text'; subjInp.placeholder = 'Newsletter-Betreff (z.B. Wichtige Info zu Ihrem Kfz)...';
+    const bodyInp = mk('textarea', 'width:100%; height:75px; padding:7px; border:1px solid #94a3b8; border-radius:5px; margin-bottom:8px; font-size:12px; font-family:inherit;');
+    bodyInp.placeholder = 'Nachricht an alle Kunden...\n\nMit freundlichen Grüßen\nIhr PTH-Team';
+    const sendNlBtn = mk('button', 'width:100%; padding:9px; background:#16a34a; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer; font-size:13px;', '📨 Newsletter an alle senden (per BCC)');
+    sendNlBtn.type = 'button';
+    inner.appendChild(subjInp); inner.appendChild(bodyInp); inner.appendChild(sendNlBtn);
+    wrap.appendChild(inner);
+
+    function renderNlList() {
+      const arr = window.getPthNlList();
+      countLbl.innerText = 'Gespeicherte Empfänger (' + arr.length + '):';
+      listBox.innerHTML = arr.length ? '' : '<span style="color:#64748b;">Noch keine E-Mails eingetragen.</span>';
+      arr.forEach((it, idx) => {
+        const r = mk('div', 'display:flex; justify-content:space-between; align-items:center; padding:2px 4px; border-bottom:1px solid #f1f5f9;');
+        r.appendChild(mk('span', '', it.mail + ' (' + it.date + ')'));
+        const del = mk('button', 'background:#dc2626; color:#fff; border:none; border-radius:3px; padding:1px 5px; cursor:pointer; font-size:10px;', '✕'); del.type = 'button';
+        del.onclick = () => { arr.splice(idx, 1); window.savePthNlList(arr); renderNlList(); };
+        r.appendChild(del); listBox.appendChild(r);
+      });
+    }
+
+    mAdd.onclick = () => {
+      const v = mInp.value.trim().toLowerCase();
+      if (!v || v.indexOf('@') === -1) return alert('Bitte gültige E-Mail eingeben.');
+      const arr = window.getPthNlList();
+      if (!arr.some(x => x.mail === v)) { arr.push({ mail: v, date: new Date().toLocaleDateString('de-AT'), filiale: 'Manuell' }); window.savePthNlList(arr); }
+      mInp.value = ''; renderNlList();
+    };
+
+    bExp.onclick = () => {
+      const rows = ['Email;Datum;Filiale'].concat(window.getPthNlList().map(x => x.mail + ';' + x.date + ';' + x.filiale));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'PTH-Newsletter-Verteiler.csv'; a.click();
+    };
+
+    bImp.onclick = () => fCsv.click();
+    fCsv.onchange = () => {
+      if (!fCsv.files || !fCsv.files.length) return;
+      const r = new FileReader();
+      r.onload = e => {
+        const matches = (e.target.result || '').match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+        const arr = window.getPthNlList();
+        let added = 0;
+        matches.forEach(m => {
+          const ml = m.toLowerCase();
+          if (!arr.some(x => x.mail === ml)) { arr.push({ mail: ml, date: new Date().toLocaleDateString('de-AT'), filiale: 'Import' }); added++; }
+        });
+        window.savePthNlList(arr); renderNlList();
+        alert('✅ ' + added + ' neue E-Mail-Adressen übernommen!');
+      };
+      r.readAsText(fCsv.files.item(0));
+    };
+
+    sendNlBtn.onclick = () => {
+      const arr = window.getPthNlList();
+      if (!arr.length) return alert('Es sind noch keine Empfänger in der Liste.');
+      const bcc = arr.map(x => x.mail).join(',');
+      const subj = subjInp.value.trim() || 'Informationen von PTH Finanz- und Versicherungsservice';
+      const body = bodyInp.value.trim() + '\n\n--\nAbmeldung vom Newsletter jederzeit per kurzer Antwort-E-Mail möglich.';
+      window.location.href = 'mailto:?bcc=' + encodeURIComponent(bcc) + '&subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+    };
+
+    unlockBtn.onclick = () => {
+      if (sessionStorage.getItem('pth_ma_auth') === '1') {
+        inner.style.display = 'block'; unlockBtn.style.display = 'none'; lockInfo.style.display = 'none'; renderNlList();
+      } else {
+        const pw = prompt('🔒 Bitte Mitarbeiter-Passwort eingeben:');
+        if (pw && (pw === (localStorage.getItem('pth_ma_pw') || 'PTH2026'))) {
+          sessionStorage.setItem('pth_ma_auth', '1');
+          inner.style.display = 'block'; unlockBtn.style.display = 'none'; lockInfo.style.display = 'none'; renderNlList();
+        } else if (pw !== null) alert('❌ Falsches Passwort!');
+      }
+    };
+
+    const fb = box.querySelector('button');
+    if (fb && fb.parentNode === box) box.insertBefore(wrap, fb); else box.appendChild(wrap);
+  });
+});
+</script>
+
+
+
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+  const docGrid = document.getElementById('doc-grid');
+  if (!docGrid || document.getElementById('pthDocTabs')) return;
+  const mk = (t, c, x) => { const e = document.createElement(t); if(c) e.style.cssText = c; if(x) e.innerText = x; return e; };
+  const renames = JSON.parse(localStorage.getItem('pth_hp_tab_renames') || '{}');
+  const hidden = JSON.parse(localStorage.getItem('pth_hp_tab_hidden') || '[]');
+  const savedTabs = JSON.parse(localStorage.getItem('pth_hp_tabs') || '["KFZ-Zulassung","Schaden & Unfall","Vollmachten"]');
+
+  Array.from(docGrid.children).forEach(card => {
+    if (!card.dataset.cat) {
+      const txt = card.innerText;
+      let baseCat = txt.indexOf('KFZ') !== -1 ? 'KFZ-Zulassung' : (txt.indexOf('Unfall') !== -1 ? 'Schaden & Unfall' : 'Vollmachten');
+      card.dataset.cat = renames[baseCat] || baseCat;
+    }
+  });
+
+  JSON.parse(localStorage.getItem('pth_hp_docs') || '[]').forEach(d => {
+    const card = mk('div', 'display:flex; justify-content:space-between; align-items:center; border-left:4px solid #059669;');
+    card.className = 'card'; card.dataset.cat = renames[d.category] || d.category || 'Allgemein';
+    const left = mk('div', ''); left.appendChild(mk('strong', '', d.title)); left.appendChild(mk('div', 'font-size:.82rem; opacity:.7;', card.dataset.cat + ' · ' + d.fileName));
+    const dl = mk('a', '', '⬇ PDF'); dl.className = 'btn bp'; dl.href = d.dataUrl || ('downloads/' + d.fileName); dl.download = d.fileName;
+    card.appendChild(left); card.appendChild(dl); docGrid.appendChild(card);
+  });
+
+  const allCats = Array.from(new Set(savedTabs.concat(Array.from(docGrid.children).map(c => c.dataset.cat)))).filter(c => c && !hidden.includes(c));
+  const tabBar = mk('div', 'display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;'); tabBar.id = 'pthDocTabs';
+  ['Alle Dokumente'].concat(allCats).forEach((cat, i) => {
+    const btn = mk('button', 'padding:7px 14px; border-radius:20px; border:1.5px solid #0f2942; font-weight:bold; font-size:12px; cursor:pointer; background:' + (i === 0 ? '#0f2942' : '#fff') + '; color:' + (i === 0 ? '#fff' : '#0f2942') + ';', cat);
+    btn.type = 'button';
+    btn.onclick = () => {
+      Array.from(tabBar.children).forEach(b => { b.style.background = '#fff'; b.style.color = '#0f2942'; });
+      btn.style.background = '#0f2942'; btn.style.color = '#fff';
+      Array.from(docGrid.children).forEach(card => { card.style.display = (cat === 'Alle Dokumente' || card.dataset.cat === cat) ? 'flex' : 'none'; });
+    };
+    tabBar.appendChild(btn);
+  });
+  docGrid.parentNode.insertBefore(tabBar, docGrid);
+});
+</script>

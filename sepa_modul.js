@@ -1,0 +1,179 @@
+﻿window.addEventListener('load', function() {
+  const links = document.querySelector('.links');
+  const rechts = document.querySelector('.rechts');
+  if (!links || !rechts) return;
+  const mk = (t, c, x) => { const e = document.createElement(t); if(c) e.style.cssText = c; if(x) e.innerText = x; return e; };
+
+  const VERSICHERER = [
+    { name: 'Allianz Elementar Versicherungs-AG', cid: 'AT62ZZZ00000002315' },
+    { name: 'ARAG SE Direktion für Österreich', cid: 'AT15ZZZ00000004966' },
+    { name: 'D.A.S. Rechtsschutz AG', cid: 'AT44ZZZ00000002370' },
+    { name: 'DONAU Versicherung AG Vienna Insurance Group', cid: 'AT81ZZZ00000002336' },
+    { name: 'ERGO Versicherung AG', cid: 'AT23ZZZ00000002349' },
+    { name: 'GARANTA Versicherungs-AG Österreich', cid: 'AT51ZZZ00000004810' },
+    { name: 'Generali Versicherung AG', cid: 'AT49ZZZ00000002312' },
+    { name: 'Grazer Wechselseitige Versicherung AG (GRAWE)', cid: 'AT18ZZZ00000002327' },
+    { name: 'HDI Versicherung AG', cid: 'AT73ZZZ00000004910' },
+    { name: 'Helvetia Versicherungen AG', cid: 'AT37ZZZ00000002319' },
+    { name: 'Kärntner Landesversicherung (KLV)', cid: 'AT28ZZZ00000002334' },
+    { name: 'Merkur Versicherung AG', cid: 'AT41ZZZ00000002323' },
+    { name: 'muki Versicherungsverein auf Gegenseitigkeit', cid: 'AT92ZZZ00000004826' },
+    { name: 'Niederösterreichische Versicherung AG (NÖV)', cid: 'AT67ZZZ00000002331' },
+    { name: 'ÖBV Österreichische Beamtenversicherung', cid: 'AT12ZZZ00000002338' },
+    { name: 'ROLAND Rechtsschutz-Versicherungs-AG', cid: 'AT35ZZZ00000005112' },
+    { name: 'UNIQA Österreich Versicherungen AG', cid: 'AT55ZZZ00000002309' },
+    { name: 'VAV Versicherungs-AG', cid: 'AT89ZZZ00000002343' },
+    { name: 'Wiener Städtische Versicherung AG', cid: 'AT16ZZZ00000002307' },
+    { name: 'Wüstenrot Versicherungs-AG', cid: 'AT64ZZZ00000002325' },
+    { name: 'Zürich Versicherungs-Aktiengesellschaft', cid: 'AT20ZZZ00000002316' }
+  ];
+
+  const mainSel = document.querySelector('.links select');
+  if (!mainSel) return;
+
+  const optSepa = new Option('💳 SEPA-Abbuchungsauftrag (Alle Versicherer)', '__sepa__');
+  if (mainSel.options.length > 1) mainSel.insertBefore(optSepa, mainSel.options.item(1));
+  else mainSel.add(optSepa);
+
+  const sepaPanel = mk('div', 'display:none;');
+  const det2 = Array.from(links.querySelectorAll('details')).find(d => d.innerText.includes('Empfänger-E-Mail'));
+  if (det2) links.insertBefore(sepaPanel, det2); else links.appendChild(sepaPanel);
+
+  const sepaSheetWrap = mk('div', 'display:none; flex-direction:column; align-items:center; width:100%;');
+  rechts.appendChild(sepaSheetWrap);
+
+  window.pthSepaData = {
+    vers: VERSICHERER.item ? VERSICHERER.item(0).name : VERSICHERER.name,
+    cid: VERSICHERER.item ? VERSICHERER.item(0).cid : VERSICHERER.cid,
+    polizze: '', inhaber: '', strasse: '', ort: '', iban: '', bic: '',
+    zahlweise: 'Monatlich', ortDatum: '', sigImg: ''
+  };
+  function buildSepaPanel() {
+    sepaPanel.innerHTML = '';
+    const d = window.pthSepaData;
+
+    const b1 = mk('div', 'background:#f8fafc; border:1px solid #cbd5e1; border-radius:5px; padding:8px; margin-bottom:8px;');
+    b1.appendChild(mk('div', 'font-weight:bold; font-size:12px; color:#0f2942; margin-bottom:6px;', '▼ 3. Versicherungsgesellschaft & Polizze'));
+    b1.appendChild(mk('label', '', 'Versicherung auswählen:'));
+    const vSel = mk('select', '');
+    VERSICHERER.forEach(v => vSel.add(new Option(v.name, v.name)));
+    vSel.value = d.vers;
+    vSel.onchange = () => {
+      const found = VERSICHERER.find(x => x.name === vSel.value);
+      d.vers = vSel.value; d.cid = found ? found.cid : '';
+      renderSepaSheet();
+    };
+    b1.appendChild(vSel);
+
+    const addInp = (box, lbl, key, ph) => {
+      box.appendChild(mk('label', '', lbl));
+      const inp = mk('input', ''); inp.type = 'text'; inp.value = d[key] || ''; inp.placeholder = ph || '';
+      inp.onkeyup = () => { d[key] = inp.value; renderSepaSheet(); };
+      box.appendChild(inp);
+    };
+    addInp(b1, 'Polizzennummer / Antragsnummer:', 'polizze', 'z.B. 123-456789');
+    sepaPanel.appendChild(b1);
+
+    const b2 = mk('div', 'background:#f8fafc; border:1px solid #cbd5e1; border-radius:5px; padding:8px; margin-bottom:8px;');
+    b2.appendChild(mk('div', 'font-weight:bold; font-size:12px; color:#0f2942; margin-bottom:6px;', '▼ 4. Kontoinhaber & Bankverbindung'));
+    addInp(b2, 'Kontoinhaber (Vor- & Nachname / Firma):', 'inhaber', 'Max Mustermann');
+    addInp(b2, 'Straße & Hausnummer:', 'strasse', 'Musterstraße 1');
+    addInp(b2, 'PLZ & Ort:', 'ort', '2514 Traiskirchen');
+    addInp(b2, 'IBAN:', 'iban', 'AT00 0000 0000 0000 0000');
+    addInp(b2, 'BIC (optional):', 'bic', 'z.B. GIBAATWWXXX');
+    sepaPanel.appendChild(b2);
+
+    const b3 = mk('div', 'background:#f8fafc; border:1px solid #cbd5e1; border-radius:5px; padding:8px; margin-bottom:8px;');
+    b3.appendChild(mk('div', 'font-weight:bold; font-size:12px; color:#0f2942; margin-bottom:6px;', '▼ 5. Zahlungsweise & Ort/Datum'));
+    b3.appendChild(mk('label', '', 'Abbuchungsintervall:'));
+    const zSel = mk('select', '');
+    ['Monatlich', 'Vierteljährlich', 'Halbjährlich', 'Jährlich'].forEach(z => zSel.add(new Option(z, z)));
+    zSel.value = d.zahlweise;
+    zSel.onchange = () => { d.zahlweise = zSel.value; renderSepaSheet(); };
+    b3.appendChild(zSel);
+    addInp(b3, 'Ort, Datum (unten links):', 'ortDatum', 'z.B. Traiskirchen, 28.11.2026');
+    sepaPanel.appendChild(b3);
+  }
+
+  function renderSepaSheet() {
+    sepaSheetWrap.innerHTML = '';
+    const d = window.pthSepaData;
+    const v = id => document.getElementById(id) ? document.getElementById(id).value.trim() : '';
+    const f1 = v('f1') || 'PTH Finanz- und Versicherungsservice GmbH';
+    const l1 = [v('f2'), v('f3')].filter(Boolean).join(' · ');
+    const l2 = [v('f4') ? 'Tel: ' + v('f4') : '', v('f5') ? 'E-Mail: ' + v('f5') : ''].filter(Boolean).join(' · ');
+
+    const sh = mk('div', 'width:210mm; min-height:297mm; background:#fff; padding:15mm 20mm; box-shadow:0 4px 15px rgba(0,0,0,0.2); position:relative; color:#000;');
+    const top = mk('div', 'display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0f2942; padding-bottom:10px; margin-bottom:18px; gap:10px;');
+    const lBox = mk('div', 'min-width:50px;'); const srcL = localStorage.getItem('pth_l');
+    if (srcL) { const il = mk('img', 'height:55px; max-width:150px; object-fit:contain;'); il.src = srcL; lBox.appendChild(il); }
+    const mid = mk('div', 'flex:1; text-align:center;');
+    mid.appendChild(mk('strong', 'font-size:15px; color:#0f2942; display:block;', f1));
+    mid.appendChild(mk('span', 'font-size:11px; color:#334155; display:block;', l1));
+    mid.appendChild(mk('span', 'font-size:11px; color:#334155; display:block;', l2));
+    const rBox = mk('div', 'min-width:50px; text-align:right;'); const srcR = localStorage.getItem('pth_r');
+    if (srcR) { const ir = mk('img', 'height:55px; max-width:150px; object-fit:contain;'); ir.src = srcR; rBox.appendChild(ir); }
+    top.appendChild(lBox); top.appendChild(mid); top.appendChild(rBox); sh.appendChild(top);
+
+    sh.appendChild(mk('h1', 'text-align:center; font-size:20px; margin:6px 0 4px 0;', 'SEPA-Lastschriftmandat'));
+    sh.appendChild(mk('h2', 'text-align:center; font-size:13px; margin:0 0 18px 0; color:#1e293b;', 'Ermächtigung zum Einzug von Versicherungsprämien mittels SEPA-Basislastschrift'));
+
+    const lineRow = (lbl, val) => {
+      const r = mk('div', 'display:flex; align-items:baseline; margin:11px 0; font-size:13px;');
+      r.appendChild(mk('span', 'min-width:210px; color:#1e293b;', lbl));
+      r.appendChild(mk('span', 'flex:1; border-bottom:1px dotted #000; font-weight:bold; padding:0 6px; min-height:18px;', val || ''));
+      sh.appendChild(r);
+    };
+
+    lineRow('Zahlungsempfänger (Versicherung):', d.vers);
+    lineRow('Creditor-ID (Gläubiger-ID):', d.cid);
+    lineRow('Polizzen- / Antragsnummer:', d.polizze);
+
+    sh.appendChild(mk('p', 'font-size:12px; line-height:1.5; margin:14px 0; color:#1e293b;', 'Ich ermächtige den oben genannten Zahlungsempfänger, Zahlungen von meinem Konto mittels SEPA-Lastschrift einzuziehen. Zugleich weise ich mein Kreditinstitut an, die gezogenen Lastschriften einzulösen. Hinweis: Ich kann innerhalb von acht Wochen, beginnend mit dem Belastungsdatum, die Erstattung des belasteten Betrages verlangen.'));
+
+    lineRow('Kontoinhaber (Name / Firma):', d.inhaber);
+    lineRow('Anschrift (Straße, Hausnummer):', d.strasse);
+    lineRow('PLZ, Wohnort:', d.ort);
+    lineRow('IBAN:', d.iban);
+    lineRow('BIC:', d.bic);
+
+    const zRow = mk('div', 'display:flex; align-items:center; gap:18px; margin:16px 0; font-size:13px;');
+    zRow.appendChild(mk('span', 'font-weight:bold;', 'Zahlungsweise:'));
+    ['Monatlich', 'Vierteljährlich', 'Halbjährlich', 'Jährlich'].forEach(z => {
+      const item = mk('span', 'display:inline-flex; align-items:center; gap:5px;');
+      item.appendChild(mk('span', 'width:14px; height:14px; border:1.5px solid #000; display:inline-flex; align-items:center; justify-content:center; font-weight:bold; font-size:11px;', d.zahlweise === z ? '✓' : ''));
+      item.appendChild(mk('span', '', z));
+      zRow.appendChild(item);
+    });
+    sh.appendChild(zRow);
+
+    const signArea = mk('div', 'display:flex; justify-content:space-between; align-items:flex-end; margin-top:55px;');
+    const col1 = mk('div', 'width:42%; border-top:1px solid #000; padding-top:5px; font-size:12px; position:relative;', 'Ort, Datum');
+    col1.appendChild(mk('div', 'position:absolute; top:-21px; left:4px; font-weight:bold; font-size:13px;', d.ortDatum || ''));
+    const col2 = mk('div', 'width:42%; border-top:1px solid #000; padding-top:5px; font-size:12px; position:relative;', 'Unterschrift Kontoinhaber / Zahlungspflichtiger');
+    if (d.sigImg) { const si = mk('img', 'position:absolute; bottom:22px; left:5px; max-height:60px; max-width:210px; pointer-events:none;'); si.src = d.sigImg; col2.appendChild(si); }
+    signArea.appendChild(col1); signArea.appendChild(col2); sh.appendChild(signArea);
+
+    sh.appendChild(mk('div', 'position:absolute; bottom:12mm; left:20mm; right:20mm; border-top:1px solid #cbd5e1; padding-top:6px; font-size:10px; color:#475569; text-align:center;', [f1, l1, l2].filter(Boolean).join(' · ')));
+    sepaSheetWrap.appendChild(sh);
+  }
+
+  mainSel.addEventListener('change', function() {
+    const isSepa = mainSel.value === '__sepa__';
+    sepaPanel.style.display = isSepa ? 'block' : 'none';
+    sepaSheetWrap.style.display = isSepa ? 'flex' : 'none';
+    if (isSepa) {
+      Array.from(links.querySelectorAll('details')).forEach(d => { if (!d.innerText.includes('Empfänger-E-Mail')) d.style.display = 'none'; });
+      const stdBlatt = document.querySelector('.blatt');
+      if (stdBlatt) stdBlatt.style.display = 'none';
+      buildSepaPanel(); renderSepaSheet();
+    }
+  });
+
+  setInterval(() => {
+    const s = document.getElementById('sigOnDoc');
+    if (mainSel.value === '__sepa__' && s && s.src && s.style.display === 'block' && window.pthSepaData.sigImg !== s.src) {
+      window.pthSepaData.sigImg = s.src; renderSepaSheet();
+    }
+  }, 500);
+});

@@ -1,0 +1,7 @@
+﻿User-agent: *
+Allow: /
+Disallow: /formular.html
+Disallow: /sign.html
+Disallow: /studio.js
+
+Sitemap: https://netlify.app/sitemap.xml
