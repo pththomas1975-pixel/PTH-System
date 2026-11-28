@@ -4,20 +4,17 @@
   const expectedToken = "Basic " + btoa("pth:" + expectedPw);
 
   if (auth === expectedToken) {
-    const response = await context.next();
-    response.headers.set("X-Robots-Tag", "noindex, nofollow");
-    return response;
+    return await context.next();
   }
 
-  return new Response("🔒 Geschützter PTH Mitarbeiterbereich – Zugriff verweigert", {
+  return new Response("Geschuetzter PTH Mitarbeiterbereich", {
     status: 401,
     headers: {
-      "WWW-Authenticate": 'Basic realm="PTH Mitarbeiterbereich", charset="UTF-8"',
-      "X-Robots-Tag": "noindex, nofollow"
+      "WWW-Authenticate": 'Basic realm="PTH Mitarbeiterbereich"'
     }
   });
 };
 
 export const config = {
-  path: ["/formular.html", "/studio.js", "/downloads/*"]
+  path: ["/formular.html", "/studio.js"]
 };
