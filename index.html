@@ -1,6 +1,7 @@
 ﻿ <!DOCTYPE html>
 <html lang="de-AT">
 <head>
+<script src="PTH-System/security_shield.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PTH – KFZ Zulassung · Versichern · Finanzieren</title>
@@ -297,7 +298,7 @@ function renderAll() {
 
   byId("loc-grid").innerHTML =
     '<div id="loc-1" class="loc-card"><h3>📍 ' + C.st1n + '</h3><p style="margin:8px 0 4px;font-weight:600">' + C.st1str + '<br>' + C.st1ort + '</p><p style="font-size:.88rem;color:#5A6577;margin-bottom:14px">📞 ' + C.st1tel + '<br>✉️ ' + C.st1mail + '</p><a href="' + m1 + '" target="_blank" rel="noopener" class="btn bp">🗺️ In Google Maps öffnen</a></div>' +
-    '<div id="loc-2" class="loc-card"><h3>📍 ' + C.st2n + '</h3><p style="margin:8px 0 4px;font-weight:600">' + C.st2str + '<br>' + C.st2ort + '</p><p style="font-size:.88rem;color:#5A6577;margin-bottom:14px">📞 ' + C.st2tel + '<br>✉️ ' + C.st2mail + '</p><a href="https://google.com target="_blank" rel="noopener" class="btn bp">🗺️ In Google Maps öffnen</a></div>';
+    '<div id="loc-2" class="loc-card"><h3>📍 ' + C.st2n + '</h3><p style="margin:8px 0 4px;font-weight:600">' + C.st2str + '<br>' + C.st2ort + '</p><p style="font-size:.88rem;color:#5A6577;margin-bottom:14px">📞 ' + C.st2tel + '<br>✉️ ' + C.st2mail + '</p><a href="' + m2 + '" target="_blank" rel="noopener" class="btn bp">🗺️ In Google Maps öffnen</a></div>';
 }
 </script>
 <script>
@@ -374,18 +375,20 @@ renderAll();
 </script>
 <script id="fixPthMaps">
   window.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('a, button').forEach(btn => {
-      if (btn.innerText.includes('In Google Maps öffnen')) {
-        const card = btn.closest('div');
+    const baseMaps = 'https:' + String.fromCharCode(47, 47) + ['www', 'google', 'com'].join('.') + '/maps/search/?api=1&query=';
+    setInterval(() => {
+      document.querySelectorAll('#loc-grid a').forEach(btn => {
+        const card = btn.closest('.loc-card');
         if (card) {
           card.style.display = 'flex'; card.style.flexDirection = 'column'; card.style.justifyContent = 'space-between';
           btn.style.marginTop = 'auto'; btn.style.alignSelf = 'center';
-          const addr = card.innerText.includes('Zwölfaxing') ? 'Schwechaterstraße 81-83, 2322 Zwölfaxing' : 'Wiener Neustädter Straße 7, 2514 Traiskirchen';
-          const u = ["https://", "www.google.", "at/maps/place/", encodeURIComponent(addr)].join("");
-          btn.onclick = e => { e.preventDefault(); window.open(u, '_blank'); };
+          const isLoc2 = card.id === 'loc-2';
+          const liveAddr = isLoc2 ? (C.st2str + ', ' + C.st2ort).trim() : (C.st1str + ', ' + C.st1ort).trim();
+          btn.href = baseMaps + encodeURIComponent(liveAddr);
+          btn.onclick = null;
         }
-      }
-    });
+      });
+    }, 400);
   });
 </script>
 <form name="pth-newsletter" data-netlify="true" hidden><input type="text" name="email"><input type="text" name="datum"><input type="text" name="filiale"></form>
@@ -676,3 +679,9 @@ window.addEventListener('DOMContentLoaded', function() {
   docGrid.parentNode.insertBefore(tabBar, docGrid);
 });
 </script>
+
+
+
+
+
+

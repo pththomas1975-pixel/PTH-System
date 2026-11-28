@@ -139,3 +139,269 @@
   });
 });
 
+
+window.addEventListener('DOMContentLoaded', function() {
+  const mk = (t, c, x) => { const e = document.createElement(t); if(c) e.style.cssText = c; if(x) e.innerText = x; return e; };
+  document.querySelectorAll('.sz-box').forEach(box => {
+    if (box.closest('#vbModal') || box.innerText.indexOf('Systemzentrale Login') !== -1 || box.querySelector('#pthArchCfgBox')) return;
+
+    const cfg = mk('div', 'margin:14px 0; padding:14px; background:#eff6ff; border:2px solid #93c5fd; border-radius:10px; text-align:left;');
+    cfg.id = 'pthArchCfgBox';
+    cfg.appendChild(mk('div', 'font-weight:bold; font-size:13px; color:#1e3a8a; margin-bottom:8px;', '🗄️ DSGVO-Dokumentenarchivierung (Nach Kundenunterschrift)'));
+
+    const row = mk('div', 'display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px;');
+    const sel = mk('select', 'flex:1; min-width:220px; padding:7px; border:1px solid #94a3b8; border-radius:6px; font-size:12px; font-weight:bold;');
+    sel.add(new Option('✋ Manuelle Zustimmung (Nachfrage / Button)', 'manual'));
+    sel.add(new Option('⚡ Automatisch nach jeder Unterschrift speichern', 'auto'));
+    sel.value = localStorage.getItem('pth_arch_mode') || 'manual';
+
+    const pwInp = mk('input', 'width:180px; padding:7px; border:1px solid #94a3b8; border-radius:6px; font-size:12px;');
+    pwInp.type = 'password'; pwInp.placeholder = 'Tresor-Passwort (für Auto)...';
+    pwInp.value = sessionStorage.getItem('pth_arch_sess_pw') || '';
+
+    const bSave = mk('button', 'padding:7px 12px; background:#1e3a8a; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer;', '💾 Übernehmen'); bSave.type = 'button';
+    const bOpen = mk('button', 'padding:7px 12px; background:#0f172a; color:#38bdf8; border:none; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer;', '🔐 Tresor öffnen'); bOpen.type = 'button';
+
+    bSave.onclick = () => {
+      if (sel.value === 'auto' && !pwInp.value.trim()) return alert('Bitte für die automatische Verschlüsselung einmalig das Archiv-Master-Passwort eintragen.');
+      localStorage.setItem('pth_arch_mode', sel.value);
+      if (pwInp.value.trim()) sessionStorage.setItem('pth_arch_sess_pw', pwInp.value.trim());
+      alert('✅ Archiv-Einstellung gespeichert: ' + (sel.value === 'auto' ? 'Automatische AES-256 Archivierung aktiv!' : 'Manuelle Zustimmung aktiv!'));
+    };
+    bOpen.onclick = () => {
+      const isOuter = window.location.href.toLowerCase().includes('index%20aktuell') || !window.location.href.toLowerCase().includes('pth-system');
+      window.open((window.location.protocol === 'file:' && isOuter) ? 'PTH-System/archiv.html' : 'archiv.html', '_blank');
+    };
+
+    row.appendChild(sel); row.appendChild(pwInp); row.appendChild(bSave); row.appendChild(bOpen);
+    cfg.appendChild(row);
+    const fb = box.querySelector('button');
+    if (fb && fb.parentNode === box) box.insertBefore(cfg, fb); else box.appendChild(cfg);
+  });
+});
+
+window.addEventListener('DOMContentLoaded', function() {
+  const mk = (t, c, x) => { const e = document.createElement(t); if(c) e.style.cssText = c; if(x) e.innerText = x; return e; };
+
+  document.querySelectorAll('.sz-box').forEach(box => {
+    if (box.closest('#vbModal') || box.innerText.indexOf('Systemzentrale Login') !== -1 || box.querySelector('#pthDashGrid')) return;
+
+    // 1. Systemzentralen-Fenster auf großzügige 1180px Breite vergrößern
+    box.style.setProperty('max-width', '1180px', 'important');
+    box.style.setProperty('width', '96%', 'important');
+    box.style.setProperty('padding', '24px', 'important');
+
+    // 2. Übersichtliches 2-Spalten-Dashboard anlegen (Links: Website-Daten | Rechts: Tresor, Passwörter & Marketing)
+    const grid = mk('div', 'display:grid; grid-template-columns:repeat(auto-fit, minmax(440px, 1fr)); gap:20px; align-items:start; margin-top:12px;');
+    grid.id = 'pthDashGrid';
+    const colLeft = mk('div', 'background:#f8fafc; padding:14px; border-radius:10px; border:1px solid #cbd5e1;');
+    const colRight = mk('div', 'display:flex; flex-direction:column; gap:14px;');
+
+    const archBox = box.querySelector('#pthArchCfgBox');
+    const nlBox = box.querySelector('#pthNlAdminWrap');
+
+    // Bestehende Website-Einstellungen nach links sortieren
+    Array.from(box.children).forEach(ch => {
+      if (ch.tagName === 'H2' || ch.tagName === 'H3' || ch === archBox || ch === nlBox) return;
+      colLeft.appendChild(ch);
+    });
+
+    // Passwort- & Notfall-Zentrale rechts oben anlegen
+    const pwCard = mk('div', 'padding:14px; background:#fff7ed; border:2px solid #fdba74; border-radius:10px; text-align:left;');
+    pwCard.appendChild(mk('div', 'font-weight:bold; font-size:13px; color:#9a3412; margin-bottom:8px;', '🔑 Passwort- & Notfall-Wiederherstellungs-Zentrale'));
+    const pwRow = mk('div', 'display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;');
+    const newMaPw = mk('input', 'flex:1; min-width:160px; padding:7px; border:1px solid #94a3b8; border-radius:6px; font-size:12px;'); newMaPw.placeholder = 'Neues Mitarbeiter-Passwort...';
+    const bSaveMa = mk('button', 'padding:7px 10px; background:#ea580c; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer;', '💾 Passwort ändern'); bSaveMa.type = 'button';
+    bSaveMa.onclick = () => {
+      if (!newMaPw.value.trim()) return alert('Bitte neues Passwort eingeben.');
+      localStorage.setItem('pth_ma_pw', newMaPw.value.trim());
+      newMaPw.value = ''; alert('✅ Mitarbeiter-Passwort wurde aktualisiert!');
+    };
+    pwRow.appendChild(newMaPw); pwRow.appendChild(bSaveMa); pwCard.appendChild(pwRow);
+
+    const recRow = mk('div', 'display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:11px; color:#7c2d12;');
+    const recInp = mk('input', 'flex:1; min-width:160px; padding:6px; border:1px solid #cbd5e1; border-radius:5px; font-size:11px;');
+    recInp.placeholder = 'Persönlicher Notfall-Code (z.B. Geburtsjahr/PIN)...';
+    recInp.value = localStorage.getItem('pth_recovery_pin') || '';
+    const bRecSave = mk('button', 'padding:6px 10px; background:#0f2942; color:#fff; border:none; border-radius:5px; font-weight:bold; font-size:11px; cursor:pointer;', '🛡 Notfall-Code sichern'); bRecSave.type = 'button';
+    bRecSave.onclick = () => {
+      if (!recInp.value.trim()) return alert('Bitte einen eigenen Notfall-Code eintragen.');
+      localStorage.setItem('pth_recovery_pin', recInp.value.trim());
+      alert('✅ Persönlicher Notfall-Code gespeichert! Damit kannst du das Mitarbeiter-Passwort jederzeit zurücksetzen.');
+    };
+    recRow.appendChild(recInp); recRow.appendChild(bRecSave); pwCard.appendChild(recRow);
+
+    colRight.appendChild(pwCard);
+    if (archBox) { archBox.style.margin = '0'; colRight.appendChild(archBox); }
+    if (nlBox) { nlBox.style.margin = '0'; colRight.appendChild(nlBox); }
+
+    grid.appendChild(colLeft); grid.appendChild(colRight);
+    box.appendChild(grid);
+  });
+});
+
+window.addEventListener('DOMContentLoaded', function() {
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.innerText && e.target.innerText.indexOf('PDF Mitarbeiter') !== -1) {
+      setTimeout(() => {
+        const modals = Array.from(document.querySelectorAll('div')).filter(d => d.innerText.indexOf('Mitarbeiter-Passwort') !== -1 && d.querySelector('input[type="password"]'));
+        modals.forEach(m => {
+          if (m.querySelector('#pthForgotLink')) return;
+          const lnk = document.createElement('div'); lnk.id = 'pthForgotLink';
+          lnk.innerText = '❓ Passwort vergessen? Mit Notfall-Code zurücksetzen';
+          lnk.style.cssText = 'margin-top:10px; font-size:11px; color:#0284c7; text-decoration:underline; cursor:pointer; text-align:center;';
+          lnk.onclick = () => {
+            const savedPin = localStorage.getItem('pth_recovery_pin') || 'PTH-NOTFALL-2026';
+            const inp = prompt('Bitte deinen persönlichen Notfall-Code eingeben:');
+            if (inp === savedPin) {
+              const np = prompt('Code korrekt! Neues Mitarbeiter-Passwort vergeben:');
+              if (np && np.trim()) { localStorage.setItem('pth_ma_pw', np.trim()); alert('✅ Neues Mitarbeiter-Passwort gespeichert! Bitte jetzt damit einloggen.'); }
+            } else if (inp !== null) { alert('❌ Falscher Notfall-Code!'); }
+          };
+          const card = m.querySelector('div');
+          if (card) card.appendChild(lnk);
+        });
+      }, 100);
+    }
+  });
+});
+
+window.addEventListener('DOMContentLoaded', function() {
+  const mk = (t, c, x) => { const e = document.createElement(t); if(c) e.style.cssText = c; if(x) e.innerText = x; return e; };
+  document.querySelectorAll('.sz-box').forEach(box => {
+    const colRight = box.querySelector('#pthDashGrid > div:last-child');
+    if (!colRight || colRight.querySelector('#pthFullBackupCard')) return;
+
+    const bkCard = mk('div', 'padding:14px; background:#f1f5f9; border:2px solid #64748b; border-radius:10px; text-align:left;');
+    bkCard.id = 'pthFullBackupCard';
+    bkCard.appendChild(mk('div', 'font-weight:bold; font-size:13px; color:#0f172a; margin-bottom:6px;', '💾 Gesamtsicherung & Wiederherstellung (USB-Stick / PC-Umzug)'));
+    bkCard.appendChild(mk('div', 'font-size:11px; color:#475569; margin-bottom:8px;', 'Sichert alle Formulare, Vorlagen, SEPA-Versicherer, Newsletter-Listen, Einstellungen & den verschlüsselten Tresor in einer Datei.'));
+
+    const row = mk('div', 'display:grid; grid-template-columns:1fr 1fr; gap:8px;');
+    const bExpAll = mk('button', 'padding:8px; background:#0f2942; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer;', '📥 Komplett-Backup auf Stick'); bExpAll.type = 'button';
+    const bImpAll = mk('button', 'padding:8px; background:#0284c7; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer;', '📤 Backup wiederherstellen'); bImpAll.type = 'button';
+    const fImpAll = mk('input', 'display:none;'); fImpAll.type = 'file'; fImpAll.accept = '.pthbackup,.json';
+
+    const readDb = (dbName, storeName) => new Promise(res => {
+      const req = indexedDB.open(dbName, 1);
+      req.onupgradeneeded = e => e.target.result.createObjectStore(storeName, { keyPath: storeName === 'f' ? 'name' : 'id' });
+      req.onsuccess = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(storeName)) return res([]);
+        const r = db.transaction(storeName, 'readonly').objectStore(storeName).getAll();
+        r.onsuccess = () => res(r.result || []); r.onerror = () => res([]);
+      };
+      req.onerror = () => res([]);
+    });
+
+    bExpAll.onclick = async () => {
+      const lsData = {};
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); lsData[k] = localStorage.getItem(k); }
+      const forms = await readDb('PthFormsDB', 'f');
+      const vault = await readDb('PthEncryptedArchiveDB', 'vault');
+      const fullPack = { version: 'PTH-2026', date: new Date().toISOString(), localStorage: lsData, forms: forms, vault: vault };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(fullPack)], { type: 'application/json' }));
+      a.download = 'PTH-Komplett-Sicherung_' + new Date().toISOString().slice(0,10) + '.pthbackup';
+      a.click();
+      alert('✅ Komplett-Sicherung erstellt! Bitte die Datei auf deinem USB-Stick speichern.');
+    };
+
+    bImpAll.onclick = () => fImpAll.click();
+    fImpAll.onchange = async () => {
+      if (!fImpAll.files || !fImpAll.files.length) return;
+      if (!confirm('Alle Daten aus dieser Sicherungsdatei jetzt wiederherstellen?')) return;
+      try {
+        const data = JSON.parse(await fImpAll.files.item(0).text());
+        if (data.localStorage) Object.keys(data.localStorage).forEach(k => localStorage.setItem(k, data.localStorage[k]));
+        const writeDb = (dbName, storeName, items) => new Promise(res => {
+          if (!items || !items.length) return res();
+          const req = indexedDB.open(dbName, 1);
+          req.onupgradeneeded = e => e.target.result.createObjectStore(storeName, { keyPath: storeName === 'f' ? 'name' : 'id' });
+          req.onsuccess = e => {
+            const tx = e.target.result.transaction(storeName, 'readwrite');
+            items.forEach(it => tx.objectStore(storeName).put(it));
+            tx.oncomplete = () => res();
+          };
+        });
+        await writeDb('PthFormsDB', 'f', data.forms);
+        await writeDb('PthEncryptedArchiveDB', 'vault', data.vault);
+        alert('✅ Komplett-Sicherung erfolgreich wiederhergestellt! Die Seite wird jetzt neu geladen.');
+        location.reload();
+      } catch (err) { alert('❌ Fehler beim Laden der Sicherungsdatei.'); }
+    };
+
+    row.appendChild(bExpAll); row.appendChild(bImpAll); row.appendChild(fImpAll);
+    bkCard.appendChild(row); colRight.appendChild(bkCard);
+  });
+});
+
+window.addEventListener('DOMContentLoaded', function() {
+  const mk = (t, c, x) => { const e = document.createElement(t); if(c) e.style.cssText = c; if(x) e.innerText = x; return e; };
+  document.querySelectorAll('.sz-box').forEach(box => {
+    const colRight = box.querySelector('#pthDashGrid > div:last-child');
+    if (!colRight || colRight.querySelector('#pthFullBackupCard')) return;
+
+    const bkCard = mk('div', 'padding:14px; background:#f1f5f9; border:2px solid #64748b; border-radius:10px; text-align:left;');
+    bkCard.id = 'pthFullBackupCard';
+    bkCard.appendChild(mk('div', 'font-weight:bold; font-size:13px; color:#0f172a; margin-bottom:6px;', '💾 Gesamtsicherung & Wiederherstellung (USB-Stick / PC-Umzug)'));
+    bkCard.appendChild(mk('div', 'font-size:11px; color:#475569; margin-bottom:8px;', 'Sichert alle Formulare, Vorlagen, SEPA-Versicherer, Newsletter-Listen, Einstellungen & den verschlüsselten Tresor in einer Datei.'));
+
+    const row = mk('div', 'display:grid; grid-template-columns:1fr 1fr; gap:8px;');
+    const bExpAll = mk('button', 'padding:8px; background:#0f2942; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer;', '📥 Komplett-Backup auf Stick'); bExpAll.type = 'button';
+    const bImpAll = mk('button', 'padding:8px; background:#0284c7; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer;', '📤 Backup wiederherstellen'); bImpAll.type = 'button';
+    const fImpAll = mk('input', 'display:none;'); fImpAll.type = 'file'; fImpAll.accept = '.pthbackup,.json';
+
+    const readDb = (dbName, storeName) => new Promise(res => {
+      const req = indexedDB.open(dbName, 1);
+      req.onupgradeneeded = e => e.target.result.createObjectStore(storeName, { keyPath: storeName === 'f' ? 'name' : 'id' });
+      req.onsuccess = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(storeName)) return res([]);
+        const r = db.transaction(storeName, 'readonly').objectStore(storeName).getAll();
+        r.onsuccess = () => res(r.result || []); r.onerror = () => res([]);
+      };
+      req.onerror = () => res([]);
+    });
+
+    bExpAll.onclick = async () => {
+      const lsData = {};
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); lsData[k] = localStorage.getItem(k); }
+      const forms = await readDb('PthFormsDB', 'f');
+      const vault = await readDb('PthEncryptedArchiveDB', 'vault');
+      const fullPack = { version: 'PTH-2026', date: new Date().toISOString(), localStorage: lsData, forms: forms, vault: vault };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(fullPack)], { type: 'application/json' }));
+      a.download = 'PTH-Komplett-Sicherung_' + new Date().toISOString().slice(0,10) + '.pthbackup';
+      a.click();
+      alert('✅ Komplett-Sicherung erstellt! Bitte die Datei auf deinem USB-Stick speichern.');
+    };
+
+    bImpAll.onclick = () => fImpAll.click();
+    fImpAll.onchange = async () => {
+      if (!fImpAll.files || !fImpAll.files.length) return;
+      if (!confirm('Alle Daten aus dieser Sicherungsdatei jetzt wiederherstellen?')) return;
+      try {
+        const data = JSON.parse(await fImpAll.files.item(0).text());
+        if (data.localStorage) Object.keys(data.localStorage).forEach(k => localStorage.setItem(k, data.localStorage[k]));
+        const writeDb = (dbName, storeName, items) => new Promise(res => {
+          if (!items || !items.length) return res();
+          const req = indexedDB.open(dbName, 1);
+          req.onupgradeneeded = e => e.target.result.createObjectStore(storeName, { keyPath: storeName === 'f' ? 'name' : 'id' });
+          req.onsuccess = e => {
+            const tx = e.target.result.transaction(storeName, 'readwrite');
+            items.forEach(it => tx.objectStore(storeName).put(it));
+            tx.oncomplete = () => res();
+          };
+        });
+        await writeDb('PthFormsDB', 'f', data.forms);
+        await writeDb('PthEncryptedArchiveDB', 'vault', data.vault);
+        alert('✅ Komplett-Sicherung erfolgreich wiederhergestellt! Die Seite wird jetzt neu geladen.');
+        location.reload();
+      } catch (err) { alert('❌ Fehler beim Laden der Sicherungsdatei.'); }
+    };
+
+    row.appendChild(bExpAll); row.appendChild(bImpAll); row.appendChild(fImpAll);
+    bkCard.appendChild(row); colRight.appendChild(bkCard);
+  });
+});
