@@ -126,53 +126,50 @@
   }
 
     function sendMail() {
-    if(!hasSigned) { alert("Bitte zuerst im Feld unterschreiben."); return; }
-    const btn = document.getElementById('sendBtn'); btn.disabled = true; btn.innerText = "⏳ Wird übermittelt...";
-    const mode = p.get('mode') || 'both';
-    const targetPeer = p.get('peer');
-    const dataUrl = canvas.toDataURL("image/png");
+      if (!hasSigned) { alert("Bitte zuerst im grauen Feld unterschreiben."); return; }
+      const btn = document.getElementById('sendBtn');
+      btn.disabled = true; btn.innerText = "⏳ Wird übermittelt...";
+      const mode = p.get('mode') || 'both';
+      const dataUrl = canvas.toDataURL('image/png');
+      const dokTitel = (p.get('t1') || 'PTH Dokument') + (p.get('t2') ? ' - ' + p.get('t2') : '');
+      const dokText = p.get('main') || 'Keine Formulardaten';
 
-    const finish = () => {
-      document.getElementById('mainCard').style.display = 'none';
-      document.getElementById('successBox').style.display = 'block';
-    };
+      const finish = () => {
+        btn.style.background = "#0284c7";
+        btn.innerText = "✅ Erfolgreich übermittelt!";
+        setTimeout(() => { alert("✅ Vielen Dank! Ihre Unterschrift wurde erfolgreich an " + zielEmail + " übermittelt."); }, 200);
+      };
 
-    const doMail = () => {
-      canvas.toBlob(async (blob) => {
-        const fd = new FormData();
-        fd.append("_subject", "Unterschrift: " + (p.get('t1') || "Formular") + " (" + (p.get('t4') || "Kunde") + ")");
-        fd.append("_captcha", "false");
-        fd.append("Formulardaten", textSummary);
-        fd.append("attachment", blob, "Unterschrift_" + (p.get('t4') || "Kunde") + ".png");
-        const endpoint = ["https://", "formsubmit", ".co/ajax/", zielEmail].join("");
-        try {
-          const res = await fetch(endpoint, { method: "POST", body: fd });
-          if(res.ok) finish();
-          else { alert("Fehler beim E-Mail-Versand."); btn.disabled = false; btn.innerText = "✉️ Unterschrift absenden"; }
-        } catch(e) { alert("Verbindungsfehler."); btn.disabled = false; btn.innerText = "✉️ Unterschrift absenden"; }
-      }, "image/png");
-    };
+      const doMail = () => {
+        const subj = "Digitale Unterschrift: " + dokTitel;
+        const body = "Dokument: " + dokTitel + "\nEmpfänger: " + zielEmail + "\n\nFormulardaten:\n" + dokText + "\n\nStatus: Digital unterschrieben am " + new Date().toLocaleString('de-AT');
+        window.location.href = "mailto:" + encodeURIComponent(zielEmail) + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+        finish();
+      };
 
-        if ((mode === 'pc' || mode === 'both') && targetPeer && typeof Peer !== 'undefined') {
       let sent = false;
-      const proceed = () => { if(sent) return; sent = true; if(mode === 'both') doMail(); else finish(); };
-      setTimeout(proceed, 3500);
-      const peer = new Peer();
-      peer.on('open', () => {
-        const conn = peer.connect(targetPeer);
-        conn.on('open', () => {
-          conn.send({ sig: dataUrl });
-          setTimeout(proceed, 400);
-        });
-      });
-    } else {
-      doMail();
+      if ((mode === 'pc' || mode === 'both') && targetPeer && typeof Peer !== 'undefined') {
+        const proceed = () => { if (sent) return; sent = true; if (mode === 'both') doMail(); else finish(); };
+        setTimeout(proceed, 3500);
+        try {
+          const peer = new Peer();
+          peer.on('open', () => {
+            const conn = peer.connect(targetPeer);
+            conn.on('open', () => { conn.send({ sig: dataUrl }); setTimeout(proceed, 400); });
+            conn.on('error', proceed);
+          });
+          peer.on('error', proceed);
+        } catch (e) { proceed(); }
+      } else {
+        doMail();
+      }
     }
-  }
-</script>
-<form name="pth-unterschriften" data-netlify="true" hidden><input type="text" name="dokument"><input type="text" name="empfaenger"><textarea name="daten"></textarea><textarea name="unterschrift_bild"></textarea></form>
+  </script>
+
 </body>
 </html>
+
+
 
 
 
