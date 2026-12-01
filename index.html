@@ -1670,6 +1670,47 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const origOpen = window.pthOpenDualSignModal;
+  if (typeof origOpen !== "function") return;
+  window.pthOpenDualSignModal = function(docTitle) {
+    origOpen(docTitle);
+    const qrImg = document.getElementById("pthHpQrImg");
+    const cleanTitle = (docTitle || "PTH Dokument").replace(/\s*\($/, "").trim();
+    const peerId = "pth-" + Math.random().toString(36).substring(2, 10);
+    const exactUrl = "=both&d=" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
+
+    if (qrImg) {
+      if (typeof window.QRious === "function") {
+        qrImg.src = new window.QRious({ value: exactUrl, size: 180, level: "M" }).toDataURL();
+      } else {
+        qrImg.src = "https://qrserver.com" + encodeURIComponent(exactUrl);
+      }
+      let linkEl = document.getElementById("pthHpQrDirectLink");
+      if (!linkEl) {
+        linkEl = document.createElement("a");
+        linkEl.id = "pthHpQrDirectLink";
+        linkEl.target = "_blank";
+        linkEl.style.cssText = "display:block;margin-top:6px;font-size:11px;color:#0284c7;text-decoration:underline;word-break:break-all;";
+        qrImg.parentElement.appendChild(linkEl);
+      }
+      linkEl.href = exactUrl;
+      linkEl.innerText = "🔗 Direkt öffnen";
+    }
+    if (typeof Peer !== "undefined") {
+      const peer = new Peer(peerId);
+      peer.on("connection", conn => conn.on("data", data => {
+        if (data && data.sig) {
+          window.pthApplySignatureToSheet(data.sig);
+          const m = document.getElementById("pthHpDualSignModal");
+          if (m) m.style.display = "none";
+        }
+      }));
+    }
+  };
+});
+</script>
 </body>
 </html>
 
@@ -3296,8 +3337,50 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const origOpen = window.pthOpenDualSignModal;
+  if (typeof origOpen !== "function") return;
+  window.pthOpenDualSignModal = function(docTitle) {
+    origOpen(docTitle);
+    const qrImg = document.getElementById("pthHpQrImg");
+    const cleanTitle = (docTitle || "PTH Dokument").replace(/\s*\($/, "").trim();
+    const peerId = "pth-" + Math.random().toString(36).substring(2, 10);
+    const exactUrl = "=both&d=" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
+
+    if (qrImg) {
+      if (typeof window.QRious === "function") {
+        qrImg.src = new window.QRious({ value: exactUrl, size: 180, level: "M" }).toDataURL();
+      } else {
+        qrImg.src = "https://qrserver.com" + encodeURIComponent(exactUrl);
+      }
+      let linkEl = document.getElementById("pthHpQrDirectLink");
+      if (!linkEl) {
+        linkEl = document.createElement("a");
+        linkEl.id = "pthHpQrDirectLink";
+        linkEl.target = "_blank";
+        linkEl.style.cssText = "display:block;margin-top:6px;font-size:11px;color:#0284c7;text-decoration:underline;word-break:break-all;";
+        qrImg.parentElement.appendChild(linkEl);
+      }
+      linkEl.href = exactUrl;
+      linkEl.innerText = "🔗 Direkt öffnen";
+    }
+    if (typeof Peer !== "undefined") {
+      const peer = new Peer(peerId);
+      peer.on("connection", conn => conn.on("data", data => {
+        if (data && data.sig) {
+          window.pthApplySignatureToSheet(data.sig);
+          const m = document.getElementById("pthHpDualSignModal");
+          if (m) m.style.display = "none";
+        }
+      }));
+    }
+  };
+});
+</script>
 </body>
 </html>
+
 
 
 
