@@ -1,4 +1,9 @@
 ﻿(function(){
+  const s = document.createElement("script");
+  s.src = "https://unpkg.com";
+  document.head.appendChild(s);
+})();
+(function(){
   const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
   for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x = (x << 1) ^ (x & 128 ? 0x11d : 0); }
   for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
@@ -109,15 +114,15 @@
       const activeKey = Object.keys(forms).find(k => docSel && docSel.value === k) || "";
       const docTitle = (forms[activeKey]?.title || panelHdr || optTxt || "PTH Versicherungsdokument").trim();
       const fieldVals = Array.from(document.querySelectorAll("#pthAnhangPanel input")).map(i => i.value.trim()).filter(Boolean).slice(0, 3).join(" | ");
-      const base = ["https://pth", "thomas1975-pixel", ".github.io/PTH-System/sign.html?m="].join("");
+      const base = ["https://pth", "thomas1975-pixel", ".github.io/PTH-System/?s=m="].join("");
       const srTitle = "";
       const visTitle = (docTitle || "PTH Versicherungsdokument").replace(/\s+/g, " ").trim();
-      const cleanT = visTitle.replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/Ä/g,"Ae").replace(/Ö/g,"Oe").replace(/Ü/g,"Ue").replace(/ß/g,"ss").replace(/[^a-zA-Z0-9 \-]/g,"").slice(0, 22);
+      const cleanT = visTitle.replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/Ä/g,"Ae").replace(/Ö/g,"Oe").replace(/Ü/g,"Ue").replace(/ß/g,"ss").replace(/[^a-zA-Z0-9 \-]/g,"").slice(0, 16);
       const shortMail = mail.replace("@pth-service.at", "");
       const url = base + encodeURIComponent(mode) + "&d=" + encodeURIComponent(cleanT) + "&e=" + encodeURIComponent(shortMail) + "&p=" + encodeURIComponent(peer);
       if (href) href.href = url;
       pic.style.cssText = "width:220px;height:220px;border:1px solid #cbd5e1;padding:10px;border-radius:8px;display:block;margin:0 auto;background:#fff;";
-      pic.src = window.pthMakeIsoQr(url, 5);
+      if (typeof window.QRious === "function") { pic.src = new window.QRious({ value: url, size: 220, level: "M" }).toDataURL(); } else { pic.src = window.pthMakeIsoQr(url, 5); }
     }
     document.addEventListener("click", ev => { if ((ev.target?.innerText || "").includes("QR") || ev.target?.id?.toLowerCase().includes("qr")) setTimeout(drawQr, 220); }, true);
     if (modal) new MutationObserver(() => setTimeout(drawQr, 220)).observe(modal, { attributes: true, attributeFilter: ["style"] });
@@ -136,6 +141,8 @@
     }, 900);
   });
 })();
+
+
 
 
 
