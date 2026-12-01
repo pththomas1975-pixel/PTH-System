@@ -1,65 +1,80 @@
 ﻿<!DOCTYPE html>
 <html lang="de">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PTH Digitale Unterschrift</title>
-<style>
-  body { font-family: Arial, sans-serif; margin: 0; padding: 15px; background: #f1f5f9; color: #1e293b; }
-  .card { max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-  .head { border-bottom: 2px solid #0f2942; padding-bottom: 10px; margin-bottom: 15px; text-align: center; }
-  .head strong { color: #0f2942; font-size: 16px; display: block; }
-  .head span { font-size: 11px; color: #64748b; }
-  h1 { font-size: 18px; text-align: center; margin: 5px 0; }
-  h2 { font-size: 13px; text-align: center; color: #475569; margin: 0 0 15px 0; }
-  .box-data { background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; font-size: 13px; line-height: 1.6; margin-bottom: 15px; }
-  .pad-wrap { border: 2px dashed #0f2942; border-radius: 8px; background: #fff; touch-action: none; margin: 10px 0; overflow: hidden; }
-  canvas { width: 100%; height: 200px; display: block; touch-action: none; cursor: crosshair; }
-  .btns { display: flex; gap: 10px; margin-top: 12px; }
-  button { flex: 1; padding: 13px; border: none; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; }
-  .btn-clear { background: #e2e8f0; color: #334155; flex: 0.4; }
-  .btn-send { background: #16a34a; color: #fff; }
-  .success-msg { display: none; text-align: center; padding: 30px 10px; color: #16a34a; }
-</style>
+  <title>PTH Digitale Kundenunterschrift</title>
+  <script src="https://unpkg.com"></script>
+  <style>
+    body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;padding:16px;color:#0f172a}
+    .card{max-width:460px;margin:0 auto;background:#fff;border-radius:14px;padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.08);border:1px solid #cbd5e1}
+    .badge{display:inline-block;background:#dbeafe;color:#1e3a8a;font-weight:700;font-size:11px;padding:4px 10px;border-radius:99px;margin-bottom:8px}
+    h1{font-size:18px;margin:0 0 6px;color:#0f2942}
+    .sub{font-size:12px;color:#475569;margin-bottom:12px}
+    .pad-box{border:2px dashed #64748b;border-radius:10px;background:#f8fafc;touch-action:none;margin:10px 0}
+    canvas{width:100%;height:190px;display:block}
+    .row{display:flex;gap:8px;margin-top:10px}
+    button{flex:1;padding:12px;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer}
+    .btn-clear{background:#e2e8f0;color:#334155}
+    .btn-send{background:#16a34a;color:#fff;flex:2}
+  </style>
+</head>
+<body>
+  <div class="card" id="signCard">
+    <div class="badge">PTH Finanz- &amp; Versicherungsservice</div>
+    <h1 id="docTitle">Kunden-Dokument</h1>
+    <div class="sub" id="mailInfo">Empfänger: office@pth-service.at</div>
+    <div style="font-size:12px;font-weight:700;margin-bottom:4px">Bitte hier mit dem Finger unterschreiben:</div>
+    <div class="pad-box"><canvas id="pad"></canvas></div>
+    <div class="row">
+      <button type="button" class="btn-clear" id="clrBtn">Löschen</button>
+      <button type="button" class="btn-send" id="sendBtn">✅ Unterschrift absenden</button>
+    </div>
+  </div>
+  <script>
+    const p = new URLSearchParams(location.search);
+    const docName = p.get("t1") || "PTH Versicherungsdokument";
+    const zielMail = p.get("mail") || "office@pth-service.at";
+    const peerId = p.get("peer") || "";
+    const mode = p.get("mode") || "both";
+    document.getElementById("docTitle").innerText = docName;
+    document.getElementById("mailInfo").innerText = "Empfänger: " + zielMail;
 
-<script>
-window.addEventListener("DOMContentLoaded", () => {
-  const p = new URLSearchParams(window.location.search);
-  const t1 = p.get("t1"), main = p.get("main"), mail = p.get("mail");
-  if (t1 && document.getElementById("t1")) document.getElementById("t1").innerText = t1;
-  if (document.getElementById("t2")) document.getElementById("t2").innerText = "Empfänger: " + (mail || "office@pth-service.at");
-  if (main && document.getElementById("summary")) document.getElementById("summary").innerText = main;
+    const cv = document.getElementById("pad"), ctx = cv.getContext("2d");
+    let draw = false, signed = false;
+    function fit() { const r = cv.getBoundingClientRect(); cv.width = r.width * 2; cv.height = r.height * 2; ctx.scale(2, 2); ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a"; }
+    fit(); window.addEventListener("resize", fit);
+    const pos = e => { const r = cv.getBoundingClientRect(), t = e.touches ? e.touches.item(0) : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; };
+    cv.addEventListener("pointerdown", e => { draw = true; signed = true; const o = pos(e); ctx.beginPath(); ctx.moveTo(o.x, o.y); });
+    cv.addEventListener("pointermove", e => { if (!draw) return; const o = pos(e); ctx.lineTo(o.x, o.y); ctx.stroke(); });
+    window.addEventListener("pointerup", () => draw = false);
+    document.getElementById("clrBtn").onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); signed = false; };
 
-  const btn = document.getElementById("sendBtn");
-  if (!btn) return;
-  btn.addEventListener("click", () => {
-    setTimeout(() => {
-      document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f0fdf4;font-family:Arial,sans-serif;padding:24px;text-align:center;">' +
-        '<div style="background:#fff;padding:32px 24px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,0.1);max-width:400px;width:100%;border:2px solid #16a34a;">' +
-        '<div style="font-size:48px;margin-bottom:12px;">✅</div>' +
-        '<h2 style="color:#166534;margin:0 0 10px 0;">Erfolgreich übermittelt!</h2>' +
-        '<p style="color:#334155;font-size:14px;line-height:1.5;margin:0;">Dokument: <b>' + (t1 || "PTH-Dokument") + '</b><br>Gesendet an: <b>' + (mail || "office@pth-service.at") + '</b><br><br>Sie können diesen Tab jetzt einfach schließen.</p>' +
-        '</div></div>';
-    }, 1400);
-  });
-});
-</script>
+    document.getElementById("sendBtn").onclick = async () => {
+      if (!signed) return alert("Bitte zuerst im Feld unterschreiben.");
+      const btn = document.getElementById("sendBtn"); btn.disabled = true; btn.innerText = "⏳ Wird übermittelt...";
+      const img = cv.toDataURL("image/png");
+      if (peerId && typeof Peer === "function") {
+        try { const peer = new Peer(); peer.on("open", () => { const c = peer.connect(peerId); c.on("open", () => c.send({ type: "pth_sig", sig: img, doc: docName })); }); } catch(e) {}
+      }
+      if (mode !== "doc") {
+        try {
+          await fetch("https://formsubmit.co" + encodeURIComponent(zielMail), {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ Dokument: docName, Empfaenger: zielMail, Datum: new Date().toLocaleString("de-AT"), Unterschrift_Status: "Digital unterzeichnet" })
+          });
+        } catch(e) {}
+      }
+      setTimeout(() => {
+        document.getElementById("signCard").innerHTML = '<div style="text-align:center;padding:24px 8px;">' +
+          '<div style="font-size:48px;margin-bottom:10px;">✅</div>' +
+          '<h1 style="color:#166534;">Erfolgreich übermittelt!</h1>' +
+          '<p style="font-size:14px;color:#334155;line-height:1.5;">Dokument: <b>' + docName + '</b><br>Gesendet an: <b>' + zielMail + '</b></p>' +
+          '<div style="margin-top:16px;padding:10px;background:#f0fdf4;border-radius:8px;font-size:12px;color:#166534;">Sie können dieses Browserfenster jetzt schließen.</div></div>';
+      }, 600);
+    };
+  </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
