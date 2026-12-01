@@ -1340,6 +1340,20 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const norm = s => (s || "").toLowerCase().replace(/[\u2013\u2014\-]/g, " ").replace(/\s+/g, " ").trim();
+  const prevSheet = window.pthRenderCustomerSheet;
+  if (typeof prevSheet !== "function") return;
+
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const wanted = norm(title);
+    const key = formKey || Object.keys(forms).find(k => norm(forms[k].title) === wanted || norm(forms[k].title).includes(wanted.slice(0, 22)) || wanted.includes(norm(forms[k].title).slice(0, 22))) || "";
+    prevSheet(title, key);
+  };
+});
+</script>
 </body>
 </html>
 
@@ -2649,8 +2663,23 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const norm = s => (s || "").toLowerCase().replace(/[\u2013\u2014\-]/g, " ").replace(/\s+/g, " ").trim();
+  const prevSheet = window.pthRenderCustomerSheet;
+  if (typeof prevSheet !== "function") return;
+
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const wanted = norm(title);
+    const key = formKey || Object.keys(forms).find(k => norm(forms[k].title) === wanted || norm(forms[k].title).includes(wanted.slice(0, 22)) || wanted.includes(norm(forms[k].title).slice(0, 22))) || "";
+    prevSheet(title, key);
+  };
+});
+</script>
 </body>
 </html>
+
 
 
 
