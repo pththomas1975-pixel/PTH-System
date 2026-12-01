@@ -1529,7 +1529,7 @@ window.pthOpenDualSignModal = function(docTitle) {
   const signUrl = "https://github.io" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
 
   m.style.display = "flex";
-  m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:540px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:Arial,sans-serif;">' +
+  m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:740px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:Arial,sans-serif;">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
       '<strong style="font-size:16px;color:#0f2942;">✍️ Unterschriftsart wählen</strong>' +
       '<button type="button" id="pthCloseDualSign" style="background:#e2e8f0;border:none;border-radius:6px;padding:5px 10px;font-weight:bold;cursor:pointer;">✕</button>' +
@@ -1537,7 +1537,7 @@ window.pthOpenDualSignModal = function(docTitle) {
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
       '<div style="border:1.5px solid #cbd5e1;border-radius:10px;padding:12px;background:#f8fafc;">' +
         '<div style="font-weight:bold;font-size:13px;color:#0f2942;margin-bottom:6px;">1. Direkt am Bildschirm</div>' +
-        '<canvas id="pthPcSignPad" width="220" height="120" style="width:100%;height:120px;background:#fff;border:1.5px dashed #94a3b8;border-radius:8px;touch-action:none;cursor:crosshair;"></canvas>' +
+        '<canvas id="pthPcSignPad" width="380" height="190" style="width:100%;height:190px;background:#fff;border:1.5px dashed #94a3b8;border-radius:8px;touch-action:none;cursor:crosshair;"></canvas>' +
         '<div style="display:flex;gap:6px;margin-top:8px;">' +
           '<button type="button" id="pthPcSigClear" style="flex:1;padding:7px;background:#e2e8f0;border:none;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Löschen</button>' +
           '<button type="button" id="pthPcSigOk" style="flex:2;padding:7px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">✓ Übernehmen</button>' +
@@ -1617,12 +1617,12 @@ window.pthApplySignatureToSheet = function(dataUrl) {
   }
   if (anchor) {
     anchor.style.position = "relative";
-    anchor.style.minHeight = "48px";
+    anchor.style.minHeight = "74px";
     let img = anchor.querySelector("img.pth-live-sig");
     if (!img) {
       img = document.createElement("img");
       img.className = "pth-live-sig";
-      img.style.cssText = "max-height:54px;max-width:200px;display:block;margin:0 auto;mix-blend-mode:multiply;pointer-events:none;";
+      img.style.cssText = "max-height:82px;max-width:280px;display:block;margin:0 auto;mix-blend-mode:multiply;pointer-events:none;";
       anchor.insertBefore(img, anchor.firstChild);
     }
     img.src = dataUrl;
@@ -3129,7 +3129,7 @@ window.pthOpenDualSignModal = function(docTitle) {
   const signUrl = "https://github.io" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
 
   m.style.display = "flex";
-  m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:540px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:Arial,sans-serif;">' +
+  m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:740px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:Arial,sans-serif;">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
       '<strong style="font-size:16px;color:#0f2942;">✍️ Unterschriftsart wählen</strong>' +
       '<button type="button" id="pthCloseDualSign" style="background:#e2e8f0;border:none;border-radius:6px;padding:5px 10px;font-weight:bold;cursor:pointer;">✕</button>' +
@@ -3137,7 +3137,7 @@ window.pthOpenDualSignModal = function(docTitle) {
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
       '<div style="border:1.5px solid #cbd5e1;border-radius:10px;padding:12px;background:#f8fafc;">' +
         '<div style="font-weight:bold;font-size:13px;color:#0f2942;margin-bottom:6px;">1. Direkt am Bildschirm</div>' +
-        '<canvas id="pthPcSignPad" width="220" height="120" style="width:100%;height:120px;background:#fff;border:1.5px dashed #94a3b8;border-radius:8px;touch-action:none;cursor:crosshair;"></canvas>' +
+        '<canvas id="pthPcSignPad" width="380" height="190" style="width:100%;height:190px;background:#fff;border:1.5px dashed #94a3b8;border-radius:8px;touch-action:none;cursor:crosshair;"></canvas>' +
         '<div style="display:flex;gap:6px;margin-top:8px;">' +
           '<button type="button" id="pthPcSigClear" style="flex:1;padding:7px;background:#e2e8f0;border:none;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Löschen</button>' +
           '<button type="button" id="pthPcSigOk" style="flex:2;padding:7px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">✓ Übernehmen</button>' +
@@ -3217,12 +3217,12 @@ window.pthApplySignatureToSheet = function(dataUrl) {
   }
   if (anchor) {
     anchor.style.position = "relative";
-    anchor.style.minHeight = "48px";
+    anchor.style.minHeight = "74px";
     let img = anchor.querySelector("img.pth-live-sig");
     if (!img) {
       img = document.createElement("img");
       img.className = "pth-live-sig";
-      img.style.cssText = "max-height:54px;max-width:200px;display:block;margin:0 auto;mix-blend-mode:multiply;pointer-events:none;";
+      img.style.cssText = "max-height:82px;max-width:280px;display:block;margin:0 auto;mix-blend-mode:multiply;pointer-events:none;";
       anchor.insertBefore(img, anchor.firstChild);
     }
     img.src = dataUrl;
@@ -3246,6 +3246,7 @@ window.pthApplySignatureToSheet = function(dataUrl) {
 </script>
 </body>
 </html>
+
 
 
 
