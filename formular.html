@@ -9,7 +9,7 @@
 <script src="pth_anhang_forms.js?v=152223"></script>
 <script src="pth_master_server.js?v=142527"></script>
 <script src="pth_clean_master.js?v=171420"></script>
-<script src="pth_qr_engine.js?v=183512"></script>
+<script src="pth_qr_engine.js?v=183819"></script>
 <script src="security_shield.js?v=163347"></script>
 <meta charset="UTF-8">
 <title>PTH Formular-Zentrale</title>
@@ -250,7 +250,7 @@
     let pthPeer = null, pthPeerId = "";
   function initPeer() {
     if (typeof Peer === 'undefined') return;
-    pthPeerId = 'pth-' + Math.random().toString(36).substring(2, 10);
+    pthPeerId = 'pth-' + Math.random().toString(36).substring(2, 10); window.pthPeerId = pthPeerId;
     pthPeer = new Peer(pthPeerId);
     pthPeer.on('connection', conn => {
       conn.on('data', data => {
@@ -258,7 +258,7 @@
           const img = document.getElementById('sigOnDoc');
           img.src = data.sig;
           img.style.display = 'block';
-          document.getElementById('qrModal').style.display = 'none';
+          document.getElementById('qrModal').style.display = 'none'; if (typeof window.pthRenderCleanForm === 'function') { const k = Object.keys(window.PTH_ANHANG_FORMS||{}).find(x => Array.from(document.querySelectorAll('.links select')).some(s => s.value === x)); if (k) window.pthRenderCleanForm(k); }
         }
       });
     });
@@ -343,6 +343,7 @@
 
 
 <script src="mail_manager.js"></script>
+
 
 
 
