@@ -1904,6 +1904,58 @@ window.addEventListener("load", () => {
 });
 window.addEventListener("storage", window.pthApplyAdminVisibility);
 </script>
+<script>
+window.pthApplyAdminVisibility = function() {
+  const grid = document.getElementById("doc-grid");
+  if (!grid) return;
+
+  let rawDocs = [];
+  try { rawDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "null"); } catch(e) {}
+  if (!Array.isArray(rawDocs) || !rawDocs.length) {
+    try { rawDocs = JSON.parse((window.PTH_STICK_DATA || {}).pth_hp_docs || "[]"); } catch(e) { rawDocs = []; }
+  }
+  const hiddenFolders = JSON.parse(localStorage.getItem("pth_hp_hidden_folders") || "[]");
+
+  // Alle im Freigabecenter aktiv geschalteten Formulare (published !== false & Ordner nicht ausgeblendet)
+  const activeDocs = rawDocs.filter(d => d && d.published !== false && !hiddenFolders.includes((d.cat || d.category || "").trim()));
+
+  // Tab-Leiste oben auf der Homepage exakt nach den aktiven Gruppen aufbauen
+  const activeCats = Array.from(new Set(activeDocs.map(d => (d.cat || d.category || "Allgemeine Versicherungsformulare").trim())));
+  let tabBar = document.getElementById("pthDocTabs");
+  if (!tabBar) {
+    tabBar = document.createElement("div");
+    tabBar.id = "pthDocTabs";
+    tabBar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;";
+    grid.parentNode.insertBefore(tabBar, grid);
+  }
+  const curTab = tabBar.getAttribute("data-sel") || "Alle Dokumente";
+  tabBar.innerHTML = ["Alle Dokumente"].concat(activeCats).map(c =>
+    '<button type="button" data-cat="' + c + '" style="padding:7px 14px;border-radius:8px;border:1px solid #0f2942;font-weight:bold;font-size:13px;cursor:pointer;background:' + (c === curTab ? '#0f2942' : '#fff') + ';color:' + (c === curTab ? '#fff' : '#0f2942') + ';">' + (c === 'Alle Dokumente' ? '📂 Alle Dokumente' : '📁 ' + c) + '</button>'
+  ).join("");
+  tabBar.querySelectorAll("button").forEach(b => {
+    b.onclick = () => { tabBar.setAttribute("data-sel", b.dataset.cat); window.pthApplyAdminVisibility(); };
+  });
+
+  const shown = curTab === "Alle Dokumente" ? activeDocs : activeDocs.filter(d => (d.cat || d.category || "Allgemeine Versicherungsformulare").trim() === curTab);
+  grid.innerHTML = "";
+  if (!shown.length) {
+    grid.innerHTML = '<div style="padding:14px;color:#64748b;font-size:13px;">Aktuell sind keine Formulare für diese Ansicht freigegeben.</div>';
+    return;
+  }
+
+  shown.forEach(d => {
+    const title = (d.title || "").trim();
+    const cat = (d.cat || d.category || "Allgemeine Versicherungsformulare").trim();
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.cat = cat;
+    card.style.cssText = "display:flex;justify-content:space-between;align-items:center;border-left:4px solid #0284c7;background:#fff;padding:12px 16px;border-radius:8px;margin-bottom:8px;cursor:pointer;";
+    card.innerHTML = '<div><strong style="color:#0f2942;">✍️ ' + title + '</strong><div style="font-size:12px;color:#475569;">📁 ' + cat + ' · Online ausfüllbar &amp; digitale Unterschrift</div></div>' +
+      '<button type="button" style="padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">Öffnen →</button>';
+    grid.appendChild(card);
+  });
+};
+</script>
 </body>
 </html>
 
@@ -3764,8 +3816,61 @@ window.addEventListener("load", () => {
 });
 window.addEventListener("storage", window.pthApplyAdminVisibility);
 </script>
+<script>
+window.pthApplyAdminVisibility = function() {
+  const grid = document.getElementById("doc-grid");
+  if (!grid) return;
+
+  let rawDocs = [];
+  try { rawDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "null"); } catch(e) {}
+  if (!Array.isArray(rawDocs) || !rawDocs.length) {
+    try { rawDocs = JSON.parse((window.PTH_STICK_DATA || {}).pth_hp_docs || "[]"); } catch(e) { rawDocs = []; }
+  }
+  const hiddenFolders = JSON.parse(localStorage.getItem("pth_hp_hidden_folders") || "[]");
+
+  // Alle im Freigabecenter aktiv geschalteten Formulare (published !== false & Ordner nicht ausgeblendet)
+  const activeDocs = rawDocs.filter(d => d && d.published !== false && !hiddenFolders.includes((d.cat || d.category || "").trim()));
+
+  // Tab-Leiste oben auf der Homepage exakt nach den aktiven Gruppen aufbauen
+  const activeCats = Array.from(new Set(activeDocs.map(d => (d.cat || d.category || "Allgemeine Versicherungsformulare").trim())));
+  let tabBar = document.getElementById("pthDocTabs");
+  if (!tabBar) {
+    tabBar = document.createElement("div");
+    tabBar.id = "pthDocTabs";
+    tabBar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;";
+    grid.parentNode.insertBefore(tabBar, grid);
+  }
+  const curTab = tabBar.getAttribute("data-sel") || "Alle Dokumente";
+  tabBar.innerHTML = ["Alle Dokumente"].concat(activeCats).map(c =>
+    '<button type="button" data-cat="' + c + '" style="padding:7px 14px;border-radius:8px;border:1px solid #0f2942;font-weight:bold;font-size:13px;cursor:pointer;background:' + (c === curTab ? '#0f2942' : '#fff') + ';color:' + (c === curTab ? '#fff' : '#0f2942') + ';">' + (c === 'Alle Dokumente' ? '📂 Alle Dokumente' : '📁 ' + c) + '</button>'
+  ).join("");
+  tabBar.querySelectorAll("button").forEach(b => {
+    b.onclick = () => { tabBar.setAttribute("data-sel", b.dataset.cat); window.pthApplyAdminVisibility(); };
+  });
+
+  const shown = curTab === "Alle Dokumente" ? activeDocs : activeDocs.filter(d => (d.cat || d.category || "Allgemeine Versicherungsformulare").trim() === curTab);
+  grid.innerHTML = "";
+  if (!shown.length) {
+    grid.innerHTML = '<div style="padding:14px;color:#64748b;font-size:13px;">Aktuell sind keine Formulare für diese Ansicht freigegeben.</div>';
+    return;
+  }
+
+  shown.forEach(d => {
+    const title = (d.title || "").trim();
+    const cat = (d.cat || d.category || "Allgemeine Versicherungsformulare").trim();
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.cat = cat;
+    card.style.cssText = "display:flex;justify-content:space-between;align-items:center;border-left:4px solid #0284c7;background:#fff;padding:12px 16px;border-radius:8px;margin-bottom:8px;cursor:pointer;";
+    card.innerHTML = '<div><strong style="color:#0f2942;">✍️ ' + title + '</strong><div style="font-size:12px;color:#475569;">📁 ' + cat + ' · Online ausfüllbar &amp; digitale Unterschrift</div></div>' +
+      '<button type="button" style="padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">Öffnen →</button>';
+    grid.appendChild(card);
+  });
+};
+</script>
 </body>
 </html>
+
 
 
 
