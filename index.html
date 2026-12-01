@@ -842,6 +842,54 @@ window.addEventListener("load", () => {
   }
 });
 </script>
+<script>
+window.pthBuildSyncedHeaderHtml = function() {
+  // Direkt aus dem globalen Systemzentralen-Objekt C oder localStorage lesen
+  let c = (typeof window.C === "object" && window.C) ? window.C : {};
+  if (!c.name) {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("pth_") && (localStorage.getItem(k) || "").includes("Traiskirchen")) {
+        try { const p = JSON.parse(localStorage.getItem(k)); if (p && typeof p === "object") { c = Object.assign({}, p, c); } } catch(e) {}
+      }
+    }
+  }
+  const firma = c.name || c.firma || document.querySelector("header h1, .brand-name")?.innerText?.trim() || "PTH Finanz- und Versicherungsservice GmbH";
+  const slots = document.querySelectorAll(".logo-slot img");
+  const logoL = localStorage.getItem("pth_l") || c.logoL || (slots.length > 0 ? slots.item(0).src : "");
+  const logoR = localStorage.getItem("pth_r") || c.logoR || (slots.length > 1 ? slots.item(1).src : logoL);
+  const hL = localStorage.getItem("pth_l_h") || (slots.length > 0 && slots.item(0).style.height ? parseInt(slots.item(0).style.height) : 54);
+  const hR = localStorage.getItem("pth_r_h") || (slots.length > 1 && slots.item(1).style.height ? parseInt(slots.item(1).style.height) : 54);
+
+  // Alle Standorte mit ALLEN Feldern (Titel, Straße, PLZ/Ort, Telefon, E-Mail, Öffnungszeiten) aus C.locs oder #loc-grid lesen
+  let locLines = [];
+  if (Array.isArray(c.locs) && c.locs.length) {
+    locLines = c.locs.map((l, idx) => {
+      const parts = [l.adr || l.addr || l.street, l.zip || l.city || l.ort, l.tel || l.phone, l.mail || l.email].filter(Boolean);
+      return "<strong>" + (l.title || ("Standort " + (idx + 1))) + ":</strong> " + parts.join(" · ");
+    });
+  } else {
+    document.querySelectorAll("#loc-grid > div, #loc-1, #loc-2, #loc-3").forEach((box, idx) => {
+      const lines = (box.innerText || "").split("\n").map(x => x.trim()).filter(x => x && !x.includes("Google Maps") && !x.includes("Route"));
+      if (lines.length) locLines.push("<strong>Standort " + (idx + 1) + ":</strong> " + lines.join(" · "));
+    });
+  }
+  if (!locLines.length) {
+    locLines = [
+      "<strong>Standort 1:</strong> Wiener Neustädterstraße 7 · 2514 Traiskirchen · +43 2252 508747 · office@pth-online.at",
+      "<strong>Standort 2:</strong> Schwechaterstraße 81-83 · 2322 Zwölfaxing · +43 1 7061694 0 · zwoelfaxing@zulassung-pth.at"
+    ];
+  }
+
+  return '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f2942;padding-bottom:12px;margin-bottom:18px;gap:12px;">' +
+    '<div style="min-width:110px;text-align:left;">' + (logoL ? '<img src="' + logoL + '" style="height:' + hL + 'px;max-width:150px;object-fit:contain;">' : '') + '</div>' +
+    '<div style="text-align:center;font-size:11px;line-height:1.5;color:#1e293b;flex:1;">' +
+      '<strong style="font-size:13.5px;color:#0f2942;">' + firma + '</strong><br>' + locLines.join("<br>") +
+    '</div>' +
+    '<div style="min-width:110px;text-align:right;">' + (logoR ? '<img src="' + logoR + '" style="height:' + hR + 'px;max-width:150px;object-fit:contain;">' : '') + '</div>' +
+  '</div>';
+};
+</script>
 </body>
 </html>
 
@@ -1653,8 +1701,57 @@ window.addEventListener("load", () => {
   }
 });
 </script>
+<script>
+window.pthBuildSyncedHeaderHtml = function() {
+  // Direkt aus dem globalen Systemzentralen-Objekt C oder localStorage lesen
+  let c = (typeof window.C === "object" && window.C) ? window.C : {};
+  if (!c.name) {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("pth_") && (localStorage.getItem(k) || "").includes("Traiskirchen")) {
+        try { const p = JSON.parse(localStorage.getItem(k)); if (p && typeof p === "object") { c = Object.assign({}, p, c); } } catch(e) {}
+      }
+    }
+  }
+  const firma = c.name || c.firma || document.querySelector("header h1, .brand-name")?.innerText?.trim() || "PTH Finanz- und Versicherungsservice GmbH";
+  const slots = document.querySelectorAll(".logo-slot img");
+  const logoL = localStorage.getItem("pth_l") || c.logoL || (slots.length > 0 ? slots.item(0).src : "");
+  const logoR = localStorage.getItem("pth_r") || c.logoR || (slots.length > 1 ? slots.item(1).src : logoL);
+  const hL = localStorage.getItem("pth_l_h") || (slots.length > 0 && slots.item(0).style.height ? parseInt(slots.item(0).style.height) : 54);
+  const hR = localStorage.getItem("pth_r_h") || (slots.length > 1 && slots.item(1).style.height ? parseInt(slots.item(1).style.height) : 54);
+
+  // Alle Standorte mit ALLEN Feldern (Titel, Straße, PLZ/Ort, Telefon, E-Mail, Öffnungszeiten) aus C.locs oder #loc-grid lesen
+  let locLines = [];
+  if (Array.isArray(c.locs) && c.locs.length) {
+    locLines = c.locs.map((l, idx) => {
+      const parts = [l.adr || l.addr || l.street, l.zip || l.city || l.ort, l.tel || l.phone, l.mail || l.email].filter(Boolean);
+      return "<strong>" + (l.title || ("Standort " + (idx + 1))) + ":</strong> " + parts.join(" · ");
+    });
+  } else {
+    document.querySelectorAll("#loc-grid > div, #loc-1, #loc-2, #loc-3").forEach((box, idx) => {
+      const lines = (box.innerText || "").split("\n").map(x => x.trim()).filter(x => x && !x.includes("Google Maps") && !x.includes("Route"));
+      if (lines.length) locLines.push("<strong>Standort " + (idx + 1) + ":</strong> " + lines.join(" · "));
+    });
+  }
+  if (!locLines.length) {
+    locLines = [
+      "<strong>Standort 1:</strong> Wiener Neustädterstraße 7 · 2514 Traiskirchen · +43 2252 508747 · office@pth-online.at",
+      "<strong>Standort 2:</strong> Schwechaterstraße 81-83 · 2322 Zwölfaxing · +43 1 7061694 0 · zwoelfaxing@zulassung-pth.at"
+    ];
+  }
+
+  return '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f2942;padding-bottom:12px;margin-bottom:18px;gap:12px;">' +
+    '<div style="min-width:110px;text-align:left;">' + (logoL ? '<img src="' + logoL + '" style="height:' + hL + 'px;max-width:150px;object-fit:contain;">' : '') + '</div>' +
+    '<div style="text-align:center;font-size:11px;line-height:1.5;color:#1e293b;flex:1;">' +
+      '<strong style="font-size:13.5px;color:#0f2942;">' + firma + '</strong><br>' + locLines.join("<br>") +
+    '</div>' +
+    '<div style="min-width:110px;text-align:right;">' + (logoR ? '<img src="' + logoR + '" style="height:' + hR + 'px;max-width:150px;object-fit:contain;">' : '') + '</div>' +
+  '</div>';
+};
+</script>
 </body>
 </html>
+
 
 
 
