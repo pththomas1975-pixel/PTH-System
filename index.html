@@ -698,6 +698,19 @@ window.addEventListener("click", function(ev) {
   }
 }, true);
 </script>
+<script>
+window.addEventListener("click", function(ev) {
+  const card = ev.target.closest("#doc-grid .card");
+  if (!card) return;
+  const title = (card.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+  if (!title) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  const url = "formular.html?public=1&title=" + encodeURIComponent(title);
+  if (typeof window.pthShowUniversalDoc === "function") {
+    window.pthShowUniversalDoc(title, url, "");
+  }
+}, true);
+</script>
 </body>
 </html>
 
@@ -1365,7 +1378,21 @@ window.addEventListener("click", function(ev) {
   }
 }, true);
 </script>
+<script>
+window.addEventListener("click", function(ev) {
+  const card = ev.target.closest("#doc-grid .card");
+  if (!card) return;
+  const title = (card.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+  if (!title) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  const url = "formular.html?public=1&title=" + encodeURIComponent(title);
+  if (typeof window.pthShowUniversalDoc === "function") {
+    window.pthShowUniversalDoc(title, url, "");
+  }
+}, true);
+</script>
 </body>
 </html>
+
 
 

@@ -351,6 +351,37 @@ window.addEventListener("load", () => {
   }, 950);
 });
 </script>
+<script>
+(function(){
+  const p = new URLSearchParams(location.search);
+  const isCust = p.get("public") === "1" || (window.self !== window.top);
+  if (!isCust) return;
+  const st = document.createElement("style");
+  st.textContent = ".links > *:not(#pthAnhangPanel):not(#pthPubActions) { display:none!important; } #pthAnhangPanel { display:block!important; margin-top:0!important; border:none!important; background:transparent!important; padding:0!important; }";
+  document.head.appendChild(st);
+
+  window.addEventListener("load", () => {
+    const wanted = (p.get("title") || p.get("doc") || "").trim().toLowerCase();
+    const selectWanted = () => {
+      if (!wanted) return;
+      if (wanted.includes("sepa")) {
+        const sb = Array.from(document.querySelectorAll("button")).find(b => (b.innerText || "").includes("SEPA"));
+        if (sb) sb.click();
+        return;
+      }
+      const forms = window.PTH_ANHANG_FORMS || {};
+      const key = Object.keys(forms).find(k => (forms[k].title || "").toLowerCase() === wanted || (forms[k].title || "").toLowerCase().includes(wanted.slice(0, 20)));
+      if (key) {
+        const docSel = Array.from(document.querySelectorAll(".links select")).find(s => s.parentElement?.querySelector("button")?.innerText?.includes("Löschen"));
+        if (docSel) docSel.value = key;
+        if (typeof window.pthOpenAnhangForm === "function") window.pthOpenAnhangForm(key, docSel);
+      }
+    };
+    setTimeout(selectWanted, 600);
+    setTimeout(selectWanted, 1300);
+  });
+})();
+</script>
 </body>
 </html>
 
@@ -388,6 +419,7 @@ window.addEventListener("load", () => {
 
 
 <script src="mail_manager.js"></script>
+
 
 
 
