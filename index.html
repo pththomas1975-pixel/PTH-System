@@ -1644,6 +1644,32 @@ window.pthApplySignatureToSheet = function(dataUrl) {
   });
 };
 </script>
+<script>
+window.addEventListener("load", () => {
+  const origOpen = window.pthOpenDualSignModal;
+  if (typeof origOpen !== "function") return;
+  window.pthOpenDualSignModal = function(docTitle) {
+    origOpen(docTitle);
+    const qrImg = document.getElementById("pthHpQrImg");
+    const cleanTitle = (docTitle || "PTH Dokument").replace(/\s*\($/, "").trim();
+    const peerId = "pth-" + Math.random().toString(36).substring(2, 10);
+    const exactUrl = "=both&d=" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
+    if (qrImg && typeof window.pthMakeIsoQr === "function") {
+      qrImg.src = window.pthMakeIsoQr(exactUrl, 5);
+    }
+    if (typeof Peer !== "undefined") {
+      const peer = new Peer(peerId);
+      peer.on("connection", conn => conn.on("data", data => {
+        if (data && data.sig) {
+          window.pthApplySignatureToSheet(data.sig);
+          const m = document.getElementById("pthHpDualSignModal");
+          if (m) m.style.display = "none";
+        }
+      }));
+    }
+  };
+});
+</script>
 </body>
 </html>
 
@@ -3244,8 +3270,35 @@ window.pthApplySignatureToSheet = function(dataUrl) {
   });
 };
 </script>
+<script>
+window.addEventListener("load", () => {
+  const origOpen = window.pthOpenDualSignModal;
+  if (typeof origOpen !== "function") return;
+  window.pthOpenDualSignModal = function(docTitle) {
+    origOpen(docTitle);
+    const qrImg = document.getElementById("pthHpQrImg");
+    const cleanTitle = (docTitle || "PTH Dokument").replace(/\s*\($/, "").trim();
+    const peerId = "pth-" + Math.random().toString(36).substring(2, 10);
+    const exactUrl = "=both&d=" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
+    if (qrImg && typeof window.pthMakeIsoQr === "function") {
+      qrImg.src = window.pthMakeIsoQr(exactUrl, 5);
+    }
+    if (typeof Peer !== "undefined") {
+      const peer = new Peer(peerId);
+      peer.on("connection", conn => conn.on("data", data => {
+        if (data && data.sig) {
+          window.pthApplySignatureToSheet(data.sig);
+          const m = document.getElementById("pthHpDualSignModal");
+          if (m) m.style.display = "none";
+        }
+      }));
+    }
+  };
+});
+</script>
 </body>
 </html>
+
 
 
 
