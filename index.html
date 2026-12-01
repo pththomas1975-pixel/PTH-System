@@ -1074,6 +1074,58 @@ window.addEventListener("load", () => {
   document.getElementById("pthBtnStickExport").onclick = window.pthExportFullStickData;
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const prevSheet = window.pthRenderCustomerSheet;
+  if (typeof prevSheet !== "function") return;
+
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    prevSheet(title, formKey);
+    if ((title || "").toLowerCase().includes("sepa")) return;
+
+    const area = document.getElementById("pthPrintArea");
+    if (!area) return;
+
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = formKey || Object.keys(forms).find(k => (forms[k].title || "").trim() === (title || "").trim()) || "";
+    const f = key ? forms[key] : null;
+
+    // 1. Original-HTML aus PTH_ANHANG_FORMS (1:1 wie in der PDF-Zentrale)
+    let originalBody = (f && (f.html || f.body || f.content)) ? (f.html || f.body || f.content) : "";
+
+    // 2. Falls es ein hochgeladenes / selbst abgelegtes Formular aus pth_hp_docs ist: Original-Inhalt extrahieren
+    if (!originalBody) {
+      const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
+      const found = hpDocs.find(d => (d.title || "").trim() === (title || "").trim());
+      const raw = found?.data || found?.dataUrl || "";
+      if (raw.startsWith("data:text/html")) {
+        const fullHtml = decodeURIComponent(raw.slice(raw.indexOf(",") + 1)).replace(/<\\\/script>/g, "</scr" + "ipt>");
+        const tmp = document.createElement("div");
+        tmp.innerHTML = fullHtml;
+        // Doppelten alten Briefkopf im hochgeladenen HTML entfernen, da unser synchronisierter Briefkopf oben steht
+        tmp.querySelectorAll(".header, .kopf, script, style").forEach(el => el.remove());
+        originalBody = tmp.innerHTML;
+      } else if (raw && !raw.startsWith("formular.html")) {
+        originalBody = '<iframe src="' + raw + '" style="width:100%;height:72vh;border:1px solid #cbd5e1;border-radius:6px;"></iframe>';
+      }
+    }
+
+    if (originalBody) {
+      const headerHtml = typeof window.pthBuildSyncedHeaderHtml === "function" ? window.pthBuildSyncedHeaderHtml() : (area.firstElementChild?.outerHTML || "");
+      const legalTxt = typeof window.pthGetLegalText === "function" ? window.pthGetLegalText(f?.text || "") : "";
+      const signUrl = "sign.html?m=mail&d=" + encodeURIComponent((title || "").slice(0, 26)) + "&e=office";
+
+      area.innerHTML = headerHtml +
+        '<div class="pth-1to1-body" style="margin-top:8px;">' + originalBody + '</div>' +
+        (legalTxt ? '<p style="font-size:11.5px;color:#475569;line-height:1.5;margin:14px 0 18px;background:#f1f5f9;padding:10px 12px;border-radius:6px;">' + legalTxt + '</p>' : '') +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">' +
+          '<button type="button" onclick="window.print()" style="flex:1;min-width:180px;padding:12px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;">🖨️ Drucken / als PDF speichern</button>' +
+          '<a href="' + signUrl + '" target="_blank" style="flex:1;min-width:180px;padding:12px;background:#0284c7;color:#fff;text-decoration:none;text-align:center;border-radius:8px;font-weight:bold;font-size:14px;">📱 Digital am Handy unterschreiben</a>' +
+        '</div>';
+    }
+  };
+});
+</script>
 </body>
 </html>
 
@@ -2117,8 +2169,61 @@ window.addEventListener("load", () => {
   document.getElementById("pthBtnStickExport").onclick = window.pthExportFullStickData;
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const prevSheet = window.pthRenderCustomerSheet;
+  if (typeof prevSheet !== "function") return;
+
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    prevSheet(title, formKey);
+    if ((title || "").toLowerCase().includes("sepa")) return;
+
+    const area = document.getElementById("pthPrintArea");
+    if (!area) return;
+
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = formKey || Object.keys(forms).find(k => (forms[k].title || "").trim() === (title || "").trim()) || "";
+    const f = key ? forms[key] : null;
+
+    // 1. Original-HTML aus PTH_ANHANG_FORMS (1:1 wie in der PDF-Zentrale)
+    let originalBody = (f && (f.html || f.body || f.content)) ? (f.html || f.body || f.content) : "";
+
+    // 2. Falls es ein hochgeladenes / selbst abgelegtes Formular aus pth_hp_docs ist: Original-Inhalt extrahieren
+    if (!originalBody) {
+      const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
+      const found = hpDocs.find(d => (d.title || "").trim() === (title || "").trim());
+      const raw = found?.data || found?.dataUrl || "";
+      if (raw.startsWith("data:text/html")) {
+        const fullHtml = decodeURIComponent(raw.slice(raw.indexOf(",") + 1)).replace(/<\\\/script>/g, "</scr" + "ipt>");
+        const tmp = document.createElement("div");
+        tmp.innerHTML = fullHtml;
+        // Doppelten alten Briefkopf im hochgeladenen HTML entfernen, da unser synchronisierter Briefkopf oben steht
+        tmp.querySelectorAll(".header, .kopf, script, style").forEach(el => el.remove());
+        originalBody = tmp.innerHTML;
+      } else if (raw && !raw.startsWith("formular.html")) {
+        originalBody = '<iframe src="' + raw + '" style="width:100%;height:72vh;border:1px solid #cbd5e1;border-radius:6px;"></iframe>';
+      }
+    }
+
+    if (originalBody) {
+      const headerHtml = typeof window.pthBuildSyncedHeaderHtml === "function" ? window.pthBuildSyncedHeaderHtml() : (area.firstElementChild?.outerHTML || "");
+      const legalTxt = typeof window.pthGetLegalText === "function" ? window.pthGetLegalText(f?.text || "") : "";
+      const signUrl = "sign.html?m=mail&d=" + encodeURIComponent((title || "").slice(0, 26)) + "&e=office";
+
+      area.innerHTML = headerHtml +
+        '<div class="pth-1to1-body" style="margin-top:8px;">' + originalBody + '</div>' +
+        (legalTxt ? '<p style="font-size:11.5px;color:#475569;line-height:1.5;margin:14px 0 18px;background:#f1f5f9;padding:10px 12px;border-radius:6px;">' + legalTxt + '</p>' : '') +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">' +
+          '<button type="button" onclick="window.print()" style="flex:1;min-width:180px;padding:12px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;">🖨️ Drucken / als PDF speichern</button>' +
+          '<a href="' + signUrl + '" target="_blank" style="flex:1;min-width:180px;padding:12px;background:#0284c7;color:#fff;text-decoration:none;text-align:center;border-radius:8px;font-weight:bold;font-size:14px;">📱 Digital am Handy unterschreiben</a>' +
+        '</div>';
+    }
+  };
+});
+</script>
 </body>
 </html>
+
 
 
 
