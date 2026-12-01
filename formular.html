@@ -3,12 +3,13 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script src="pth_stick_daten.js"></script>
+<script src="pth_logos_stick.js?v=204113"></script>
+<script src="pth_stick_daten.js?v=202955"></script>
 <script src="stick_sync.js"></script>
 <script src="studio.js?v=171735"></script>
 <script src="pth_anhang_forms.js?v=152223"></script>
 <script src="pth_master_server.js?v=142527"></script>
-<script src="pth_clean_master.js?v=171420"></script>
+<script src="pth_clean_master.js?v=203358"></script>
 <script src="pth_qr_engine.js?v=185116"></script>
 <script src="security_shield.js?v=163347"></script>
 <meta charset="UTF-8">
@@ -306,6 +307,22 @@
 
 
 
+<script>
+// Öffentlicher Kunden-Modus wenn von der Homepage geöffnet (?public=1&doc=...)
+window.addEventListener("load", () => {
+  const p = new URLSearchParams(location.search);
+  if (p.get("public") !== "1") return;
+  // Interne Mitarbeiter-Steuerung im Kundenfenster sauber ausblenden (nur Blatt + Drucken/Unterschreiben bleibt sichtbar!)
+  const style = document.createElement("style");
+  style.textContent = ".links > *:not(#pthAnhangPanel) { display:none!important; } .links { width:340px!important; } #pthAnhangPanel { display:block!important; }";
+  document.head.appendChild(style);
+  const docParam = p.get("doc") || "";
+  setTimeout(() => {
+    if (docParam === "sepa" && typeof window.pthOpenSepa === "function") { window.pthOpenSepa(); return; }
+    if (docParam && typeof window.pthOpenAnhangForm === "function") window.pthOpenAnhangForm(docParam);
+  }, 450);
+});
+</script>
 </body>
 </html>
 
@@ -320,7 +337,7 @@
 
 
 
-<script src="gruene_karte_seed.js"></script>
+<script src="gruene_karte_seed.js?v=203014"></script>
 <script src="pth_gk_data.js?v=142625"></script>
 
 
@@ -343,6 +360,11 @@
 
 
 <script src="mail_manager.js"></script>
+
+
+
+
+
 
 
 

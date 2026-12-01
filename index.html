@@ -612,7 +612,7 @@ window.addEventListener("load", () => {
     const title = (card?.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
     const forms = window.PTH_ANHANG_FORMS || {};
     const key = Object.keys(forms).find(k => forms[k].title === title);
-    if (key) { window.pthShowUniversalDoc(title, "", key); return; }
+    if (key) { window.pthShowUniversalDoc(title, "formular.html?public=1&doc=" + encodeURIComponent(key), ""); return; }
     const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
     const found = hpDocs.find(d => (d.title || "").trim() === title);
     if (found) window.pthShowUniversalDoc(title, found.data || found.dataUrl || "", "");
@@ -639,7 +639,7 @@ window.addEventListener("load", () => {
 
     const forms = window.PTH_ANHANG_FORMS || {};
     const key = Object.keys(forms).find(k => (forms[k].title || "").trim() === title);
-    if (key && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, "", key); return; }
+    if (key && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, "formular.html?public=1&doc=" + encodeURIComponent(key), ""); return; }
 
     const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
     const found = hpDocs.find(d => (d.title || "").trim() === title);
@@ -664,7 +664,7 @@ window.addEventListener("load", () => {
 
     const forms = window.PTH_ANHANG_FORMS || {};
     const key = Object.keys(forms).find(k => (forms[k].title || "").trim() === title);
-    if (key && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, "", key); return; }
+    if (key && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, "formular.html?public=1&doc=" + encodeURIComponent(key), ""); return; }
 
     const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
     const found = hpDocs.find(d => (d.title || "").trim() === title);
@@ -1135,7 +1135,7 @@ window.addEventListener("load", () => {
     const title = (card?.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
     const forms = window.PTH_ANHANG_FORMS || {};
     const key = Object.keys(forms).find(k => forms[k].title === title);
-    if (key) { window.pthShowUniversalDoc(title, "", key); return; }
+    if (key) { window.pthShowUniversalDoc(title, "formular.html?public=1&doc=" + encodeURIComponent(key), ""); return; }
     const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
     const found = hpDocs.find(d => (d.title || "").trim() === title);
     if (found) window.pthShowUniversalDoc(title, found.data || found.dataUrl || "", "");
@@ -1162,7 +1162,7 @@ window.addEventListener("load", () => {
 
     const forms = window.PTH_ANHANG_FORMS || {};
     const key = Object.keys(forms).find(k => (forms[k].title || "").trim() === title);
-    if (key && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, "", key); return; }
+    if (key && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, "formular.html?public=1&doc=" + encodeURIComponent(key), ""); return; }
 
     const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
     const found = hpDocs.find(d => (d.title || "").trim() === title);
@@ -1187,7 +1187,7 @@ window.addEventListener("load", () => {
 
     const forms = window.PTH_ANHANG_FORMS || {};
     const key = Object.keys(forms).find(k => (forms[k].title || "").trim() === title);
-    if (key && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, "", key); return; }
+    if (key && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, "formular.html?public=1&doc=" + encodeURIComponent(key), ""); return; }
 
     const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
     const found = hpDocs.find(d => (d.title || "").trim() === title);
@@ -1260,7 +1260,7 @@ window.addEventListener("load", () => {
     const forms = window.PTH_ANHANG_FORMS || {};
     const key = Object.keys(forms).find(k => (forms[k].title || "").trim() === title);
     if (key && typeof window.pthShowUniversalDoc === "function") {
-      window.pthShowUniversalDoc(title, "", key);
+      window.pthShowUniversalDoc(title, "formular.html?public=1&doc=" + encodeURIComponent(key), "");
       return;
     }
     const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
@@ -1271,7 +1271,7 @@ window.addEventListener("load", () => {
     }
     // Fallback für SEPA-Lastschriftmandat
     if (title.includes("SEPA") && typeof window.pthShowUniversalDoc === "function") {
-      window.pthShowUniversalDoc(title, "formular.html?doc=sepa", "");
+      window.pthShowUniversalDoc(title, "formular.html?public=1&doc=sepa", "");
     }
   }, true);
 
@@ -1315,3 +1315,4 @@ window.addEventListener("load", () => {
 </script>
 </body>
 </html>
+
