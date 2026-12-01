@@ -1785,6 +1785,41 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const prevOpen = window.pthOpenDualSignModal;
+  if (typeof prevOpen !== "function") return;
+  window.pthOpenDualSignModal = function(docTitle) {
+    prevOpen(docTitle);
+    const target = document.getElementById("pthHpQrCanvas") || document.getElementById("pthHpQrImg");
+    if (!target) return;
+    const cleanTitle = (docTitle || "PTH Dokument").replace(/\s*\($/, "").trim();
+    const peerId = "pth-" + Math.random().toString(36).substring(2, 10);
+    const base = (window.location.protocol === "file:" ? "https://netlify.app" : window.location.origin) + "/sign.html";
+    const exactUrl = base + "?mode=both&peer=" + encodeURIComponent(peerId) + "&doc=" + encodeURIComponent(cleanTitle.slice(0, 26));
+
+    const img = document.createElement("img");
+    img.id = "pthHpQrImg";
+    img.style.cssText = "width:170px;height:170px;background:#fff;padding:6px;border-radius:8px;border:1px solid #bae6fd;display:block;margin:0 auto;";
+    img.src = "https://quickchart.io" + encodeURIComponent(exactUrl);
+    target.replaceWith(img);
+
+    const linkEl = document.getElementById("pthHpQrDirectLink");
+    if (linkEl) linkEl.href = exactUrl;
+
+    if (typeof Peer !== "undefined") {
+      const peer = new Peer(peerId);
+      peer.on("connection", conn => conn.on("data", data => {
+        if (data && data.sig) {
+          window.pthApplySignatureToSheet(data.sig);
+          const m = document.getElementById("pthHpDualSignModal");
+          if (m) m.style.display = "none";
+        }
+      }));
+    }
+  };
+});
+</script>
 </body>
 </html>
 
@@ -3526,8 +3561,44 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const prevOpen = window.pthOpenDualSignModal;
+  if (typeof prevOpen !== "function") return;
+  window.pthOpenDualSignModal = function(docTitle) {
+    prevOpen(docTitle);
+    const target = document.getElementById("pthHpQrCanvas") || document.getElementById("pthHpQrImg");
+    if (!target) return;
+    const cleanTitle = (docTitle || "PTH Dokument").replace(/\s*\($/, "").trim();
+    const peerId = "pth-" + Math.random().toString(36).substring(2, 10);
+    const base = (window.location.protocol === "file:" ? "https://netlify.app" : window.location.origin) + "/sign.html";
+    const exactUrl = base + "?mode=both&peer=" + encodeURIComponent(peerId) + "&doc=" + encodeURIComponent(cleanTitle.slice(0, 26));
+
+    const img = document.createElement("img");
+    img.id = "pthHpQrImg";
+    img.style.cssText = "width:170px;height:170px;background:#fff;padding:6px;border-radius:8px;border:1px solid #bae6fd;display:block;margin:0 auto;";
+    img.src = "https://quickchart.io" + encodeURIComponent(exactUrl);
+    target.replaceWith(img);
+
+    const linkEl = document.getElementById("pthHpQrDirectLink");
+    if (linkEl) linkEl.href = exactUrl;
+
+    if (typeof Peer !== "undefined") {
+      const peer = new Peer(peerId);
+      peer.on("connection", conn => conn.on("data", data => {
+        if (data && data.sig) {
+          window.pthApplySignatureToSheet(data.sig);
+          const m = document.getElementById("pthHpDualSignModal");
+          if (m) m.style.display = "none";
+        }
+      }));
+    }
+  };
+});
+</script>
 </body>
 </html>
+
 
 
 
