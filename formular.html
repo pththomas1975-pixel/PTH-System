@@ -310,35 +310,45 @@
 <script>
 
 <script>
-// Öffentlicher Kunden-Modus wenn von der Homepage geöffnet (?public=1&doc=...)
 window.addEventListener("load", () => {
   const p = new URLSearchParams(location.search);
   if (p.get("public") !== "1") return;
-  const style = document.createElement("style");
-  style.textContent = ".links { display:none!important; } body { background:#f1f5f9!important; padding:12px!important; display:flex!important; flex-direction:column!important; align-items:center!important; } #pthPubBar { display:flex!important; }";
-  document.head.appendChild(style);
 
-  const bar = document.createElement("div");
-  bar.id = "pthPubBar";
-  bar.style.cssText = "display:flex;gap:10px;justify-content:center;width:100%;max-width:794px;margin-bottom:12px;background:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.08);";
-  bar.innerHTML = '<button type="button" onclick="window.print()" style="padding:10px 18px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ Drucken / als PDF speichern</button>' +
-    '<button type="button" id="pthPubQrBtn" style="padding:10px 18px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">📱 Digital unterschreiben</button>';
-  document.body.insertBefore(bar, document.body.firstChild);
+  // 1. Im Kunden-Modus auf der Homepage: interne Verwaltung ausblenden, nur saubere Eingabefelder + Blatt zeigen
+  const st = document.createElement("style");
+  st.textContent = ".links > *:not(#pthAnhangPanel):not(#pthPubActions) { display:none!important; } #pthAnhangPanel { display:block!important; margin-top:0!important; border:none!important; background:transparent!important; padding:0!important; }";
+  document.head.appendChild(st);
 
+  const links = document.querySelector(".links");
+  if (links && !document.getElementById("pthPubActions")) {
+    const act = document.createElement("div");
+    act.id = "pthPubActions";
+    act.style.cssText = "display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:12px;border-top:2px solid #cbd5e1;";
+    act.innerHTML = '<button type="button" onclick="window.print()" style="width:100%;padding:11px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:13.5px;cursor:pointer;">🖨️ Drucken / als PDF speichern</button>' +
+      '<button type="button" id="pthPubQrStart" style="width:100%;padding:11px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:13.5px;cursor:pointer;">📱 Digital unterschreiben</button>';
+    links.appendChild(act);
+    document.getElementById("pthPubQrStart").onclick = () => {
+      const qrBtn = Array.from(links.querySelectorAll("button")).find(b => (b.innerText || "").includes("QR-Code"));
+      if (qrBtn) qrBtn.click();
+    };
+  }
+
+  // 2. Gezielt NACH dem Master-Start (950 ms) genau das angeklickte Dokument oder SEPA öffnen
   const docParam = p.get("doc") || "";
   setTimeout(() => {
     if (docParam === "sepa") {
       const sepaBtn = Array.from(document.querySelectorAll("button")).find(b => (b.innerText || "").includes("SEPA"));
       if (sepaBtn) sepaBtn.click();
-    } else if (docParam && typeof window.pthOpenAnhangForm === "function") {
-      window.pthOpenAnhangForm(docParam);
+      return;
     }
-    const qrBtn = document.getElementById("pthPubQrBtn");
-    if (qrBtn) qrBtn.onclick = () => {
-      const origQr = Array.from(document.querySelectorAll(".links button")).find(b => (b.innerText || "").includes("QR-Code"));
-      if (origQr) origQr.click();
-    };
-  }, 500);
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const matchKey = forms[docParam] ? docParam : Object.keys(forms).find(k => (forms[k].title || "").toLowerCase().includes(docParam.toLowerCase()));
+    if (matchKey) {
+      const docSel = Array.from(document.querySelectorAll(".links select")).find(s => s.parentElement?.querySelector("button")?.innerText?.includes("Löschen"));
+      if (docSel) docSel.value = matchKey;
+      if (typeof window.pthOpenAnhangForm === "function") window.pthOpenAnhangForm(matchKey, docSel);
+    }
+  }, 950);
 });
 </script>
 </body>
@@ -378,6 +388,7 @@ window.addEventListener("load", () => {
 
 
 <script src="mail_manager.js"></script>
+
 
 
 
