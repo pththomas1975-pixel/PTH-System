@@ -1426,6 +1426,61 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const prevSheet = window.pthRenderCustomerSheet;
+  if (typeof prevSheet !== "function") return;
+
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    prevSheet(title, formKey);
+    if (!(title || "").toLowerCase().includes("sepa")) return;
+
+    const leftBox = document.getElementById("pthCustLeftInputs");
+    const sheet = document.getElementById("pthExactA4Sheet");
+    const oldDateInp = leftBox?.querySelector('input[data-k="date"]');
+    if (!leftBox || !sheet || !oldDateInp) return;
+
+    // Altes kombiniertes Feld durch getrenntes "Ort" (leer) und "Datum (TT.MM.JJJJ)" ersetzen
+    const oldLbl = oldDateInp.previousElementSibling;
+    if (oldLbl) oldLbl.remove();
+    oldDateInp.remove();
+
+    const wrap = document.createElement("div");
+    wrap.innerHTML = '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Ort (unbefüllt lassen oder eintragen):</label>' +
+      '<input id="s_ort_only" placeholder="Ort..." style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Datum (TT.MM.JJJJ):</label>' +
+      '<input id="s_dat_only" placeholder="TT.MM.JJJJ" maxlength="10" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">';
+    leftBox.appendChild(wrap);
+
+    const ortInp = document.getElementById("s_ort_only");
+    const datInp = document.getElementById("s_dat_only");
+
+    const syncLine = () => {
+      const o = ortInp.value.trim();
+      const d = datInp.value.trim();
+      const combined = [o, d].filter(Boolean).join(", ");
+      const lineCell = Array.from(sheet.querySelectorAll("div")).find(el => el.nextElementSibling && (el.nextElementSibling.innerText || "").includes("Ort, Datum"));
+      if (lineCell) lineCell.innerText = combined || "\u00A0";
+    };
+
+    // Automatisches Datumsformat TT.MM.JJJJ bei Zifferneingabe
+    datInp.addEventListener("input", () => {
+      let digits = datInp.value.replace(/\D/g, "").slice(0, 8);
+      if (digits.length > 4) digits = digits.slice(0, 2) + "." + digits.slice(2, 4) + "." + digits.slice(4);
+      else if (digits.length > 2) digits = digits.slice(0, 2) + "." + digits.slice(2);
+      datInp.value = digits;
+      syncLine();
+    });
+    ortInp.addEventListener("input", syncLine);
+
+    // Beim Start Ort & Datum im Blatt leer lassen (nur Linie)
+    syncLine();
+    // Auch nach jeder anderen Feldänderung Ort/Datum synchron halten
+    leftBox.addEventListener("input", () => setTimeout(syncLine, 0));
+    leftBox.addEventListener("change", () => setTimeout(syncLine, 0));
+  };
+});
+</script>
 </body>
 </html>
 
@@ -2821,8 +2876,64 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const prevSheet = window.pthRenderCustomerSheet;
+  if (typeof prevSheet !== "function") return;
+
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    prevSheet(title, formKey);
+    if (!(title || "").toLowerCase().includes("sepa")) return;
+
+    const leftBox = document.getElementById("pthCustLeftInputs");
+    const sheet = document.getElementById("pthExactA4Sheet");
+    const oldDateInp = leftBox?.querySelector('input[data-k="date"]');
+    if (!leftBox || !sheet || !oldDateInp) return;
+
+    // Altes kombiniertes Feld durch getrenntes "Ort" (leer) und "Datum (TT.MM.JJJJ)" ersetzen
+    const oldLbl = oldDateInp.previousElementSibling;
+    if (oldLbl) oldLbl.remove();
+    oldDateInp.remove();
+
+    const wrap = document.createElement("div");
+    wrap.innerHTML = '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Ort (unbefüllt lassen oder eintragen):</label>' +
+      '<input id="s_ort_only" placeholder="Ort..." style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Datum (TT.MM.JJJJ):</label>' +
+      '<input id="s_dat_only" placeholder="TT.MM.JJJJ" maxlength="10" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">';
+    leftBox.appendChild(wrap);
+
+    const ortInp = document.getElementById("s_ort_only");
+    const datInp = document.getElementById("s_dat_only");
+
+    const syncLine = () => {
+      const o = ortInp.value.trim();
+      const d = datInp.value.trim();
+      const combined = [o, d].filter(Boolean).join(", ");
+      const lineCell = Array.from(sheet.querySelectorAll("div")).find(el => el.nextElementSibling && (el.nextElementSibling.innerText || "").includes("Ort, Datum"));
+      if (lineCell) lineCell.innerText = combined || "\u00A0";
+    };
+
+    // Automatisches Datumsformat TT.MM.JJJJ bei Zifferneingabe
+    datInp.addEventListener("input", () => {
+      let digits = datInp.value.replace(/\D/g, "").slice(0, 8);
+      if (digits.length > 4) digits = digits.slice(0, 2) + "." + digits.slice(2, 4) + "." + digits.slice(4);
+      else if (digits.length > 2) digits = digits.slice(0, 2) + "." + digits.slice(2);
+      datInp.value = digits;
+      syncLine();
+    });
+    ortInp.addEventListener("input", syncLine);
+
+    // Beim Start Ort & Datum im Blatt leer lassen (nur Linie)
+    syncLine();
+    // Auch nach jeder anderen Feldänderung Ort/Datum synchron halten
+    leftBox.addEventListener("input", () => setTimeout(syncLine, 0));
+    leftBox.addEventListener("change", () => setTimeout(syncLine, 0));
+  };
+});
+</script>
 </body>
 </html>
+
 
 
 
