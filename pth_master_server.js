@@ -190,7 +190,7 @@ window.addEventListener('load', () => {
       const bSave = document.createElement('button'); bSave.id = 'bModalOneClickSave'; bSave.type = 'button';
       bSave.style.cssText = 'padding:8px 14px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer;margin-right:10px;';
       bSave.innerText = '💾 1-Klick auf Stick & Server speichern'; bSave.onclick = window.pthOneClickSaveAll;
-      head.insertBefore(bRes, head.lastElementChild); head.insertBefore(bSave, head.lastElementChild);
+      head.insertBefore(bRes, head.lastElementChild); head.insertBefore(bSave, head.lastElementChild); const bHp = document.createElement('button'); bHp.type='button'; bHp.style.cssText='padding:8px 13px;background:#0f2942;color:#fff;border:none;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer;margin-right:10px;'; bHp.innerText='🌐 Homepage-Vorschau'; bHp.onclick=window.pthOpenSyncedHomepage; head.insertBefore(bHp, head.lastElementChild);
     }
 
     const cats = window.PTH_MASTER.getCats(), hid = window.PTH_MASTER.getHidden();
@@ -657,4 +657,12 @@ window.addEventListener('load', () => {
 
 
 
+
+
+window.pthOpenSyncedHomepage = function() {
+  const docs = window.PTH_MASTER.getDocs().map(d => ({ title: d.title, cat: d.cat || d.category || "Allgemeine Versicherungsformulare", published: d.published !== false }));
+  const hid = window.PTH_MASTER.getHidden();
+  const payload = encodeURIComponent(JSON.stringify({ docs, hid }));
+  window.open("index.html#pthsync=" + payload, "_blank");
+};
 

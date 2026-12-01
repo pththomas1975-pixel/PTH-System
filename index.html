@@ -1983,6 +1983,26 @@ window.pthApplyAdminVisibility = function() {
   });
 };
 </script>
+<script>
+(function(){
+  function applyStrictSync() {
+    try {
+      if (location.hash.startsWith("#pthsync=")) {
+        const data = JSON.parse(decodeURIComponent(location.hash.slice(9)));
+        if (Array.isArray(data.docs)) localStorage.setItem("pth_hp_docs", JSON.stringify(data.docs));
+        if (Array.isArray(data.hid)) localStorage.setItem("pth_hp_hidden_folders", JSON.stringify(data.hid));
+      }
+    } catch(e) {}
+    if (typeof window.pthApplyAdminVisibility === "function") window.pthApplyAdminVisibility();
+  }
+  window.addEventListener("load", () => {
+    setTimeout(applyStrictSync, 200);
+    setTimeout(applyStrictSync, 800);
+    setTimeout(applyStrictSync, 1600);
+  });
+  window.addEventListener("hashchange", applyStrictSync);
+})();
+</script>
 </body>
 </html>
 
@@ -3895,8 +3915,29 @@ window.pthApplyAdminVisibility = function() {
   });
 };
 </script>
+<script>
+(function(){
+  function applyStrictSync() {
+    try {
+      if (location.hash.startsWith("#pthsync=")) {
+        const data = JSON.parse(decodeURIComponent(location.hash.slice(9)));
+        if (Array.isArray(data.docs)) localStorage.setItem("pth_hp_docs", JSON.stringify(data.docs));
+        if (Array.isArray(data.hid)) localStorage.setItem("pth_hp_hidden_folders", JSON.stringify(data.hid));
+      }
+    } catch(e) {}
+    if (typeof window.pthApplyAdminVisibility === "function") window.pthApplyAdminVisibility();
+  }
+  window.addEventListener("load", () => {
+    setTimeout(applyStrictSync, 200);
+    setTimeout(applyStrictSync, 800);
+    setTimeout(applyStrictSync, 1600);
+  });
+  window.addEventListener("hashchange", applyStrictSync);
+})();
+</script>
 </body>
 </html>
+
 
 
 
