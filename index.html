@@ -1227,6 +1227,41 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const prevSheet = window.pthRenderCustomerSheet;
+  if (typeof prevSheet !== "function") return;
+
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    prevSheet(title, formKey);
+    if ((title || "").toLowerCase().includes("sepa")) return;
+
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = formKey || Object.keys(forms).find(k => (forms[k].title || "").trim() === (title || "").trim()) || "";
+    const f = key ? forms[key] : null;
+    const panel = document.getElementById("pthAnhangPanel");
+    const host = document.getElementById("pthCleanShadowHost");
+    if (!f || !panel || !host || typeof f.render !== "function") return;
+
+    const vals = [];
+    const hdrHtml = typeof window.pthBuildSyncedHeaderHtml === "function" ? window.pthBuildSyncedHeaderHtml() : "";
+    const redraw = () => {
+      host.style.cssText = "background:#fff;width:210mm;min-height:297mm;padding:18mm 20mm;box-shadow:0 4px 18px rgba(0,0,0,.15);box-sizing:border-box;color:#0f172a;font-family:Arial,sans-serif;";
+      host.innerHTML = hdrHtml + f.render(vals, '<div style="height:52px;"></div>');
+    };
+
+    panel.style.display = "block";
+    panel.innerHTML = '<div style="font-weight:bold;color:#0f2942;margin-bottom:8px;font-size:13.5px;">✍️ Angaben ausfüllen</div>' +
+      (f.fields || []).map((lbl, i) => '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;color:#334155;">' + lbl + ':</label>' +
+      '<input type="text" data-fi="' + i + '" style="width:100%;padding:6px 8px;border:1px solid #94a3b8;border-radius:5px;font-size:12.5px;box-sizing:border-box;">').join("");
+
+    panel.querySelectorAll("input[data-fi]").forEach(inp => {
+      inp.oninput = () => { vals[Number(inp.dataset.fi)] = inp.value; redraw(); };
+    });
+    redraw();
+  };
+});
+</script>
 </body>
 </html>
 
@@ -2423,8 +2458,44 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const prevSheet = window.pthRenderCustomerSheet;
+  if (typeof prevSheet !== "function") return;
+
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    prevSheet(title, formKey);
+    if ((title || "").toLowerCase().includes("sepa")) return;
+
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = formKey || Object.keys(forms).find(k => (forms[k].title || "").trim() === (title || "").trim()) || "";
+    const f = key ? forms[key] : null;
+    const panel = document.getElementById("pthAnhangPanel");
+    const host = document.getElementById("pthCleanShadowHost");
+    if (!f || !panel || !host || typeof f.render !== "function") return;
+
+    const vals = [];
+    const hdrHtml = typeof window.pthBuildSyncedHeaderHtml === "function" ? window.pthBuildSyncedHeaderHtml() : "";
+    const redraw = () => {
+      host.style.cssText = "background:#fff;width:210mm;min-height:297mm;padding:18mm 20mm;box-shadow:0 4px 18px rgba(0,0,0,.15);box-sizing:border-box;color:#0f172a;font-family:Arial,sans-serif;";
+      host.innerHTML = hdrHtml + f.render(vals, '<div style="height:52px;"></div>');
+    };
+
+    panel.style.display = "block";
+    panel.innerHTML = '<div style="font-weight:bold;color:#0f2942;margin-bottom:8px;font-size:13.5px;">✍️ Angaben ausfüllen</div>' +
+      (f.fields || []).map((lbl, i) => '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;color:#334155;">' + lbl + ':</label>' +
+      '<input type="text" data-fi="' + i + '" style="width:100%;padding:6px 8px;border:1px solid #94a3b8;border-radius:5px;font-size:12.5px;box-sizing:border-box;">').join("");
+
+    panel.querySelectorAll("input[data-fi]").forEach(inp => {
+      inp.oninput = () => { vals[Number(inp.dataset.fi)] = inp.value; redraw(); };
+    });
+    redraw();
+  };
+});
+</script>
 </body>
 </html>
+
 
 
 
