@@ -1494,6 +1494,97 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script src="https://unpkg.com"></script>
+<script src="pth_qr_engine.js"></script>
+<script>
+window.pthApplySignatureToSheet = function(dataUrl) {
+  const sheet = document.getElementById("pthExactA4Sheet");
+  if (!sheet || !dataUrl) return;
+  // Passendes Unterschriftsfeld im A4-Blatt finden (SEPA-Linie oder Anhänge-Unterschriftsfeld)
+  let targetBox = Array.from(sheet.querySelectorAll("div, td")).find(el => el.nextElementSibling && (el.nextElementSibling.innerText || "").includes("Unterschrift"));
+  if (!targetBox) targetBox = Array.from(sheet.querySelectorAll("div")).filter(el => (el.innerText || "").includes("Unterschrift")).at(-1);
+  if (targetBox) {
+    targetBox.style.position = "relative";
+    let img = targetBox.querySelector("img.pth-live-sig");
+    if (!img) {
+      img = document.createElement("img");
+      img.className = "pth-live-sig";
+      img.style.cssText = "max-height:58px;max-width:210px;display:block;margin:-28px auto 2px;mix-blend-mode:multiply;pointer-events:none;";
+      targetBox.insertBefore(img, targetBox.firstChild);
+    }
+    img.src = dataUrl;
+  }
+};
+
+window.pthOpenDualSignModal = function(docTitle) {
+  let m = document.getElementById("pthHpDualSignModal");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "pthHpDualSignModal";
+    m.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.82);z-index:1000000;display:flex;align-items:center;justify-content:center;padding:12px;";
+    document.body.appendChild(m);
+  }
+  const cleanTitle = (docTitle || "PTH Dokument").replace(/\s*\($/, "").trim();
+  const peerId = "pth-" + Math.random().toString(36).substring(2, 10);
+  const signUrl = "https://github.io" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
+
+  m.style.display = "flex";
+  m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:540px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:Arial,sans-serif;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+      '<strong style="font-size:16px;color:#0f2942;">✍️ Unterschriftsart wählen</strong>' +
+      '<button type="button" id="pthCloseDualSign" style="background:#e2e8f0;border:none;border-radius:6px;padding:5px 10px;font-weight:bold;cursor:pointer;">✕</button>' +
+    '</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
+      '<div style="border:1.5px solid #cbd5e1;border-radius:10px;padding:12px;background:#f8fafc;">' +
+        '<div style="font-weight:bold;font-size:13px;color:#0f2942;margin-bottom:6px;">1. Direkt am Bildschirm</div>' +
+        '<canvas id="pthPcSignPad" width="220" height="120" style="width:100%;height:120px;background:#fff;border:1.5px dashed #94a3b8;border-radius:8px;touch-action:none;cursor:crosshair;"></canvas>' +
+        '<div style="display:flex;gap:6px;margin-top:8px;">' +
+          '<button type="button" id="pthPcSigClear" style="flex:1;padding:7px;background:#e2e8f0;border:none;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Löschen</button>' +
+          '<button type="button" id="pthPcSigOk" style="flex:2;padding:7px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">✓ Übernehmen</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="border:1.5px solid #0284c7;border-radius:10px;padding:12px;background:#f0f9ff;text-align:center;">' +
+        '<div style="font-weight:bold;font-size:13px;color:#0f2942;margin-bottom:6px;">2. QR-Code mit Handy</div>' +
+        '<img id="pthHpQrImg" style="width:136px;height:136px;background:#fff;padding:6px;border-radius:8px;border:1px solid #bae6fd;display:block;margin:0 auto;">' +
+        '<div style="font-size:11px;color:#0369a1;margin-top:6px;">Mit Kamera scannen – erscheint live im Formular!</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+
+  document.getElementById("pthCloseDualSign").onclick = () => { m.style.display = "none"; };
+  const qrImg = document.getElementById("pthHpQrImg");
+  if (typeof window.pthMakeIsoQr === "function") qrImg.src = window.pthMakeIsoQr(signUrl, 5);
+
+  // Direkt-Zeichenfeld (Maus & Touch)
+  const cv = document.getElementById("pthPcSignPad"), ctx = cv.getContext("2d");
+  ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a";
+  let drawing = false;
+  const pos = e => { const r = cv.getBoundingClientRect(), t = e.touches ? e.touches.item(0) : e; return { x: (t.clientX - r.left) * (cv.width / r.width), y: (t.clientY - r.top) * (cv.height / r.height) }; };
+  const start = e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+  const move = e => { if (!drawing) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+  cv.onmousedown = start; cv.onmousemove = move; window.addEventListener("mouseup", () => { drawing = false; });
+  cv.ontouchstart = start; cv.ontouchmove = move; cv.ontouchend = () => { drawing = false; };
+  document.getElementById("pthPcSigClear").onclick = () => ctx.clearRect(0, 0, cv.width, cv.height);
+  document.getElementById("pthPcSigOk").onclick = () => { window.pthApplySignatureToSheet(cv.toDataURL("image/png")); m.style.display = "none"; };
+
+  // Live-Empfang vom Handy via PeerJS
+  if (typeof Peer !== "undefined") {
+    const peer = new Peer(peerId);
+    peer.on("connection", conn => conn.on("data", data => {
+      if (data && data.sig) { window.pthApplySignatureToSheet(data.sig); m.style.display = "none"; }
+    }));
+  }
+};
+
+// Button "📱 Digital unterschreiben" im Kundenfenster mit dem Dual-Dialog verbinden
+document.addEventListener("click", ev => {
+  const link = ev.target.closest("#pthUniversalOv a[href*='sign.html']");
+  if (!link) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  const title = (document.querySelector("#pthUniversalOv strong")?.innerText || "").replace(/^📄\s*/, "").trim();
+  window.pthOpenDualSignModal(title);
+}, true);
+</script>
 </body>
 </html>
 
@@ -2944,8 +3035,100 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script src="https://unpkg.com"></script>
+<script src="pth_qr_engine.js"></script>
+<script>
+window.pthApplySignatureToSheet = function(dataUrl) {
+  const sheet = document.getElementById("pthExactA4Sheet");
+  if (!sheet || !dataUrl) return;
+  // Passendes Unterschriftsfeld im A4-Blatt finden (SEPA-Linie oder Anhänge-Unterschriftsfeld)
+  let targetBox = Array.from(sheet.querySelectorAll("div, td")).find(el => el.nextElementSibling && (el.nextElementSibling.innerText || "").includes("Unterschrift"));
+  if (!targetBox) targetBox = Array.from(sheet.querySelectorAll("div")).filter(el => (el.innerText || "").includes("Unterschrift")).at(-1);
+  if (targetBox) {
+    targetBox.style.position = "relative";
+    let img = targetBox.querySelector("img.pth-live-sig");
+    if (!img) {
+      img = document.createElement("img");
+      img.className = "pth-live-sig";
+      img.style.cssText = "max-height:58px;max-width:210px;display:block;margin:-28px auto 2px;mix-blend-mode:multiply;pointer-events:none;";
+      targetBox.insertBefore(img, targetBox.firstChild);
+    }
+    img.src = dataUrl;
+  }
+};
+
+window.pthOpenDualSignModal = function(docTitle) {
+  let m = document.getElementById("pthHpDualSignModal");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "pthHpDualSignModal";
+    m.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.82);z-index:1000000;display:flex;align-items:center;justify-content:center;padding:12px;";
+    document.body.appendChild(m);
+  }
+  const cleanTitle = (docTitle || "PTH Dokument").replace(/\s*\($/, "").trim();
+  const peerId = "pth-" + Math.random().toString(36).substring(2, 10);
+  const signUrl = "https://github.io" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
+
+  m.style.display = "flex";
+  m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:540px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:Arial,sans-serif;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+      '<strong style="font-size:16px;color:#0f2942;">✍️ Unterschriftsart wählen</strong>' +
+      '<button type="button" id="pthCloseDualSign" style="background:#e2e8f0;border:none;border-radius:6px;padding:5px 10px;font-weight:bold;cursor:pointer;">✕</button>' +
+    '</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
+      '<div style="border:1.5px solid #cbd5e1;border-radius:10px;padding:12px;background:#f8fafc;">' +
+        '<div style="font-weight:bold;font-size:13px;color:#0f2942;margin-bottom:6px;">1. Direkt am Bildschirm</div>' +
+        '<canvas id="pthPcSignPad" width="220" height="120" style="width:100%;height:120px;background:#fff;border:1.5px dashed #94a3b8;border-radius:8px;touch-action:none;cursor:crosshair;"></canvas>' +
+        '<div style="display:flex;gap:6px;margin-top:8px;">' +
+          '<button type="button" id="pthPcSigClear" style="flex:1;padding:7px;background:#e2e8f0;border:none;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Löschen</button>' +
+          '<button type="button" id="pthPcSigOk" style="flex:2;padding:7px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">✓ Übernehmen</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="border:1.5px solid #0284c7;border-radius:10px;padding:12px;background:#f0f9ff;text-align:center;">' +
+        '<div style="font-weight:bold;font-size:13px;color:#0f2942;margin-bottom:6px;">2. QR-Code mit Handy</div>' +
+        '<img id="pthHpQrImg" style="width:136px;height:136px;background:#fff;padding:6px;border-radius:8px;border:1px solid #bae6fd;display:block;margin:0 auto;">' +
+        '<div style="font-size:11px;color:#0369a1;margin-top:6px;">Mit Kamera scannen – erscheint live im Formular!</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+
+  document.getElementById("pthCloseDualSign").onclick = () => { m.style.display = "none"; };
+  const qrImg = document.getElementById("pthHpQrImg");
+  if (typeof window.pthMakeIsoQr === "function") qrImg.src = window.pthMakeIsoQr(signUrl, 5);
+
+  // Direkt-Zeichenfeld (Maus & Touch)
+  const cv = document.getElementById("pthPcSignPad"), ctx = cv.getContext("2d");
+  ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a";
+  let drawing = false;
+  const pos = e => { const r = cv.getBoundingClientRect(), t = e.touches ? e.touches.item(0) : e; return { x: (t.clientX - r.left) * (cv.width / r.width), y: (t.clientY - r.top) * (cv.height / r.height) }; };
+  const start = e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+  const move = e => { if (!drawing) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+  cv.onmousedown = start; cv.onmousemove = move; window.addEventListener("mouseup", () => { drawing = false; });
+  cv.ontouchstart = start; cv.ontouchmove = move; cv.ontouchend = () => { drawing = false; };
+  document.getElementById("pthPcSigClear").onclick = () => ctx.clearRect(0, 0, cv.width, cv.height);
+  document.getElementById("pthPcSigOk").onclick = () => { window.pthApplySignatureToSheet(cv.toDataURL("image/png")); m.style.display = "none"; };
+
+  // Live-Empfang vom Handy via PeerJS
+  if (typeof Peer !== "undefined") {
+    const peer = new Peer(peerId);
+    peer.on("connection", conn => conn.on("data", data => {
+      if (data && data.sig) { window.pthApplySignatureToSheet(data.sig); m.style.display = "none"; }
+    }));
+  }
+};
+
+// Button "📱 Digital unterschreiben" im Kundenfenster mit dem Dual-Dialog verbinden
+document.addEventListener("click", ev => {
+  const link = ev.target.closest("#pthUniversalOv a[href*='sign.html']");
+  if (!link) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  const title = (document.querySelector("#pthUniversalOv strong")?.innerText || "").replace(/^📄\s*/, "").trim();
+  window.pthOpenDualSignModal(title);
+}, true);
+</script>
 </body>
 </html>
+
 
 
 
