@@ -794,6 +794,54 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.pthBuildSyncedHeaderHtml = function() {
+  let cfg = {};
+  try { cfg = JSON.parse(localStorage.getItem("pth_cfg") || localStorage.getItem("pth_site_cfg") || "{}"); } catch(e) {}
+  const firma = cfg.firma || cfg.name || document.querySelector("header h1, .brand-name")?.innerText?.trim() || "PTH Finanz- und Versicherungsservice GmbH";
+  const logoL = localStorage.getItem("pth_l") || cfg.logoL || document.querySelector(".logo-slot img")?.src || "";
+  const logoR = localStorage.getItem("pth_r") || cfg.logoR || document.querySelectorAll(".logo-slot img")[1]?.src || logoL;
+  const hL = localStorage.getItem("pth_l_h") || "54";
+  const hR = localStorage.getItem("pth_r_h") || "54";
+
+  // Alle Standorte aus der Systemzentrale (loc-1, loc-2 oder cfg.locs) dynamisch auslesen
+  let locs = [];
+  if (Array.isArray(cfg.locs) && cfg.locs.length) {
+    locs = cfg.locs.map((l, i) => "Standort " + (i + 1) + ": " + [l.adr, l.tel, l.mail].filter(Boolean).join(" · "));
+  } else {
+    ["loc-1", "loc-2", "loc-3", "loc-4"].forEach((id, i) => {
+      const box = document.getElementById(id);
+      const txt = (box?.querySelector("p")?.innerText || "").replace(/\s*\n\s*/g, " · ").trim();
+      if (txt) locs.push("Standort " + (i + 1) + ": " + txt);
+    });
+  }
+  if (!locs.length) {
+    locs = [
+      "Standort 1: Wiener Neustädterstraße 7 · 2514 Traiskirchen · +43 2252 508747 · office@pth-online.at",
+      "Standort 2: Schwechaterstraße 81-83 · 2322 Zwölfaxing · +43 1 7061694 0 · zwoelfaxing@zulassung-pth.at"
+    ];
+  }
+
+  return '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f2942;padding-bottom:12px;margin-bottom:18px;gap:12px;">' +
+    '<div style="min-width:110px;text-align:left;">' + (logoL ? '<img src="' + logoL + '" style="height:' + hL + 'px;max-width:140px;object-fit:contain;">' : '<strong style="color:#b91c1c;font-size:18px;">PTH</strong>') + '</div>' +
+    '<div style="text-align:center;font-size:11px;line-height:1.45;color:#1e293b;flex:1;">' +
+      '<strong style="font-size:13.5px;color:#0f2942;">' + firma + '</strong><br>' + locs.join("<br>") +
+    '</div>' +
+    '<div style="min-width:110px;text-align:right;">' + (logoR ? '<img src="' + logoR + '" style="height:' + hR + 'px;max-width:140px;object-fit:contain;">' : '<strong style="color:#b91c1c;font-size:18px;">PTH</strong>') + '</div>' +
+  '</div>';
+};
+
+window.addEventListener("load", () => {
+  const origRender = window.pthRenderCustomerSheet;
+  if (typeof origRender === "function") {
+    window.pthRenderCustomerSheet = function(title, formKey) {
+      origRender(title, formKey);
+      const area = document.getElementById("pthPrintArea");
+      if (area && area.firstElementChild) area.firstElementChild.outerHTML = window.pthBuildSyncedHeaderHtml();
+    };
+  }
+});
+</script>
 </body>
 </html>
 
@@ -1557,8 +1605,57 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.pthBuildSyncedHeaderHtml = function() {
+  let cfg = {};
+  try { cfg = JSON.parse(localStorage.getItem("pth_cfg") || localStorage.getItem("pth_site_cfg") || "{}"); } catch(e) {}
+  const firma = cfg.firma || cfg.name || document.querySelector("header h1, .brand-name")?.innerText?.trim() || "PTH Finanz- und Versicherungsservice GmbH";
+  const logoL = localStorage.getItem("pth_l") || cfg.logoL || document.querySelector(".logo-slot img")?.src || "";
+  const logoR = localStorage.getItem("pth_r") || cfg.logoR || document.querySelectorAll(".logo-slot img")[1]?.src || logoL;
+  const hL = localStorage.getItem("pth_l_h") || "54";
+  const hR = localStorage.getItem("pth_r_h") || "54";
+
+  // Alle Standorte aus der Systemzentrale (loc-1, loc-2 oder cfg.locs) dynamisch auslesen
+  let locs = [];
+  if (Array.isArray(cfg.locs) && cfg.locs.length) {
+    locs = cfg.locs.map((l, i) => "Standort " + (i + 1) + ": " + [l.adr, l.tel, l.mail].filter(Boolean).join(" · "));
+  } else {
+    ["loc-1", "loc-2", "loc-3", "loc-4"].forEach((id, i) => {
+      const box = document.getElementById(id);
+      const txt = (box?.querySelector("p")?.innerText || "").replace(/\s*\n\s*/g, " · ").trim();
+      if (txt) locs.push("Standort " + (i + 1) + ": " + txt);
+    });
+  }
+  if (!locs.length) {
+    locs = [
+      "Standort 1: Wiener Neustädterstraße 7 · 2514 Traiskirchen · +43 2252 508747 · office@pth-online.at",
+      "Standort 2: Schwechaterstraße 81-83 · 2322 Zwölfaxing · +43 1 7061694 0 · zwoelfaxing@zulassung-pth.at"
+    ];
+  }
+
+  return '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f2942;padding-bottom:12px;margin-bottom:18px;gap:12px;">' +
+    '<div style="min-width:110px;text-align:left;">' + (logoL ? '<img src="' + logoL + '" style="height:' + hL + 'px;max-width:140px;object-fit:contain;">' : '<strong style="color:#b91c1c;font-size:18px;">PTH</strong>') + '</div>' +
+    '<div style="text-align:center;font-size:11px;line-height:1.45;color:#1e293b;flex:1;">' +
+      '<strong style="font-size:13.5px;color:#0f2942;">' + firma + '</strong><br>' + locs.join("<br>") +
+    '</div>' +
+    '<div style="min-width:110px;text-align:right;">' + (logoR ? '<img src="' + logoR + '" style="height:' + hR + 'px;max-width:140px;object-fit:contain;">' : '<strong style="color:#b91c1c;font-size:18px;">PTH</strong>') + '</div>' +
+  '</div>';
+};
+
+window.addEventListener("load", () => {
+  const origRender = window.pthRenderCustomerSheet;
+  if (typeof origRender === "function") {
+    window.pthRenderCustomerSheet = function(title, formKey) {
+      origRender(title, formKey);
+      const area = document.getElementById("pthPrintArea");
+      if (area && area.firstElementChild) area.firstElementChild.outerHTML = window.pthBuildSyncedHeaderHtml();
+    };
+  }
+});
+</script>
 </body>
 </html>
+
 
 
 
