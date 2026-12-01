@@ -1821,6 +1821,30 @@ window.addEventListener("load", () => {
 });
 </script>
 <script src="logo_fix.js"></script>
+<script>
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    const grid = document.getElementById("doc-grid");
+    if (!grid) return;
+    let rawDocs = [];
+    try { rawDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]"); } catch(e) {}
+    const hiddenFolders = JSON.parse(localStorage.getItem("pth_hp_hidden_folders") || "[]");
+
+    // Alle Formulare ermitteln, die in der Verwaltung explizit deaktiviert (published === false) wurden
+    const disabledTitles = new Set(
+      rawDocs.filter(d => d && d.published === false).map(d => (d.title || "").trim())
+    );
+
+    grid.querySelectorAll(".card").forEach(card => {
+      const title = (card.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+      const cat = (card.dataset.cat || "").trim();
+      if (disabledTitles.has(title) || hiddenFolders.includes(cat)) {
+        card.remove();
+      }
+    });
+  }, 1500);
+});
+</script>
 </body>
 </html>
 
@@ -3598,8 +3622,33 @@ window.addEventListener("load", () => {
 });
 </script>
 <script src="logo_fix.js"></script>
+<script>
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    const grid = document.getElementById("doc-grid");
+    if (!grid) return;
+    let rawDocs = [];
+    try { rawDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]"); } catch(e) {}
+    const hiddenFolders = JSON.parse(localStorage.getItem("pth_hp_hidden_folders") || "[]");
+
+    // Alle Formulare ermitteln, die in der Verwaltung explizit deaktiviert (published === false) wurden
+    const disabledTitles = new Set(
+      rawDocs.filter(d => d && d.published === false).map(d => (d.title || "").trim())
+    );
+
+    grid.querySelectorAll(".card").forEach(card => {
+      const title = (card.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+      const cat = (card.dataset.cat || "").trim();
+      if (disabledTitles.has(title) || hiddenFolders.includes(cat)) {
+        card.remove();
+      }
+    });
+  }, 1500);
+});
+</script>
 </body>
 </html>
+
 
 
 
