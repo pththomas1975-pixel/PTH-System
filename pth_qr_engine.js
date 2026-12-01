@@ -109,7 +109,7 @@
       const activeKey = Object.keys(forms).find(k => docSel && docSel.value === k) || "";
       const docTitle = (forms[activeKey]?.title || panelHdr || optTxt || "PTH Versicherungsdokument").trim();
       const fieldVals = Array.from(document.querySelectorAll("#pthAnhangPanel input")).map(i => i.value.trim()).filter(Boolean).slice(0, 3).join(" | ");
-      const base = ["https://pththomas1975-pixel", "github.io/PTH-System/sign.html?mode="].join(".");
+      const base = ["https://pth", "thomas1975-pixel", ".github.io/PTH-System/sign.html?mode="].join("");
       const url = base + encodeURIComponent(mode) + "&peer=" + encodeURIComponent(peer) + "&mail=" + encodeURIComponent(mail) + "&t1=" + encodeURIComponent(docTitle.slice(0, 22));
       if (href) href.href = url;
       pic.style.cssText = "width:220px;height:220px;border:1px solid #cbd5e1;padding:10px;border-radius:8px;display:block;margin:0 auto;background:#fff;";
@@ -132,5 +132,6 @@
     }, 900);
   });
 })();
+
 
 
