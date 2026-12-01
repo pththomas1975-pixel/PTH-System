@@ -382,6 +382,47 @@ window.addEventListener("load", () => {
   });
 })();
 </script>
+<script>
+window.addEventListener("load", () => {
+  const p = new URLSearchParams(location.search);
+  const isCust = p.get("public") === "1" || (window.self !== window.top);
+  if (!isCust) return;
+
+  const wanted = (p.get("title") || p.get("doc") || "").trim().toLowerCase();
+  const applyDoc = () => {
+    if (!wanted) return;
+    if (wanted.includes("sepa")) {
+      const sb = Array.from(document.querySelectorAll("button")).find(b => (b.innerText || "").includes("SEPA"));
+      if (sb) sb.click();
+      return;
+    }
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = Object.keys(forms).find(k => (forms[k].title || "").toLowerCase() === wanted || (forms[k].title || "").toLowerCase().includes(wanted.slice(0, 18)));
+    const allSels = Array.from(document.querySelectorAll(".links select"));
+    const docSel = allSels.find(s => s.parentElement?.querySelector("button")?.innerText?.includes("Löschen")) || allSels.at(-1);
+    if (key && docSel) {
+      docSel.value = key;
+      docSel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    const panel = document.getElementById("pthAnhangPanel");
+    if (panel) panel.style.display = "block";
+    if (panel && !document.getElementById("pthCustBtns")) {
+      const box = document.createElement("div");
+      box.id = "pthCustBtns";
+      box.style.cssText = "display:flex;flex-direction:column;gap:8px;margin-top:12px;";
+      box.innerHTML = '<button type="button" onclick="window.print()" style="width:100%;padding:10px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ Drucken / als PDF speichern</button>' +
+        '<button type="button" id="pthCustQrGo" style="width:100%;padding:10px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">📱 Digital unterschreiben</button>';
+      panel.appendChild(box);
+      document.getElementById("pthCustQrGo").onclick = () => {
+        const qb = Array.from(document.querySelectorAll(".links button")).find(b => (b.innerText || "").includes("QR-Code"));
+        if (qb) qb.click();
+      };
+    }
+  };
+  setTimeout(applyDoc, 700);
+  setTimeout(applyDoc, 1400);
+});
+</script>
 </body>
 </html>
 
@@ -419,6 +460,7 @@ window.addEventListener("load", () => {
 
 
 <script src="mail_manager.js"></script>
+
 
 
 
