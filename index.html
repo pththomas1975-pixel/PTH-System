@@ -782,6 +782,18 @@ window.addEventListener("click", function(ev) {
   window.pthRenderCustomerSheet(title, key || "");
 }, true);
 </script>
+<script>
+window.addEventListener("load", () => {
+  // Überschreibt pthShowUniversalDoc dauerhaft mit dem sofortigen PTH-Kundenblatt (ohne Iframe!)
+  window.pthShowUniversalDoc = function(title, raw, formKey) {
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = formKey || Object.keys(forms).find(k => (forms[k].title || "").trim() === (title || "").trim()) || "";
+    if (typeof window.pthRenderCustomerSheet === "function") {
+      window.pthRenderCustomerSheet(title, key);
+    }
+  };
+});
+</script>
 </body>
 </html>
 
@@ -1533,8 +1545,21 @@ window.addEventListener("click", function(ev) {
   window.pthRenderCustomerSheet(title, key || "");
 }, true);
 </script>
+<script>
+window.addEventListener("load", () => {
+  // Überschreibt pthShowUniversalDoc dauerhaft mit dem sofortigen PTH-Kundenblatt (ohne Iframe!)
+  window.pthShowUniversalDoc = function(title, raw, formKey) {
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = formKey || Object.keys(forms).find(k => (forms[k].title || "").trim() === (title || "").trim()) || "";
+    if (typeof window.pthRenderCustomerSheet === "function") {
+      window.pthRenderCustomerSheet(title, key);
+    }
+  };
+});
+</script>
 </body>
 </html>
+
 
 
 
