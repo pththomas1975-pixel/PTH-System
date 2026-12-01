@@ -405,3 +405,168 @@ window.addEventListener('DOMContentLoaded', function() {
     bkCard.appendChild(row); colRight.appendChild(bkCard);
   });
 });
+
+window.addEventListener('DOMContentLoaded', function() {
+  const bkCard = document.getElementById('pthFullBackupCard');
+  if (!bkCard || document.getElementById('pthStickExportBtn')) return;
+
+  const btn = document.createElement('button');
+  btn.id = 'pthStickExportBtn'; btn.type = 'button';
+  btn.innerText = '💾 Stick-Stand aktualisieren (für Laptop-Wechsel speichern)';
+  btn.style.cssText = 'width:100%; margin-top:8px; padding:9px; background:#16a34a; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer;';
+
+  const readDb = (dbName, storeName) => new Promise(res => {
+    const req = indexedDB.open(dbName, 1);
+    req.onupgradeneeded = e => e.target.result.createObjectStore(storeName, { keyPath: storeName === 'f' ? 'name' : 'id' });
+    req.onsuccess = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(storeName)) return res([]);
+      const r = db.transaction(storeName, 'readonly').objectStore(storeName).getAll();
+      r.onsuccess = () => res(r.result || []); r.onerror = () => res([]);
+    };
+    req.onerror = () => res([]);
+  });
+
+  btn.onclick = async () => {
+    const lsData = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k !== 'pth_loaded_stick_stamp') lsData[k] = localStorage.getItem(k);
+    }
+    const forms = await readDb('PthFormsDB', 'f');
+    const vault = await readDb('PthEncryptedArchiveDB', 'vault');
+    const stamp = 'ST_' + Date.now();
+    localStorage.setItem('pth_loaded_stick_stamp', stamp);
+
+    const bundle = { stamp: stamp, localStorage: lsData, forms: forms, vault: vault };
+    const jsText = 'window.PTH_STICK_BUNDLE = ' + JSON.stringify(bundle) + ';';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([jsText], { type: 'application/javascript;charset=utf-8;' }));
+    a.download = 'pth_stick_daten.js';
+    a.click();
+    alert('✅ Datei "pth_stick_daten.js" erstellt!\n\nBitte speichere sie im Ordner "PTH-System" auf deinem USB-Stick (und überschreibe die alte Datei) – dann sind alle Daten am Laptop sofort automatisch da!');
+  };
+
+  bkCard.appendChild(btn);
+});
+
+window.addEventListener('load', function() {
+  setInterval(function() {
+    const modals = Array.from(document.querySelectorAll('div')).filter(d => (d.innerText || '').includes('Newsletter') && d.querySelector('textarea'));
+    const host = modals.at(-1);
+    if (!host || host.querySelector('#pthNlCrmBar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'pthNlCrmBar';
+    bar.style.cssText = 'background:#f0f9ff;border:1.5px solid #0284c7;border-radius:8px;padding:8px 10px;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;';
+    bar.innerHTML = '<span style="font-weight:bold;font-size:12px;color:#0f2942;">👥 Kontakte übernehmen (nur Opt-in ✅):</span>' +
+      '<select id="pthNlTopicSel" style="padding:5px;border:1px solid #94a3b8;border-radius:5px;font-size:12px;"><option value="__ALL__">Alle Sparten (mit Opt-in)</option><option value="KFZ">KFZ & Zulassung</option><option value="SEPA">SEPA / Bestand</option><option value="Bestätigung">Versicherungsbestätigung</option></select>' +
+      '<button type="button" id="pthNlImportBtn" style="padding:6px 10px;background:#16a34a;color:#fff;border:none;border-radius:5px;font-weight:bold;font-size:12px;cursor:pointer;">➕ In Empfängerliste einfügen</button>';
+
+    const ta = host.querySelector('textarea');
+    ta.parentElement.insertBefore(bar, ta);
+
+    bar.querySelector('#pthNlImportBtn').onclick = () => {
+      const filter = bar.querySelector('#pthNlTopicSel').value;
+      const list = JSON.parse(localStorage.getItem('pth_crm_contacts') || '[]').filter(c => c.nl && c.mail);
+      const matched = filter === '__ALL__' ? list : list.filter(c => (c.topic || '').toLowerCase().includes(filter.toLowerCase()));
+      if (!matched.length) return alert('Keine Kontakte mit Newsletter-Einwilligung in dieser Sparte gefunden.');
+      const existing = (ta.value || '').split(/[\n,;]+/).map(x => x.trim()).filter(Boolean);
+      const merged = Array.from(new Set([...existing, ...matched.map(c => c.mail)]));
+      ta.value = merged.join(', ');
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+      alert('✅ ' + matched.length + ' freigegebene Empfänger-Adresse(n) übernommen!');
+    };
+  }, 500);
+});
+
+window.addEventListener('load', function() {
+  setInterval(function() {
+    const host = document.getElementById('pthNlCrmBar')?.parentElement;
+    if (!host || host.querySelector('#pthExcelSerialBtn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'pthExcelSerialBtn'; btn.type = 'button';
+    btn.style.cssText = 'padding:6px 11px;background:#0f2942;color:#fff;border:none;border-radius:5px;font-weight:bold;font-size:12px;cursor:pointer;margin-left:6px;';
+    btn.innerText = '📊 Excel-Import & Serienbriefe (Kopf-/Fußzeile)';
+    host.querySelector('#pthNlCrmBar').appendChild(btn);
+    btn.onclick = () => window.openPthSerialModal(host);
+  }, 500);
+});
+
+window.openPthSerialModal = function(host) {
+  let m = document.getElementById('pthSerialModal'); if (m) m.remove();
+  m = document.createElement('div'); m.id = 'pthSerialModal';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.8);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+  const f1 = document.getElementById('f1')?.value || 'PTH Finanz- und Versicherungsservice GmbH';
+  const f2 = [document.getElementById('f2')?.value, document.getElementById('f3')?.value, document.getElementById('f4')?.value, document.getElementById('f5')?.value].filter(Boolean).join(' · ');
+  m.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:880px;width:100%;max-height:90vh;overflow:auto;padding:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+      <h3 style="margin:0;color:#0f2942;">📊 Excel-Kundenimport & Serienbrief- / Mail-Generator</h3>
+      <button type="button" onclick="document.getElementById('pthSerialModal').remove()" style="padding:6px 12px;background:#dc2626;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">✕</button>
+    </div>
+    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;">
+      <label style="font-weight:bold;font-size:12px;color:#0f2942;">1. Excel- oder CSV-Liste wählen (Anrede, Vorname, Nachname, Email, Strasse, PLZ, Ort, Sparte):</label><br>
+      <input type="file" id="pthXlsxInp" accept=".xlsx,.xls,.csv" style="margin-top:6px;"><div id="pthXlsxInfo" style="font-size:12px;color:#16a34a;font-weight:bold;margin-top:4px;"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div><label style="font-size:11.5px;font-weight:bold;color:#334155;">2. Kopfzeile (Briefkopf oben):</label><textarea id="pthSbHead" rows="2" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;font-size:12px;">${f1}\n${f2}</textarea></div>
+      <div><label style="font-size:11.5px;font-weight:bold;color:#334155;">3. Fußzeile (Briefende unten):</label><textarea id="pthSbFoot" rows="2" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;font-size:12px;">${f1} · ${f2}</textarea></div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:11.5px;font-weight:bold;color:#334155;">4. Betreff & Text (Platzhalter: {Anrede}, {Vorname}, {Nachname}, {Ort}, {Sparte}):</label>
+      <input type="text" id="pthSbSubj" placeholder="Betreff eingeben..." style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;margin:4px 0;font-weight:bold;">
+      <textarea id="pthSbBody" rows="5" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;font-size:13px;">Sehr geehrte(r) {Anrede} {Nachname},\n\nwir möchten Sie heute über aktuelle Neuerungen informieren...\n\nMit freundlichen Grüßen\nIhr PTH-Team</textarea>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" id="bSbToMail" style="padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">✉️ E-Mails in Newsletter-Verteiler übernehmen</button>
+      <button type="button" id="bSbPrint" style="padding:8px 14px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">🖨️ Serienbriefe als A4-PDF erzeugen</button>
+    </div></div>`;
+  document.body.appendChild(m);
+  window.bindPthSerialEvents(m, host);
+};
+
+window.bindPthSerialEvents = function(m, host) {
+  let rows = [];
+  m.querySelector('#pthXlsxInp').onchange = function(ev) {
+    const file = ev.target.files; if (!file) return;
+    const r = new FileReader();
+    r.onload = function(e) {
+      if (typeof XLSX === 'undefined') return alert('Excel-Bibliothek wird noch geladen – bitte kurz warten.');
+      const wb = XLSX.read(e.target.result, { type: 'array' });
+      rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames]);
+      m.querySelector('#pthXlsxInfo').innerText = '✅ ' + rows.length + ' Kundendatensätze aus Excel geladen!';
+    };
+    r.readAsArrayBuffer(file);
+  };
+  m.querySelector('#bSbToMail').onclick = () => {
+    if (!rows.length) return alert('Bitte zuerst eine Excel-Datei auswählen.');
+    const mails = rows.map(r => r.Email || r.email || r['E-Mail'] || r.Mail || '').map(x => String(x).trim()).filter(Boolean);
+    const ta = host.querySelector('textarea');
+    if (ta) { ta.value = Array.from(new Set(mails)).join(', '); ta.dispatchEvent(new Event('input', { bubbles: true })); }
+    alert('✅ ' + mails.length + ' E-Mail-Adressen in den Newsletter-Verteiler übernommen!');
+    m.remove();
+  };
+  m.querySelector('#bSbPrint').onclick = () => window.printPthSerialLetters(m, rows);
+};
+
+window.printPthSerialLetters = function(m, rows) {
+  if (!rows.length) return alert('Bitte zuerst eine Excel-Datei auswählen.');
+  const head = m.querySelector('#pthSbHead').value.replace(/\n/g,'<br>');
+  const foot = m.querySelector('#pthSbFoot').value.replace(/\n/g,'<br>');
+  const subj = m.querySelector('#pthSbSubj').value;
+  const tpl = m.querySelector('#pthSbBody').value;
+  const fill = (txt, r) => txt.replace(/\{(\w+)\}/g, (_, k) => r[k] || r[k.toLowerCase()] || '');
+  const pages = rows.map(r => {
+    const addr = [r.Anrede||'', (r.Vorname||'')+' '+(r.Nachname||''), r.Strasse||r['Straße']||'', (r.PLZ||'')+' '+(r.Ort||'')].filter(x=>x.trim()).join('<br>');
+    return `<div style="page-break-after:always;min-height:265mm;display:flex;flex-direction:column;justify-content:space-between;padding:15mm 20mm;box-sizing:border-box;">
+      <div><div style="border-bottom:2px solid #0f2942;padding-bottom:8px;margin-bottom:25px;font-size:12px;color:#0f2942;font-weight:bold;">${head}</div>
+      <div style="margin:20px 0 35px;font-size:13px;line-height:1.4;">${addr}</div>
+      <div style="text-align:right;font-size:12px;margin-bottom:15px;">Datum: ${new Date().toLocaleDateString('de-AT')}</div>
+      <h3 style="font-size:15px;margin-bottom:14px;">${fill(subj, r)}</h3>
+      <div style="font-size:13px;line-height:1.6;">${fill(tpl, r).replace(/\n/g,'<br>')}</div></div>
+      <div style="border-top:1px solid #94a3b8;padding-top:6px;font-size:10.5px;color:#475569;text-align:center;">${foot}</div>
+    </div>`;
+  }).join('');
+  const w = window.open('', '_blank');
+  if (w) { w.document.open(); w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Serienbriefe</title><style>body{font-family:Arial,sans-serif;margin:0;} @media print{.no-print{display:none;}}</style></head><body><div class="no-print" style="background:#0f2942;color:#fff;padding:10px;text-align:center;"><button onclick="window.print()" style="padding:8px 16px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">🖨️ Alle ${rows.length} Serienbriefe drucken / als PDF speichern</button></div>${pages}</body></html>`); w.document.close(); }
+};

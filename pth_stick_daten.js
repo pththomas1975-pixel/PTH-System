@@ -1,0 +1,1 @@
+﻿window.PTH_STICK_DATA = {"pth_hp_tabs":"[\"Allgemeine Versicherungsformulare\",\"SEPA-Abbuchungsauftrag\"]","pth_doc_cats":"[\"Allgemeine Versicherungsformulare\",\"SEPA-Abbuchungsauftrag\"]","pth_forms_db":[]};

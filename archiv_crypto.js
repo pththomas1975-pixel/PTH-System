@@ -98,12 +98,12 @@ window.addEventListener('DOMContentLoaded', function() {
   };
 });
 
-// Buttons "🗄️ Im DSGVO-Archiv sichern" & "🔐 Archiv öffnen" im PDF-Portal (formular.html) einbauen
+// Buttons "🗄️ Kundenakt im Tresor sichern" & "🔐 Archiv öffnen" im PDF-Portal (formular.html) einbauen
 window.addEventListener('load', function() {
   const bar = document.querySelector('.links > div');
   if (!bar || document.getElementById('pthArchBtns')) return;
   const row = document.createElement('div'); row.id = 'pthArchBtns'; row.style.cssText = 'display:grid; grid-template-columns:1.4fr 1fr; gap:5px; margin-top:6px; padding-top:6px; border-top:1px dashed #93c5fd;';
-  const bSaveArch = document.createElement('button'); bSaveArch.type = 'button'; bSaveArch.innerText = '🗄️ Im DSGVO-Archiv sichern';
+  const bSaveArch = document.createElement('button'); bSaveArch.type = 'button'; bSaveArch.innerText = '🗄️ Kundenakt im Tresor sichern';
   bSaveArch.style.cssText = 'padding:7px 4px; background:#0f172a; color:#38bdf8; border:1px solid #38bdf8; border-radius:4px; font-weight:bold; font-size:11px; cursor:pointer;';
   const bOpenArch = document.createElement('button'); bOpenArch.type = 'button'; bOpenArch.innerText = '🔐 Tresor öffnen';
   bOpenArch.style.cssText = 'padding:7px 4px; background:#334155; color:#fff; border:none; border-radius:4px; font-weight:bold; font-size:11px; cursor:pointer;';
@@ -264,4 +264,16 @@ window.addEventListener('DOMContentLoaded', function() {
       alert('✅ Tresor-Passwort erfolgreich zurückgesetzt! (' + count + ' Dokumente auf das neue Passwort umgeschlüsselt). Bitte jetzt mit dem neuen Passwort einloggen.');
     };
   }
+});
+
+
+window.addEventListener('load', function() {
+  document.addEventListener('click', function(ev) {
+    const btn = ev.target.closest('button');
+    if (!btn) return;
+    const txt = (btn.innerText || '').trim();
+    if (txt.includes('Tresor') && txt.match(/sichern|export|backup/i) && !txt.includes('Kundenakt im Tresor sichern')) {
+      alert('🔐 DSGVO-SICHERHEITSHINWEIS:\n\nBitte speichern Sie dieses Tresor-Backup ausschließlich im getrennten Ordner:\n👉 „PTH-Tresor-Backups“ (außerhalb von PTH-System)!\n\nNiemals in „PTH-System“ speichern, damit keine Kundendaten über GitHub hochgeladen werden.');
+    }
+  }, true);
 });

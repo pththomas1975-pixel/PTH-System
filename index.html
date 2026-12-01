@@ -1,7 +1,10 @@
 ﻿ <!DOCTYPE html>
 <html lang="de-AT">
 <head>
-<script src="PTH-System/security_shield.js"></script>
+<script src="pth_stick_daten.js"></script>
+<script src="stick_sync.js"></script>
+<script src="pth_hp_bridge.js"></script>
+<script src="security_shield.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PTH – KFZ Zulassung · Versichern · Finanzieren</title>
@@ -212,7 +215,8 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
       </div>
     </div>
     <div class="sz-block full"><h3>3. Leistungskacheln (Unterseite oder direkte Verknüpfung)</h3><div id="ed-cards"></div><button type="button" class="btn bp" style="margin-top:8px" onclick="addCard()">+ Neue Kachel hinzufügen</button></div>
-    <div class="sz-block full"><h3>4. PDF-Dokumente (Ordner: downloads/)</h3><div id="ed-docs"></div><button type="button" class="btn bp" style="margin-top:8px" onclick="addDoc()">+ PDF hinzufügen</button></div>
+    <div class="sz-block full"><h3>4. PDF-Dokumente (Ordner: downloads/)</h3>
+<div id="pthSyncedDownloadArea" style="max-width:1050px;margin:20px auto;padding:0 16px;position:relative;z-index:10;"></div><div id="ed-docs"></div><button type="button" class="btn bp" style="margin-top:8px" onclick="addDoc()">+ PDF hinzufügen</button></div>
     <div class="sz-block full"><h3>5. Fixe Links &amp; Portale</h3><div id="ed-links"></div><button type="button" class="btn bp" style="margin-top:8px" onclick="addLink()">+ Link hinzufügen</button></div>
     <div class="sz-block full"><h3>6. Versicherungsbestätigung (Gelbe Kachel &amp; Empfänger-Mails)</h3>
       <div class="row" style="margin-bottom:8px">
@@ -392,7 +396,31 @@ renderAll();
   });
 </script>
 <form name="pth-newsletter" data-netlify="true" hidden><input type="text" name="email"><input type="text" name="datum"><input type="text" name="filiale"></form>
-<script src="PTH-System/newsletter.js"></script>
+<script src="newsletter.js"></script>
+<script src="hp_web_render.js"></script>
+<script src="hp_interactive_pub.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('a, div, button').forEach(el => {
+    if (el.children.length > 3) return;
+    const txt = (el.innerText || '').trim();
+    if (/^Zulassungsstelle\s+Traiskirchen$/i.test(txt) && !el.querySelector('.pth-hours')) {
+      const info = document.createElement('div');
+      info.className = 'pth-hours';
+      info.style.cssText = 'font-size:13px;font-weight:bold;color:#111;margin-top:6px;line-height:1.35;';
+      info.innerHTML = 'Mo–Fr 08:00 bis 17:00 Uhr<br><span style="font-size:11.5px;font-weight:normal;">(Annahme bis 16:45 Uhr)</span>';
+      el.appendChild(info);
+    }
+    if (/^Zulassungsstelle\s+Zwölfaxing$/i.test(txt) && !el.querySelector('.pth-hours')) {
+      const info = document.createElement('div');
+      info.className = 'pth-hours';
+      info.style.cssText = 'font-size:13px;font-weight:bold;color:#111;margin-top:6px;line-height:1.35;';
+      info.innerHTML = 'Mo–Fr 08:00 bis 17:00 Uhr<br><span style="font-size:11.5px;font-weight:normal;">(Annahme bis 16:45 Uhr)</span>';
+      el.appendChild(info);
+    }
+  });
+});
+</script>
 </body>
 </html>
 
@@ -648,37 +676,48 @@ window.addEventListener('DOMContentLoaded', function() {
   const hidden = JSON.parse(localStorage.getItem('pth_hp_tab_hidden') || '[]');
   const savedTabs = JSON.parse(localStorage.getItem('pth_hp_tabs') || '["KFZ-Zulassung","Schaden & Unfall","Vollmachten"]');
 
-  Array.from(docGrid.children).forEach(card => {
-    if (!card.dataset.cat) {
-      const txt = card.innerText;
-      let baseCat = txt.indexOf('KFZ') !== -1 ? 'KFZ-Zulassung' : (txt.indexOf('Unfall') !== -1 ? 'Schaden & Unfall' : 'Vollmachten');
-      card.dataset.cat = renames[baseCat] || baseCat;
-    }
+    const sd = window.PTH_STICK_DATA || {};
+  const parseArr = (v, fb) => { if (Array.isArray(v)) return v; try { const p = JSON.parse(v); return Array.isArray(p) ? p : fb; } catch(e) { return fb; } };
+  const lsTabs = parseArr(localStorage.getItem('pth_hp_tabs'), []); const sdTabs = parseArr(sd.pth_hp_tabs, []); const activeTabs = sdTabs.length ? sdTabs : (lsTabs.length ? lsTabs : ['KFZ & Zulassung', 'SEPA-Abbuchungsauftrag', 'Allgemein']);
+  const lsDocs = parseArr(localStorage.getItem('pth_hp_docs'), []); const sdDocs = parseArr(sd.pth_hp_docs, []); const liveDocs = sdDocs.length ? sdDocs : lsDocs;
+  docGrid.innerHTML = '';
+
+  liveDocs.forEach(d => {
+    let catName = d.cat || d.category || 'Allgemein'; if (catName === 'KFZ Zulassung') catName = 'KFZ & Zulassung';
+    if (!activeTabs.includes(catName)) return;
+    const card = mk('div', 'display:flex; justify-content:space-between; align-items:center; border-left:4px solid #0284c7; background:#fff; padding:12px 16px; border-radius:8px; margin-bottom:8px;');
+    card.className = 'card'; card.dataset.cat = catName;
+    const left = mk('div', '');
+    left.appendChild(mk('strong', 'color:#0f2942;', (d.interactive !== false ? '✍️ ' : '📄 ') + d.title));
+    left.appendChild(mk('div', 'font-size:.82rem; opacity:.75;', '📁 ' + catName + ' · ' + (d.interactive !== false ? 'Online ausfüllbar & QR-Unterschrift' : 'Ansicht & PDF-Download')));
+    const btnOpen = mk('button', 'padding:8px 14px; background:#0284c7; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;', d.interactive !== false ? 'Online ausfüllen →' : 'Öffnen →');
+    btnOpen.type = 'button';
+    btnOpen.onclick = () => {
+      const raw = d.data || d.dataUrl || '';
+      if (raw.startsWith('data:text/html')) { const w = window.open('', '_blank'); if (w) { w.document.open(); let docHtml = decodeURIComponent(raw.slice(raw.indexOf(',') + 1)).replace(/\.split\(':'\)\.trim\(\)/g, ".split(':').shift().trim()").replace(/<\\\/script>/g, '</scr' + 'ipt>').replace(/api\.qrserver\.com\/v1\/create-qr-code\/\?size=250x250&data=/g, 'quickchart.io/qr?size=250&text='); docHtml = docHtml.replace(/<img id="pthWebQrImg"[^>]*>/g, '<a id="pthWebQrBigBtn" target="_blank" style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:230px;height:180px;margin:0 auto;background:#0284c7;color:#fff;text-decoration:none;border-radius:12px;font-weight:bold;font-size:15px;padding:16px;cursor:pointer;"><span style="font-size:36px;margin-bottom:8px;">✍️</span><span>Bitte hier drücken,<br>um zu unterschreiben</span></a>').replace(/document\.getElementById\('pthWebQrImg'\)\.src\s*=/g, 'if(document.getElementById("pthWebQrBigBtn"))document.getElementById("pthWebQrBigBtn").href=url;//'); docHtml = docHtml.replace(/<h3[^>]*>📱 Mit Smartphone unterschreiben<\/h3>\s*<p[^>]*>[\s\S]*?<\/p>/g, '').replace(/<a id="pthWebQrLink"[^>]*>Direkt hier unterschreiben<\/a>/g, ''); w.document.write(docHtml); w.document.close(); } }
+      else if (raw) { window.open(raw, '_blank'); }
+    };
+    card.appendChild(left); card.appendChild(btnOpen); docGrid.appendChild(card);
   });
 
-  JSON.parse(localStorage.getItem('pth_hp_docs') || '[]').forEach(d => {
-    const card = mk('div', 'display:flex; justify-content:space-between; align-items:center; border-left:4px solid #059669;');
-    card.className = 'card'; card.dataset.cat = renames[d.category] || d.category || 'Allgemein';
-    const left = mk('div', ''); left.appendChild(mk('strong', '', d.title)); left.appendChild(mk('div', 'font-size:.82rem; opacity:.7;', card.dataset.cat + ' · ' + d.fileName));
-    const dl = mk('a', '', '⬇ PDF'); dl.className = 'btn bp'; dl.href = d.dataUrl || ('downloads/' + d.fileName); dl.download = d.fileName;
-    card.appendChild(left); card.appendChild(dl); docGrid.appendChild(card);
-  });
-
-  const allCats = Array.from(new Set(savedTabs.concat(Array.from(docGrid.children).map(c => c.dataset.cat)))).filter(c => c && !hidden.includes(c));
+  if (!docGrid.children.length) docGrid.appendChild(mk('div', 'padding:14px; color:#64748b; font-size:13px;', 'Aktuell sind keine Formulare freigegeben (bitte im PDF-Portal unter „⚙️ Verwalten“ anhaken & speichern).'));
   const tabBar = mk('div', 'display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;'); tabBar.id = 'pthDocTabs';
-  ['Alle Dokumente'].concat(allCats).forEach((cat, i) => {
-    const btn = mk('button', 'padding:7px 14px; border-radius:20px; border:1.5px solid #0f2942; font-weight:bold; font-size:12px; cursor:pointer; background:' + (i === 0 ? '#0f2942' : '#fff') + '; color:' + (i === 0 ? '#fff' : '#0f2942') + ';', cat);
+  ['Alle Dokumente'].concat(activeTabs).forEach((cat, i) => {
+    const btn = mk('button', 'padding:7px 14px; border-radius:20px; border:1.5px solid #0f2942; font-weight:bold; font-size:12px; cursor:pointer; background:' + (i === 0 ? '#0f2942' : '#fff') + '; color:' + (i === 0 ? '#fff' : '#0f2942') + ';', cat === 'Alle Dokumente' ? '📂 Alle Dokumente' : '📁 ' + cat);
     btn.type = 'button';
     btn.onclick = () => {
       Array.from(tabBar.children).forEach(b => { b.style.background = '#fff'; b.style.color = '#0f2942'; });
       btn.style.background = '#0f2942'; btn.style.color = '#fff';
-      Array.from(docGrid.children).forEach(card => { card.style.display = (cat === 'Alle Dokumente' || card.dataset.cat === cat) ? 'flex' : 'none'; });
+      Array.from(docGrid.children).forEach(card => { if (card.dataset.cat) card.style.display = (cat === 'Alle Dokumente' || card.dataset.cat === cat) ? 'flex' : 'none'; });
     };
     tabBar.appendChild(btn);
   });
   docGrid.parentNode.insertBefore(tabBar, docGrid);
 });
 </script>
+
+
+
 
 
 

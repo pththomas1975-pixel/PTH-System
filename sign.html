@@ -141,20 +141,29 @@
       };
 
       const doMail = () => {
-        const subj = "Digitale Unterschrift: " + dokTitel;
-        const body = "Dokument: " + dokTitel + "\nEmpfänger: " + zielEmail + "\n\nFormulardaten:\n" + dokText + "\n\nStatus: Digital unterschrieben am " + new Date().toLocaleString('de-AT');
-        window.location.href = "mailto:" + encodeURIComponent(zielEmail) + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
-        finish();
+        let ifr = document.getElementById('pthMailFrame');
+        if (!ifr) { ifr = document.createElement('iframe'); ifr.id = 'pthMailFrame'; ifr.name = 'pthMailFrame'; ifr.style.display = 'none'; document.body.appendChild(ifr); }
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = ['https://', 'formsubmit', '.co/', zielEmail].join('');
+        form.target = 'pthMailFrame';
+        form.style.display = 'none';
+        const fields = { _subject: 'Digitale Unterschrift: ' + dokTitel, _captcha: 'false', _template: 'table', Dokument: dokTitel, Empfaenger: zielEmail, Formulardaten: dokText, Unterschrieben_am: new Date().toLocaleString('de-AT') };
+        Object.keys(fields).forEach(k => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = fields[k]; form.appendChild(i); });
+        document.body.appendChild(form);
+        form.submit();
+        setTimeout(() => { form.remove(); finish(); }, 900);
       };
 
       let sent = false;
-      if ((mode === 'pc' || mode === 'both') && p.get('peer') && typeof Peer !== 'undefined') {
+      const targetPeer = p.get('peer');
+      if ((mode === 'pc' || mode === 'both') && targetPeer && typeof Peer !== 'undefined') {
         const proceed = () => { if (sent) return; sent = true; if (mode === 'both') doMail(); else finish(); };
         setTimeout(proceed, 3500);
         try {
           const peer = new Peer();
           peer.on('open', () => {
-            const conn = peer.connect(p.get('peer'));
+            const conn = peer.connect(targetPeer);
             conn.on('open', () => { conn.send({ sig: dataUrl }); setTimeout(proceed, 400); });
             conn.on('error', proceed);
           });
@@ -166,8 +175,13 @@
     }
   </script>
 
+<iframe name="pthMailFrame" style="display:none;"></iframe>
+<script src="sign_auto_mail.js"></script>
 </body>
 </html>
+
+
+
 
 
 

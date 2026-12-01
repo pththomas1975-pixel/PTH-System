@@ -1,4 +1,4 @@
-﻿window.addEventListener('DOMContentLoaded', function() {
+﻿window.addEventListener('DOMContentLoaded', async function() {
   const links = document.querySelector('.links'), rechts = document.querySelector('.rechts');
   if (!links || !rechts) return;
   const mk = (t, c, x) => { const e = document.createElement(t); if(c) e.style.cssText = c; if(x) e.innerText = x; return e; };
@@ -6,7 +6,7 @@
   async function getAll() { const d = await openDb(); return new Promise(res => { const r = d.transaction("f","readonly").objectStore("f").getAll(); r.onsuccess = () => res(r.result||[]); }); }
   async function putDb(o) { const d = await openDb(); return new Promise(res => { const t = d.transaction("f","readwrite"); t.objectStore("f").put(o); t.oncomplete = () => res(); }); }
   async function delDb(n) { const d = await openDb(); return new Promise(res => { const t = d.transaction("f","readwrite"); t.objectStore("f").delete(n); t.oncomplete = () => res(); }); }
-  const getCats = () => JSON.parse(localStorage.getItem('pth_doc_cats') || '["KFZ & Zulassung","Kündigungen & Vollmachten","Gewerbe & Finanzen","Allgemein"]');
+  const getCats = () => JSON.parse(localStorage.getItem('pth_doc_cats') || localStorage.getItem('pth_hp_tabs') || '["KFZ Zulassungsformulare","Allgemeine Versicherungsformulare"]');
   const saveCats = (c) => localStorage.setItem('pth_doc_cats', JSON.stringify(c));
 
   const bar = mk('div', 'background:#eff6ff; border:2px solid #2563eb; border-radius:6px; padding:10px; margin-bottom:10px;');
@@ -41,7 +41,7 @@
 
   // Zeile 5: Backup auf Stick
   const r3 = mk('div', 'display:flex; gap:5px;');
-  const bExp = mk('button', 'flex:1; padding:5px; background:#475569; color:#fff; border:none; border-radius:4px; font-size:11px; cursor:pointer;', '📥 Auf Stick sichern'); bExp.type = 'button';
+  const bExp = mk('button', 'flex:1; padding:5px; background:#475569; color:#fff; border:none; border-radius:4px; font-size:11px; cursor:pointer;', '📥 Vorlagen-Backup (.json)'); bExp.type = 'button';
   const bImp = mk('button', 'flex:1; padding:5px; background:#475569; color:#fff; border:none; border-radius:4px; font-size:11px; cursor:pointer;', '📤 Vorlagen laden'); bImp.type = 'button';
   const impInp = mk('input', 'display:none;'); impInp.type = 'file'; impInp.accept = '.json';
   r3.appendChild(bExp); r3.appendChild(bImp); r3.appendChild(impInp); bar.appendChild(r3);
@@ -56,7 +56,14 @@
   const stdSheet = document.querySelector('.blatt');
   function getFirma() {
     const v = id => document.getElementById(id) ? document.getElementById(id).value.trim() : '';
-    return { f1: v('f1')||'PTH Finanz- und Versicherungsservice GmbH', l1: [v('f2'),v('f3')].filter(Boolean).join(' · '), l2: [v('f4')?'Tel: '+v('f4'):'', v('f5')?'E-Mail: '+v('f5'):''].filter(Boolean).join(' · '), foot: [v('f1'),v('f2'),v('f3'),v('f4'),v('f5')].filter(Boolean).join(' · ') };
+    const f1 = v('f1') || 'PTH Finanz- und Versicherungsservice GmbH';
+    const mode = (document.getElementById('pthStandortMode') ? document.getElementById('pthStandortMode').value : '') || localStorage.getItem('pth_st_mode','pth_gk_b64') || 's1';
+    const s1 = [v('f2'), v('f3'), v('f4') ? 'Tel: ' + v('f4') : '', v('f5') ? 'E-Mail: ' + v('f5') : ''].filter(Boolean).join(' · ');
+    const s2 = [v('f2_b'), v('f3_b'), v('f4_b') ? 'Tel: ' + v('f4_b') : '', v('f5_b') ? 'E-Mail: ' + v('f5_b') : ''].filter(Boolean).join(' · ');
+    let l1 = s1, l2 = '';
+    if (mode === 's2' && s2) { l1 = s2; }
+    else if (mode === 'both' && s2) { l1 = 'Filiale 1: ' + s1; l2 = 'Filiale 2: ' + s2; }
+    return { f1: f1, l1: l1, l2: l2, foot: [f1, l1, l2].filter(Boolean).join(' · ') };
   }
   function refreshCatMenus(selFilter, selDocCat) {
     const cats = getCats();
@@ -70,13 +77,17 @@
     const l = await getAll(); saved = {}; l.forEach(i => saved[i.name] = i);
     const fVal = catFilter.value || '__ALL__';
     sel.innerHTML = '';
-    if (fVal === '__ALL__' || fVal === 'KFZ & Zulassung') sel.add(new Option('📝 Wechselkennzeichen (Standard)', '__std__'));
+    
     Object.keys(saved).forEach(k => {
       const dCat = saved[k].category || 'Allgemein';
       if (fVal === '__ALL__' || dCat === fVal) {
         sel.add(new Option((saved[k].docType === 'native' ? '✨ ' : '📄 ') + k + ' [' + dCat + ']', k));
       }
     });
+    if (sName && saved[sName]) sel.value = sName;
+    if (catFilter.value !== 'SEPA-Abbuchungsauftrag' && sel.options.length > 0 && saved[sel.value]) {
+      if (typeof sel.onchange === 'function') sel.onchange();
+    }
     if (sName && Array.from(sel.options).some(o => o.value === sName)) sel.value = sName;
   }
   function setMode(cust) {
@@ -117,10 +128,10 @@
     refreshCatMenus('__ALL__', 'Allgemein'); await refresh(sel.value);
     alert('🗑 Gruppe "' + oldC + '" wurde gelöscht.');
   };
-  catFilter.onchange = () => refresh(sel.value);
+  catFilter.onchange = () => { activeDoc = null; refresh(''); };
 
   sel.onchange = () => {
-    if (!sel.value || sel.value === '__std__') { activeDoc = null; inpName.value = ''; editMode = false; setMode(false); }
+    if (!sel.value || sel.value === '__std__') { activeDoc = null; inpName.value = ''; editMode = false; setMode(true); cPanel.innerHTML = ''; cStage.innerHTML = '<div style="padding:30px;background:#fff;border-radius:10px;color:#475569;font-size:14px;text-align:center;">📂 In dieser Gruppe liegt noch kein Formular.<br>Klicke links auf <b>✨ Neues PTH-Formular</b> oder <b>📄 PDF hochladen</b>.</div>'; }
     else if (saved[sel.value]) {
       activeDoc = JSON.parse(JSON.stringify(saved[sel.value]));
       if (activeDoc.fields) activeDoc.fields.forEach(f => f.val = f.kind === 'check' ? false : '');
@@ -134,14 +145,14 @@
     const cp = JSON.parse(JSON.stringify(activeDoc)); cp.name = n; cp.category = docCatSel.value || 'Allgemein';
     if (cp.fields) cp.fields.forEach(f => f.val = f.kind === 'check' ? false : '');
     if (cp.blocks) cp.blocks.forEach(b => { b.val = b.kind === 'check' ? false : ''; if (b.kind === 'table') b.rows = [['','',''],['','','']]; });
-    await putDb(cp); editMode = false; await refresh(n); render(); alert('✅ "' + n + '" in Gruppe "' + cp.category + '" gespeichert!');
+    await putDb(cp); editMode = false; if (catFilter.value !== '__ALL__') catFilter.value = cp.category; await refresh(n); render(); alert('✅ "' + n + '" in Gruppe "' + cp.category + '" gespeichert!');
   };
   bDel.onclick = async () => {
     const val = sel.value;
     if (!val || val === '__std__') return alert('Das Standard-Formular Wechselkennzeichen bleibt immer erhalten.');
     if (!confirm('Dokument "' + val + '" wirklich dauerhaft löschen?')) return;
     await delDb(val); activeDoc = null; inpName.value = ''; editMode = false;
-    await refresh('__std__'); setMode(false);
+    await refresh('__std__'); window.pthRefreshStudio = function(){ refreshCatMenus('__ALL__'); refresh(''); }; window.pthRefreshStudio = function(){ refreshCatMenus('__ALL__'); refresh(''); }; setMode(false);
     alert('🗑 Dokument "' + val + '" wurde gelöscht.');
   };
   bExp.onclick = async () => {
@@ -235,22 +246,24 @@
         if (blk.kind === 'text') { const tx = mk('input', 'margin:0;'); tx.type='text'; tx.value=blk.text||''; tx.onkeyup = () => { blk.text = tx.value; drawNativeSheet(); }; cd.appendChild(tx); }
         bi.appendChild(cd);
       } else {
-        if (blk.kind === 'line') { bi.appendChild(mk('label', '', blk.label + ':')); const vb = mk('input', ''); vb.type='text'; vb.value=blk.val||''; vb.onkeyup = () => { blk.val = vb.value; drawNativeSheet(); }; bi.appendChild(vb); }
+        if (blk.kind === 'line') { bi.appendChild(mk('label', '', blk.label + ':')); const vb = mk('input', ''); vb.type='text'; vb.value=blk.val||''; vb.oninput = vb.onkeyup = () => { blk.val = vb.value; drawNativeSheet(); }; bi.appendChild(vb); }
         else if (blk.kind === 'check') { const lb = mk('label', 'margin:6px 0; font-size:12px;'); const ck = mk('input', 'width:auto; margin-right:6px;'); ck.type='checkbox'; ck.checked=!!blk.val; ck.onchange = () => { blk.val = ck.checked; drawNativeSheet(); }; lb.appendChild(ck); lb.appendChild(document.createTextNode(blk.label)); bi.appendChild(lb); }
         else if (blk.kind === 'table') {
           bi.appendChild(mk('label', '', blk.label + ':'));
           Array.from({length: 3}).forEach((_, r) => {
             const g3 = mk('div', 'display:grid; grid-template-columns:1.2fr 1.5fr 0.7fr; gap:4px;');
-            ['Marke','FIN','kW'].forEach((ph, c) => { const ci = mk('input', ''); ci.type='text'; ci.placeholder=ph; ci.value=blk.rows[r][c]||''; ci.onkeyup = () => { blk.rows[r][c] = ci.value; drawNativeSheet(); }; g3.appendChild(ci); });
+            ['Marke','FIN','kW'].forEach((ph, c) => { const ci = mk('input', ''); ci.type='text'; ci.placeholder=ph; ci.value=blk.rows[r][c]||''; ci.oninput = ci.onkeyup = () => { blk.rows[r][c] = ci.value; drawNativeSheet(); }; g3.appendChild(ci); });
             bi.appendChild(g3);
           });
         }
       }
     });
-    if (!editMode) { bi.appendChild(mk('label', '', 'Ort, Datum (unten links):')); const od = mk('input', ''); od.type='text'; od.value=activeDoc.ortDatum||''; od.onkeyup = () => { activeDoc.ortDatum = od.value; drawNativeSheet(); }; bi.appendChild(od); }
+    if (!editMode) { bi.appendChild(mk('label', '', 'Ort, Datum (unten links):')); const od = mk('input', ''); od.type='text'; od.value=activeDoc.ortDatum||''; od.oninput = od.onkeyup = () => { activeDoc.ortDatum = od.value; drawNativeSheet(); }; bi.appendChild(od); }
     cPanel.appendChild(bi); drawNativeSheet();
   }
   function drawNativeSheet() {
+    Array.from(rechts.children).forEach(ch => { if (ch !== cStage) ch.style.display = 'none'; });
+    cStage.style.display = 'flex';
     cStage.innerHTML = '';
     const sheet = mk('div', 'width:210mm; min-height:297mm; background:#fff; padding:15mm 20mm; box-shadow:0 4px 15px rgba(0,0,0,0.2); position:relative; color:#000;');
     const fm = getFirma();
@@ -349,8 +362,8 @@
     document.getElementById('qrPic').src = qrSrv + '?size=250&text=' + encodeURIComponent(full);
   };
   setInterval(() => { const s = document.getElementById('sigOnDoc'); if (activeDoc && s && s.src && s.style.display === 'block' && sigImg !== s.src) { sigImg = s.src; render(); } }, 500);
-  refreshCatMenus('__ALL__', 'KFZ & Zulassung');
-  refresh('__std__');
+  refreshCatMenus('__ALL__');
+  refresh('__std__'); window.pthRefreshStudio = function(){ refreshCatMenus('__ALL__'); refresh(''); }; window.pthRefreshStudio = function(){ refreshCatMenus('__ALL__'); refresh(''); };
 });
 
 
@@ -410,11 +423,21 @@ window.addEventListener('load', function() {
     addRow.appendChild(newInp); addRow.appendChild(addBtn); tabSec.appendChild(addRow);
     const tabListDiv = mk('div', 'display:flex; flex-direction:column; gap:5px;'); tabSec.appendChild(tabListDiv); box.appendChild(tabSec);
 
-    box.appendChild(mk('div', 'font-weight:bold; font-size:13px; color:#0f2942; margin-bottom:8px;', '📄 Abgelegte Homepage-Dokumente:'));
+    box.appendChild(mk('div', 'font-weight:bold; font-size:13px; color:#0f2942; margin-bottom:6px;', '📄 Abgelegte Homepage-Dokumente:'));
+    const fltRow = mk('div', 'display:flex; align-items:center; gap:8px; margin-bottom:10px; padding:7px 10px; background:#eff6ff; border:1.5px solid #2563eb; border-radius:6px;');
+    fltRow.appendChild(mk('span', 'font-weight:bold; font-size:12px; color:#1e3a8a;', '🔍 Nach Gruppe filtern:'));
+    const fltSel = mk('select', 'flex:1; margin:0; font-size:12px; font-weight:bold; background:#fff;');
+    fltRow.appendChild(fltSel); box.appendChild(fltRow);
     const listArea = mk('div', ''); box.appendChild(listArea);
+    fltSel.onchange = () => drawAll();
 
     function drawAll() {
       tabListDiv.innerHTML = ''; const tabs = getHpTabs();
+      const curFlt = fltSel.value || '__ALL__';
+      fltSel.innerHTML = ''; fltSel.add(new Option('📂 Alle Gruppen anzeigen', '__ALL__'));
+      tabs.forEach(tb => fltSel.add(new Option('🏷 ' + tb, tb)));
+      fltSel.value = (curFlt === '__ALL__' || tabs.includes(curFlt)) ? curFlt : '__ALL__';
+
       tabs.forEach((tName, tIdx) => {
         const row = mk('div', 'display:flex; gap:6px; align-items:center; background:#fff; padding:5px 8px; border-radius:6px; border:1px solid #cbd5e1;');
         const inp = mk('input', 'flex:1; margin:0; font-size:12px; font-weight:bold; border:none; background:transparent;'); inp.value = tName;
@@ -422,30 +445,41 @@ window.addEventListener('load', function() {
         bRen.onclick = () => {
           const nn = inp.value.trim(); if (!nn || nn === tName) return;
           tabs[tIdx] = nn; saveHpTabs(Array.from(new Set(tabs)));
-          const docs = getPubDocs(); docs.forEach(d => { if (d.category === tName) d.category = nn; }); savePubDocs(docs);
-          const ren = JSON.parse(localStorage.getItem('pth_hp_tab_renames') || '{}'); ren[tName] = nn; localStorage.setItem('pth_hp_tab_renames', JSON.stringify(ren));
+          const docs = getPubDocs(); docs.forEach(d => { if ((d.category || d.cat) === tName) { d.category = nn; d.cat = nn; } }); savePubDocs(docs);
           drawAll(); alert('✅ Umbenannt in "' + nn + '"!');
         };
         const bDel = mk('button', 'padding:4px 8px; background:#dc2626; color:#fff; border:none; border-radius:4px; font-size:11px; cursor:pointer;', '🗑'); bDel.type = 'button';
         bDel.onclick = () => {
           if (!confirm('Ebene "' + tName + '" löschen?')) return;
           tabs.splice(tIdx, 1); saveHpTabs(tabs);
-          const hid = JSON.parse(localStorage.getItem('pth_hp_tab_hidden') || '[]'); if (!hid.includes(tName)) { hid.push(tName); localStorage.setItem('pth_hp_tab_hidden', JSON.stringify(hid)); }
           drawAll();
         };
         row.appendChild(inp); row.appendChild(bRen); row.appendChild(bDel); tabListDiv.appendChild(row);
       });
+
       listArea.innerHTML = ''; const list = getPubDocs();
-      if (!list.length) { listArea.appendChild(mk('div', 'color:#64748b; font-size:12px;', 'Keine eigenen Dokumente abgelegt.')); return; }
-      list.forEach((doc, idx) => {
+      const activeFlt = fltSel.value;
+      const shown = list.filter(d => activeFlt === '__ALL__' || (d.category || d.cat || 'Allgemein') === activeFlt);
+      if (!shown.length) { listArea.appendChild(mk('div', 'color:#64748b; font-size:12px; padding:8px;', 'In dieser Gruppe sind aktuell keine Dokumente abgelegt.')); return; }
+
+      shown.forEach(doc => {
+        const curCat = doc.category || doc.cat || tabs[0] || 'Allgemein';
         const card = mk('div', 'background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:8px; margin-bottom:8px; display:flex; gap:6px; align-items:center;');
         const tInp = mk('input', 'flex:1; margin:0; font-weight:bold; font-size:12px; background:#fff;'); tInp.value = doc.title;
-        const cSel = mk('select', 'width:135px; margin:0; font-size:11px; background:#eff6ff;');
-        getHpTabs().forEach(tb => cSel.add(new Option(tb, tb))); if (doc.category) cSel.value = doc.category;
+        const cSel = mk('select', 'width:155px; margin:0; font-size:11px; font-weight:bold; background:#eff6ff;');
+        tabs.forEach(tb => cSel.add(new Option(tb, tb)));
+        if (!tabs.includes(curCat)) cSel.add(new Option(curCat, curCat));
+        cSel.value = curCat;
         const bSv = mk('button', 'padding:5px 8px; background:#0284c7; color:#fff; border:none; border-radius:4px; font-size:11px; cursor:pointer;', '💾'); bSv.type = 'button';
-        bSv.onclick = () => { doc.title = tInp.value.trim() || doc.title; doc.category = cSel.value; savePubDocs(list); drawAll(); alert('✅ Gespeichert!'); };
+        bSv.onclick = () => {
+          doc.title = tInp.value.trim() || doc.title;
+          doc.category = cSel.value; doc.cat = cSel.value;
+          savePubDocs(list);
+          drawAll();
+          alert('✅ "' + doc.title + '" dauerhaft in Gruppe "' + doc.category + '" gespeichert!');
+        };
         const bDl = mk('button', 'padding:5px 8px; background:#dc2626; color:#fff; border:none; border-radius:4px; font-size:11px; cursor:pointer;', '🗑'); bDl.type = 'button';
-        bDl.onclick = () => { if (confirm('Löschen?')) { list.splice(idx, 1); savePubDocs(list); drawAll(); } };
+        bDl.onclick = () => { if (confirm('Löschen?')) { const i = list.indexOf(doc); if (i > -1) list.splice(i, 1); savePubDocs(list); drawAll(); } };
         card.appendChild(tInp); card.appendChild(cSel); card.appendChild(bSv); card.appendChild(bDl); listArea.appendChild(card);
       });
     }
@@ -457,5 +491,74 @@ window.addEventListener('load', function() {
     };
     drawAll(); modal.appendChild(box); document.body.appendChild(modal);
   };
+      // pthFinalMasterHook
+  window.pthReloadStudio = async function() {
+    await refresh(sel.value);
+    if (sel.options.length > 0 && (!sel.value || !saved[sel.value])) sel.selectedIndex = 0;
+    if (sel.value && saved[sel.value]) {
+      if (typeof sel.onchange === 'function') sel.onchange();
+    }
+  };
+  setTimeout(() => { window.pthReloadStudio(); }, 500);
+
+  setInterval(() => {
+    document.querySelectorAll('.links details').forEach(d => {
+      const t = d.innerText || '';
+      if (!t.includes('Logos') && !t.includes('Firmendaten')) d.style.display = 'none';
+    });
+    if (activeDoc && activeDoc.docType === 'native') {
+      return; const sig = [document.getElementById('f1')?.value, document.getElementById('f2')?.value, document.getElementById('f5')?.value, document.getElementById('pthStandortMode')?.value].join('|');
+      if (window._lastFSig !== sig) { window._lastFSig = sig; drawNativeSheet(); }
+    }
+  }, 300);
+  // pthSingleSheetGuard
+  setTimeout(() => {
+    if (catFilter && catFilter.value !== '__ALL__') {
+      catFilter.value = '__ALL__';
+      refresh();
+    }
+  }, 400);
+
+  setInterval(() => {
+    const isSepa = (catFilter && catFilter.value === 'SEPA-Abbuchungsauftrag');
+    if (isSepa) {
+      if (cStage) cStage.style.display = 'none';
+      if (cPanel) cPanel.style.display = 'none';
+    } else if (activeDoc) {
+      Array.from(rechts.children).forEach(ch => {
+        if (ch === cStage) ch.style.display = 'flex';
+        else ch.style.display = 'none';
+      });
+    }
+  }, 200);
+  // pthSepaStrictSwitch
+  catFilter.addEventListener('change', () => {
+    if (catFilter.value === 'SEPA-Abbuchungsauftrag') {
+      activeDoc = null; editMode = false;
+      if (cPanel) cPanel.style.display = 'none';
+      if (cStage) cStage.style.display = 'none';
+    }
+  });
+  // pthCleanCategoryAndSepaSync
+  (async function() {
+    const all = await getAll();
+    let changed = false;
+    for (const d of all) {
+      if (d.category === 'KFZ Zulassung') { d.category = 'KFZ & Zulassung'; await putDb(d); changed = true; }
+    }
+    if (changed) await refresh();
+    if (catFilter.value === 'SEPA-Abbuchungsauftrag') {
+      catFilter.value = '__ALL__';
+      await refresh();
+    }
+  })();
+
+  setInterval(() => {
+    if (catFilter && catFilter.value === 'SEPA-Abbuchungsauftrag' && activeDoc) {
+      activeDoc = null; editMode = false;
+      if (cPanel) cPanel.style.display = 'none';
+      if (cStage) cStage.style.display = 'none';
+    }
+  }, 150);
 });
 

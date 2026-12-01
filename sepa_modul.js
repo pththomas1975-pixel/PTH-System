@@ -36,7 +36,7 @@
     localStorage.setItem('pth_sepa_vers_list', JSON.stringify(arr));
   }
 
-  const mainSel = document.querySelector('.links select');
+  const mainSel = Array.from(document.querySelectorAll('.links select')).find(s => s.closest('div')?.innerText.includes('Löschen'));
   if (!mainSel) return;
 
   const optSepa = new Option('💳 SEPA-Abbuchungsauftrag (Alle Versicherer)', '__sepa__');
@@ -48,7 +48,7 @@
   if (det2) links.insertBefore(sepaPanel, det2); else links.appendChild(sepaPanel);
 
   const sepaSheetWrap = mk('div', 'display:none; flex-direction:column; align-items:center; width:100%;');
-  rechts.appendChild(sepaSheetWrap);
+  sepaSheetWrap.setAttribute('data-pth-sepa', '1'); rechts.appendChild(sepaSheetWrap);
 
   const initList = getVersList();
   window.pthSepaData = {
@@ -143,7 +143,7 @@
   }
 
   mainSel.addEventListener('change', function() {
-    const isSepa = mainSel.value === '__sepa__';
+    const isSepa = (mainSel.value === '__sepa__' || (document.querySelector('.links select') && document.querySelector('.links select').value === 'SEPA-Abbuchungsauftrag'));
     sepaPanel.style.display = isSepa ? 'block' : 'none'; sepaSheetWrap.style.display = isSepa ? 'flex' : 'none';
     if (isSepa) {
       Array.from(links.querySelectorAll('details')).forEach(d => { if (!d.innerText.includes('Empfänger-E-Mail') && !d.innerText.includes('Logos')) d.style.display = 'none'; });
@@ -152,10 +152,25 @@
     }
   });
     setInterval(() => {
-    const isSepa = mainSel.value === '__sepa__';
-    if (!isSepa && sepaSheetWrap.style.display !== 'none') {
+    const isSepa = (mainSel.value === '__sepa__' || (document.querySelector('.links select') && document.querySelector('.links select').value === 'SEPA-Abbuchungsauftrag'));
+    if (!isSepa) {
       sepaSheetWrap.style.display = 'none';
       sepaPanel.style.display = 'none';
+      Array.from(links.children).forEach(el => {
+        if ((el.innerText || '').includes('Formular-Bausteine') || (el.innerText || '').includes('Formulardaten eingeben')) {
+          el.style.display = 'block';
+        }
+      });
+    } else if (isSepa) {
+      if (!sepaPanel.innerHTML.trim()) buildSepaPanel();
+      if (!sepaSheetWrap.innerHTML.trim()) renderSepaSheet();
+      sepaPanel.style.display = 'block';
+      sepaSheetWrap.style.display = 'flex';
+      Array.from(links.children).forEach(el => {
+        if ((el.innerText || '').includes('Formular-Bausteine') || (el.innerText || '').includes('Formulardaten eingeben')) {
+          el.style.display = 'none';
+        }
+      });
     }
     const s = document.getElementById('sigOnDoc');
     if (isSepa && s && s.src && s.style.display === 'block' && window.pthSepaData.sigImg !== s.src) {
@@ -163,3 +178,107 @@
     }
   }, 300);
 });
+
+window.addEventListener('load', function() {
+  const prevOpenQr = window.openQr;
+  window.openQr = function() {
+    if (typeof prevOpenQr === 'function') prevOpenQr();
+    const mainSel = Array.from(document.querySelectorAll('.links select')).find(s => s.closest('div')?.innerText.includes('Löschen'));
+    if (!mainSel) return;
+
+    const base = document.getElementById('qrHref').href.split('?').shift();
+    const f1 = (document.getElementById('f1') ? document.getElementById('f1').value.trim() : '') || 'PTH Finanz- und Versicherungsservice GmbH';
+    const mail = (window.getPthActiveFirma ? window.getPthActiveFirma().mail : '') || (document.getElementById('f5') ? document.getElementById('f5').value.trim() : 'office@fpth-finanz.at');
+    const mode = document.getElementById('sigMode') ? document.getElementById('sigMode').value : 'both';
+    const peer = typeof pthPeerId !== 'undefined' ? pthPeerId : '';
+
+    // Fall 1: SEPA-Abbuchungsauftrag ausgewählt
+    if ((mainSel.value === '__sepa__' || (document.querySelector('.links select') && document.querySelector('.links select').value === 'SEPA-Abbuchungsauftrag')) && window.pthSepaData) {
+      const d = window.pthSepaData;
+      const lines = [
+        'Versicherung: ' + (d.vers || '-'),
+        'Creditor-ID: ' + (d.cid || '-'),
+        'Polizze: ' + (d.polizze || '-'),
+        'Kontoinhaber: ' + (d.inhaber || '-'),
+        'Anschrift: ' + [d.strasse, d.ort].filter(Boolean).join(', '),
+        'IBAN: ' + (d.iban || '-'),
+        'BIC: ' + (d.bic || '-'),
+        'Zahlungsweise: ' + (d.zahlweise || '-'),
+        'Ort, Datum: ' + (d.ortDatum || '-')
+      ];
+      const q = new URLSearchParams({ mode: mode, peer: peer, mail: mail, f1: f1, t1: 'SEPA-Lastschriftmandat', t2: d.vers || 'Abbuchungsauftrag', main: lines.join('\n') });
+      const full = base + '?' + q.toString();
+      document.getElementById('qrHref').href = full;
+      const qrSrv = document.getElementById('qrPic').src.split('?').shift();
+      document.getElementById('qrPic').src = qrSrv + '?size=250&text=' + encodeURIComponent(full);
+    }
+  };
+});
+
+
+window.addEventListener('load', function() {
+  try {
+    const cats = JSON.parse(localStorage.getItem('pth_doc_cats') || '["KFZ & Zulassung","Kündigungen & Vollmachten","Gewerbe & Finanzen","Allgemein"]');
+    if (!cats.includes('SEPA-Abbuchungsauftrag')) {
+      cats.splice(1, 0, 'SEPA-Abbuchungsauftrag');
+      localStorage.setItem('pth_doc_cats', JSON.stringify(cats));
+    }
+  } catch(e) {}
+
+  setInterval(function() {
+    const links = document.querySelector('.links'), rechts = document.querySelector('.rechts');
+    if (!links || !rechts) return;
+    const sels = Array.from(links.querySelectorAll('select'));
+    const catFilter = sels;
+    const docSel = sels.find(s => s.closest('div')?.innerText.includes('Löschen'));
+    if (!catFilter || !docSel) return;
+
+    Array.from(catFilter.options).forEach(o => { if (o.value === '__sepa__') o.remove(); });
+
+    const showInList = (catFilter.value === '__ALL__' || catFilter.value === 'SEPA-Abbuchungsauftrag');
+    let opt = docSel.querySelector('option[value="__sepa__"]');
+    if (showInList && !opt) {
+      opt = new Option('💳 SEPA-Abbuchungsauftrag (Alle Versicherer)', '__sepa__');
+      if (catFilter.value === 'SEPA-Abbuchungsauftrag') docSel.insertBefore(opt, docSel.firstChild);
+      else docSel.appendChild(opt);
+    } else if (!showInList && opt) {
+      opt.remove();
+    }
+
+    if (catFilter.value === 'SEPA-Abbuchungsauftrag' && docSel.value !== '__sepa__') {
+      docSel.value = '__sepa__';
+      docSel.dispatchEvent(new Event('change'));
+    }
+
+    const isSepaActive = (docSel.value === '__sepa__' || catFilter.value === 'SEPA-Abbuchungsauftrag');
+    Array.from(links.children).forEach(ch => {
+      if (ch.innerText && ch.innerText.includes('Versicherungsgesellschaft & Creditor-ID')) {
+        ch.style.display = isSepaActive ? 'block' : 'none';
+      }
+    });
+    Array.from(rechts.children).forEach(ch => {
+      if (ch.innerText && ch.innerText.includes('SEPA-Lastschrift')) {
+        ch.style.display = isSepaActive ? 'flex' : 'none';
+      }
+    });
+  }, 200);
+  setInterval(function() {
+    const links = document.querySelector('.links'), rechts = document.querySelector('.rechts');
+    if (!links || !rechts) return;
+    const catFilter = links.querySelector('select');
+    const docSel = Array.from(links.querySelectorAll('select')).find(s => s.closest('div')?.innerText.includes('Löschen'));
+    if (!catFilter || !docSel) return;
+
+    return;
+    Array.from(rechts.children).forEach(ch => {
+      const isSepaEl = (ch.innerText || '').includes('SEPA-Lastschrift');
+      if (isSepa) ch.style.display = isSepaEl ? 'flex' : 'none';
+      else if (isSepaEl) ch.style.display = 'none';
+    });
+  }, 150);
+});
+
+
+
+
+
