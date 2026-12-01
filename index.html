@@ -1000,6 +1000,50 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+(function(){
+  // Gemeinsame Synchronisation zwischen PDF-Zentrale (pth_sepa_vers_list) und Homepage (pth_custom_sepa_insurers)
+  window.pthSyncSepaData = function() {
+    try {
+      const fromZentrale = JSON.parse(localStorage.getItem("pth_sepa_vers_list") || "null");
+      const fromHp = JSON.parse(localStorage.getItem("pth_custom_sepa_insurers") || "null");
+      if (Array.isArray(fromZentrale) && fromZentrale.length) {
+        const merged = fromZentrale.map(z => {
+          const match = (fromHp || []).find(h => (h.name || "").toLowerCase().includes((z.name || z.label || "").toLowerCase().slice(0, 12)));
+          return {
+            name: z.name || z.label || match?.name || "",
+            adr: z.adr || z.addr || match?.adr || "",
+            cid: z.cid || z.creditorId || match?.cid || "",
+            iban: z.iban || match?.iban || ""
+          };
+        });
+        localStorage.setItem("pth_custom_sepa_insurers", JSON.stringify(merged));
+        window.PTH_SEPA_INSURERS = merged;
+      }
+    } catch(e) {}
+  };
+  window.addEventListener("load", () => {
+    window.pthSyncSepaData();
+    const prevSheet = window.pthRenderCustomerSheet;
+    if (typeof prevSheet === "function") {
+      window.pthRenderCustomerSheet = function(title, formKey) {
+        window.pthSyncSepaData();
+        prevSheet(title, formKey);
+        const sel = document.getElementById("pthSepaInsSel");
+        const det = document.getElementById("pthSepaInsDetails");
+        if (sel && det) {
+          const origChange = sel.onchange;
+          sel.onchange = () => {
+            if (origChange) origChange();
+            const ins = (window.PTH_SEPA_INSURERS || [])[Number(sel.value)];
+            if (ins && ins.iban) det.innerHTML += '<br><span style="color:#0f2942;">IBAN Empfänger: <b>' + ins.iban + '</b></span>';
+          };
+        }
+      };
+    }
+  });
+})();
+</script>
 </body>
 </html>
 
@@ -1969,8 +2013,53 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+(function(){
+  // Gemeinsame Synchronisation zwischen PDF-Zentrale (pth_sepa_vers_list) und Homepage (pth_custom_sepa_insurers)
+  window.pthSyncSepaData = function() {
+    try {
+      const fromZentrale = JSON.parse(localStorage.getItem("pth_sepa_vers_list") || "null");
+      const fromHp = JSON.parse(localStorage.getItem("pth_custom_sepa_insurers") || "null");
+      if (Array.isArray(fromZentrale) && fromZentrale.length) {
+        const merged = fromZentrale.map(z => {
+          const match = (fromHp || []).find(h => (h.name || "").toLowerCase().includes((z.name || z.label || "").toLowerCase().slice(0, 12)));
+          return {
+            name: z.name || z.label || match?.name || "",
+            adr: z.adr || z.addr || match?.adr || "",
+            cid: z.cid || z.creditorId || match?.cid || "",
+            iban: z.iban || match?.iban || ""
+          };
+        });
+        localStorage.setItem("pth_custom_sepa_insurers", JSON.stringify(merged));
+        window.PTH_SEPA_INSURERS = merged;
+      }
+    } catch(e) {}
+  };
+  window.addEventListener("load", () => {
+    window.pthSyncSepaData();
+    const prevSheet = window.pthRenderCustomerSheet;
+    if (typeof prevSheet === "function") {
+      window.pthRenderCustomerSheet = function(title, formKey) {
+        window.pthSyncSepaData();
+        prevSheet(title, formKey);
+        const sel = document.getElementById("pthSepaInsSel");
+        const det = document.getElementById("pthSepaInsDetails");
+        if (sel && det) {
+          const origChange = sel.onchange;
+          sel.onchange = () => {
+            if (origChange) origChange();
+            const ins = (window.PTH_SEPA_INSURERS || [])[Number(sel.value)];
+            if (ins && ins.iban) det.innerHTML += '<br><span style="color:#0f2942;">IBAN Empfänger: <b>' + ins.iban + '</b></span>';
+          };
+        }
+      };
+    }
+  });
+})();
+</script>
 </body>
 </html>
+
 
 
 
