@@ -1870,6 +1870,40 @@ window.addEventListener("load", () => {
   }, 1550);
 });
 </script>
+<script>
+window.pthApplyAdminVisibility = function() {
+  const grid = document.getElementById("doc-grid");
+  if (!grid) return;
+  let rawDocs = [];
+  try { rawDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]"); } catch(e) {}
+  const hiddenFolders = JSON.parse(localStorage.getItem("pth_hp_hidden_folders") || "[]");
+
+  const activeDocs = rawDocs.filter(d => d && d.published !== false && !hiddenFolders.includes((d.cat || "").trim()));
+  const activeTitles = new Set(activeDocs.map(d => (d.title || "").trim()));
+
+  // Alle Karten auf der Homepage entfernen, die im Freigabecenter deaktiviert sind
+  grid.querySelectorAll(".card").forEach(card => {
+    const title = (card.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+    const cat = (card.dataset.cat || "").trim();
+    if (!activeTitles.has(title) || hiddenFolders.includes(cat)) {
+      card.remove();
+    }
+  });
+
+  // Auch ausgeblendete Ordner-Tabs oben auf der Homepage verstecken
+  document.querySelectorAll("#pthDocTabs button, #pthLiveTabBar button").forEach(btn => {
+    const tabName = (btn.innerText || "").replace(/^[📂📁]\s*/, "").trim();
+    if (hiddenFolders.includes(tabName)) btn.style.display = "none";
+  });
+};
+
+window.addEventListener("load", () => {
+  setTimeout(window.pthApplyAdminVisibility, 400);
+  setTimeout(window.pthApplyAdminVisibility, 1450);
+  setTimeout(window.pthApplyAdminVisibility, 2200);
+});
+window.addEventListener("storage", window.pthApplyAdminVisibility);
+</script>
 </body>
 </html>
 
@@ -3696,8 +3730,43 @@ window.addEventListener("load", () => {
   }, 1550);
 });
 </script>
+<script>
+window.pthApplyAdminVisibility = function() {
+  const grid = document.getElementById("doc-grid");
+  if (!grid) return;
+  let rawDocs = [];
+  try { rawDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]"); } catch(e) {}
+  const hiddenFolders = JSON.parse(localStorage.getItem("pth_hp_hidden_folders") || "[]");
+
+  const activeDocs = rawDocs.filter(d => d && d.published !== false && !hiddenFolders.includes((d.cat || "").trim()));
+  const activeTitles = new Set(activeDocs.map(d => (d.title || "").trim()));
+
+  // Alle Karten auf der Homepage entfernen, die im Freigabecenter deaktiviert sind
+  grid.querySelectorAll(".card").forEach(card => {
+    const title = (card.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+    const cat = (card.dataset.cat || "").trim();
+    if (!activeTitles.has(title) || hiddenFolders.includes(cat)) {
+      card.remove();
+    }
+  });
+
+  // Auch ausgeblendete Ordner-Tabs oben auf der Homepage verstecken
+  document.querySelectorAll("#pthDocTabs button, #pthLiveTabBar button").forEach(btn => {
+    const tabName = (btn.innerText || "").replace(/^[📂📁]\s*/, "").trim();
+    if (hiddenFolders.includes(tabName)) btn.style.display = "none";
+  });
+};
+
+window.addEventListener("load", () => {
+  setTimeout(window.pthApplyAdminVisibility, 400);
+  setTimeout(window.pthApplyAdminVisibility, 1450);
+  setTimeout(window.pthApplyAdminVisibility, 2200);
+});
+window.addEventListener("storage", window.pthApplyAdminVisibility);
+</script>
 </body>
 </html>
+
 
 
 

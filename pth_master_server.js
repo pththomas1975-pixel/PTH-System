@@ -51,7 +51,7 @@ window.PTH_MASTER = {
     localStorage.setItem('pth_hp_hidden_folders', JSON.stringify(arr));
     localStorage.setItem('pth_hp_tabs', JSON.stringify(this.getCats().filter(x => !arr.includes(x))));
   },
-  getDocs() { return JSON.parse(localStorage.getItem('pth_hp_docs') || '[]').filter(d => d && !(d.title || '').startsWith('Grüne Karte')); },
+  getDocs() { try { return JSON.parse(localStorage.getItem("pth_hp_docs") || "[]"); } catch(e) { return []; } },
   setDocs(arr) { localStorage.setItem('pth_hp_docs', JSON.stringify(arr.filter(d => d && !(d.title || '').startsWith('Grüne Karte')))); }
 };
 
@@ -648,6 +648,7 @@ window.addEventListener('load', () => {
   cleanAll();
   setTimeout(cleanAll, 500);
 });
+
 
 
 
