@@ -1526,7 +1526,7 @@ window.pthOpenDualSignModal = function(docTitle) {
   }
   const cleanTitle = (docTitle || "PTH Dokument").replace(/\s*\($/, "").trim();
   const peerId = "pth-" + Math.random().toString(36).substring(2, 10);
-  const signUrl = "https://github.io" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
+  const signUrl = "=both&d=" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
 
   m.style.display = "flex";
   m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:900px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:Arial,sans-serif;">' +
@@ -3126,7 +3126,7 @@ window.pthOpenDualSignModal = function(docTitle) {
   }
   const cleanTitle = (docTitle || "PTH Dokument").replace(/\s*\($/, "").trim();
   const peerId = "pth-" + Math.random().toString(36).substring(2, 10);
-  const signUrl = "https://github.io" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
+  const signUrl = "=both&d=" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
 
   m.style.display = "flex";
   m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:900px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:Arial,sans-serif;">' +
@@ -3246,6 +3246,7 @@ window.pthApplySignatureToSheet = function(dataUrl) {
 </script>
 </body>
 </html>
+
 
 
 
