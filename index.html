@@ -1354,6 +1354,78 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const prevSheet = window.pthRenderCustomerSheet;
+  if (typeof prevSheet !== "function") return;
+
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    prevSheet(title, formKey);
+    if (!(title || "").toLowerCase().includes("sepa")) return;
+
+    const leftBox = document.getElementById("pthCustLeftInputs");
+    const sheet = document.getElementById("pthExactA4Sheet");
+    if (!leftBox || !sheet) return;
+
+    if (typeof window.pthSyncSepaData === "function") window.pthSyncSepaData();
+    const insList = typeof window.pthGetSepaInsurers === "function" ? window.pthGetSepaInsurers() : (window.PTH_SEPA_INSURERS || []);
+    const hdrHtml = typeof window.pthBuildSyncedHeaderHtml === "function" ? window.pthBuildSyncedHeaderHtml() : "";
+    const state = { insIdx: "", pol: "", name: "", str: "", ort: "", bank: "", iban: "", bic: "", art: "Wiederkehrende Zahlung", date: new Date().toLocaleDateString("de-AT") };
+
+    const redrawSepa = () => {
+      const v = state.insIdx !== "" ? insList[Number(state.insIdx)] : null;
+      const empfaengerHtml = v
+        ? '<strong>' + v.name + '</strong><br>' + (v.adr || '') + '<br>Gläubiger-ID (Creditor ID): <b>' + (v.cid || 'wird vom Versicherer ergänzt') + '</b>' + (v.iban ? '<br>IBAN Zahlungsempfänger: <b>' + v.iban + '</b>' : '')
+        : '<span style="color:#64748b;">Bitte links die Versicherungsgesellschaft auswählen …</span>';
+
+      sheet.innerHTML = hdrHtml +
+        '<div style="border:2px solid #0f2942;padding:10px 14px;margin-bottom:14px;background:#f8fafc;">' +
+          '<div style="font-size:16px;font-weight:bold;color:#0f2942;">SEPA-Lastschriftmandat (SEPA Direct Debit Mandate)</div>' +
+          '<div style="font-size:11.5px;color:#475569;margin-top:2px;">Ermächtigung zum Einzug von Forderungen mittels SEPA-Basislastschrift</div>' +
+        '</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;">' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;width:34%;background:#f1f5f9;font-weight:bold;">Zahlungsempfänger<br><span style="font-weight:normal;font-size:10.5px;">(Versicherungsgesellschaft)</span></td><td style="border:1px solid #94a3b8;padding:7px;line-height:1.45;">' + empfaengerHtml + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">Mandatsreferenz / Polizze</td><td style="border:1px solid #94a3b8;padding:7px;">' + (state.pol || 'wird vom Zahlungsempfänger vergeben') + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">Zahlungsart</td><td style="border:1px solid #94a3b8;padding:7px;">☑ ' + state.art + '</td></tr>' +
+        '</table>' +
+        '<div style="font-weight:bold;font-size:12.5px;color:#0f2942;margin:10px 0 5px;">Angaben zum Zahlungspflichtigen (Kontoinhaber):</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;">' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;width:34%;background:#f1f5f9;font-weight:bold;">Name / Firma Kontoinhaber</td><td style="border:1px solid #94a3b8;padding:7px;">' + (state.name || '&nbsp;') + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">Straße, Hausnummer</td><td style="border:1px solid #94a3b8;padding:7px;">' + (state.str || '&nbsp;') + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">PLZ, Ort</td><td style="border:1px solid #94a3b8;padding:7px;">' + (state.ort || '&nbsp;') + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">Kreditinstitut (Bank)</td><td style="border:1px solid #94a3b8;padding:7px;">' + (state.bank || '&nbsp;') + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">IBAN</td><td style="border:1px solid #94a3b8;padding:7px;font-family:monospace;font-size:13px;font-weight:bold;">' + (state.iban || '&nbsp;') + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">BIC</td><td style="border:1px solid #94a3b8;padding:7px;font-family:monospace;">' + (state.bic || '&nbsp;') + '</td></tr>' +
+        '</table>' +
+        '<p style="font-size:11px;line-height:1.5;color:#1e293b;background:#f8fafc;border:1px solid #cbd5e1;padding:9px 11px;margin:0 0 18px;">' +
+          'Ich ermächtige / Wir ermächtigen den oben angeführten Zahlungsempfänger, Zahlungen von meinem / unserem Konto mittels SEPA-Lastschrift einzuziehen. Zugleich weise ich mein / weisen wir unser Kreditinstitut an, die vom Zahlungsempfänger auf mein / unser Konto gezogenen SEPA-Lastschriften einzulösen.<br><strong>Hinweis:</strong> Ich kann / Wir können innerhalb von acht Wochen, beginnend mit dem Belastungsdatum, die Erstattung des belasteten Betrages verlangen. Es gelten dabei die mit meinem / unserem Kreditinstitut vereinbarten Bedingungen.' +
+        '</p>' +
+        '<div style="display:flex;justify-content:space-between;margin-top:42px;gap:28px;font-size:11.5px;">' +
+          '<div style="flex:1;"><div style="border-bottom:1px solid #0f172a;height:22px;padding-top:4px;">' + state.date + '</div><div style="margin-top:3px;color:#475569;">Ort, Datum</div></div>' +
+          '<div style="flex:1;"><div style="border-bottom:1px solid #0f172a;height:22px;"></div><div style="margin-top:3px;color:#475569;">Unterschrift Kontoinhaber / Zahlungspflichtiger</div></div>' +
+        '</div>';
+    };
+
+    const opts = ['<option value="">-- Gesellschaft wählen --</option>'].concat(insList.map((v, i) => '<option value="' + i + '">' + v.name + '</option>')).join("");
+    leftBox.style.display = "block";
+    leftBox.innerHTML = '<div style="font-weight:bold;color:#0f2942;margin-bottom:8px;font-size:13.5px;">💳 SEPA-Daten ausfüllen</div>' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Versicherungsgesellschaft:</label>' +
+      '<select id="s_ins" style="width:100%;padding:6px;border:1px solid #0284c7;border-radius:5px;font-size:12px;font-weight:bold;">' + opts + '</select>' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Polizzen- / Antragsnummer:</label><input data-k="pol" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Kontoinhaber (Name / Firma):</label><input data-k="name" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Straße, Hausnummer:</label><input data-k="str" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">PLZ, Ort:</label><input data-k="ort" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Kreditinstitut (Bank):</label><input data-k="bank" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">IBAN:</label><input data-k="iban" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;font-family:monospace;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">BIC:</label><input data-k="bic" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;font-family:monospace;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Ort, Datum:</label><input data-k="date" value="' + state.date + '" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">';
+
+    document.getElementById("s_ins").onchange = e => { state.insIdx = e.target.value; redrawSepa(); };
+    leftBox.querySelectorAll("input[data-k]").forEach(inp => { inp.oninput = () => { state[inp.dataset.k] = inp.value; redrawSepa(); }; });
+    redrawSepa();
+  };
+});
+</script>
 </body>
 </html>
 
@@ -2677,8 +2749,81 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  const prevSheet = window.pthRenderCustomerSheet;
+  if (typeof prevSheet !== "function") return;
+
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    prevSheet(title, formKey);
+    if (!(title || "").toLowerCase().includes("sepa")) return;
+
+    const leftBox = document.getElementById("pthCustLeftInputs");
+    const sheet = document.getElementById("pthExactA4Sheet");
+    if (!leftBox || !sheet) return;
+
+    if (typeof window.pthSyncSepaData === "function") window.pthSyncSepaData();
+    const insList = typeof window.pthGetSepaInsurers === "function" ? window.pthGetSepaInsurers() : (window.PTH_SEPA_INSURERS || []);
+    const hdrHtml = typeof window.pthBuildSyncedHeaderHtml === "function" ? window.pthBuildSyncedHeaderHtml() : "";
+    const state = { insIdx: "", pol: "", name: "", str: "", ort: "", bank: "", iban: "", bic: "", art: "Wiederkehrende Zahlung", date: new Date().toLocaleDateString("de-AT") };
+
+    const redrawSepa = () => {
+      const v = state.insIdx !== "" ? insList[Number(state.insIdx)] : null;
+      const empfaengerHtml = v
+        ? '<strong>' + v.name + '</strong><br>' + (v.adr || '') + '<br>Gläubiger-ID (Creditor ID): <b>' + (v.cid || 'wird vom Versicherer ergänzt') + '</b>' + (v.iban ? '<br>IBAN Zahlungsempfänger: <b>' + v.iban + '</b>' : '')
+        : '<span style="color:#64748b;">Bitte links die Versicherungsgesellschaft auswählen …</span>';
+
+      sheet.innerHTML = hdrHtml +
+        '<div style="border:2px solid #0f2942;padding:10px 14px;margin-bottom:14px;background:#f8fafc;">' +
+          '<div style="font-size:16px;font-weight:bold;color:#0f2942;">SEPA-Lastschriftmandat (SEPA Direct Debit Mandate)</div>' +
+          '<div style="font-size:11.5px;color:#475569;margin-top:2px;">Ermächtigung zum Einzug von Forderungen mittels SEPA-Basislastschrift</div>' +
+        '</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;">' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;width:34%;background:#f1f5f9;font-weight:bold;">Zahlungsempfänger<br><span style="font-weight:normal;font-size:10.5px;">(Versicherungsgesellschaft)</span></td><td style="border:1px solid #94a3b8;padding:7px;line-height:1.45;">' + empfaengerHtml + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">Mandatsreferenz / Polizze</td><td style="border:1px solid #94a3b8;padding:7px;">' + (state.pol || 'wird vom Zahlungsempfänger vergeben') + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">Zahlungsart</td><td style="border:1px solid #94a3b8;padding:7px;">☑ ' + state.art + '</td></tr>' +
+        '</table>' +
+        '<div style="font-weight:bold;font-size:12.5px;color:#0f2942;margin:10px 0 5px;">Angaben zum Zahlungspflichtigen (Kontoinhaber):</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;">' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;width:34%;background:#f1f5f9;font-weight:bold;">Name / Firma Kontoinhaber</td><td style="border:1px solid #94a3b8;padding:7px;">' + (state.name || '&nbsp;') + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">Straße, Hausnummer</td><td style="border:1px solid #94a3b8;padding:7px;">' + (state.str || '&nbsp;') + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">PLZ, Ort</td><td style="border:1px solid #94a3b8;padding:7px;">' + (state.ort || '&nbsp;') + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">Kreditinstitut (Bank)</td><td style="border:1px solid #94a3b8;padding:7px;">' + (state.bank || '&nbsp;') + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">IBAN</td><td style="border:1px solid #94a3b8;padding:7px;font-family:monospace;font-size:13px;font-weight:bold;">' + (state.iban || '&nbsp;') + '</td></tr>' +
+          '<tr><td style="border:1px solid #94a3b8;padding:7px;background:#f1f5f9;font-weight:bold;">BIC</td><td style="border:1px solid #94a3b8;padding:7px;font-family:monospace;">' + (state.bic || '&nbsp;') + '</td></tr>' +
+        '</table>' +
+        '<p style="font-size:11px;line-height:1.5;color:#1e293b;background:#f8fafc;border:1px solid #cbd5e1;padding:9px 11px;margin:0 0 18px;">' +
+          'Ich ermächtige / Wir ermächtigen den oben angeführten Zahlungsempfänger, Zahlungen von meinem / unserem Konto mittels SEPA-Lastschrift einzuziehen. Zugleich weise ich mein / weisen wir unser Kreditinstitut an, die vom Zahlungsempfänger auf mein / unser Konto gezogenen SEPA-Lastschriften einzulösen.<br><strong>Hinweis:</strong> Ich kann / Wir können innerhalb von acht Wochen, beginnend mit dem Belastungsdatum, die Erstattung des belasteten Betrages verlangen. Es gelten dabei die mit meinem / unserem Kreditinstitut vereinbarten Bedingungen.' +
+        '</p>' +
+        '<div style="display:flex;justify-content:space-between;margin-top:42px;gap:28px;font-size:11.5px;">' +
+          '<div style="flex:1;"><div style="border-bottom:1px solid #0f172a;height:22px;padding-top:4px;">' + state.date + '</div><div style="margin-top:3px;color:#475569;">Ort, Datum</div></div>' +
+          '<div style="flex:1;"><div style="border-bottom:1px solid #0f172a;height:22px;"></div><div style="margin-top:3px;color:#475569;">Unterschrift Kontoinhaber / Zahlungspflichtiger</div></div>' +
+        '</div>';
+    };
+
+    const opts = ['<option value="">-- Gesellschaft wählen --</option>'].concat(insList.map((v, i) => '<option value="' + i + '">' + v.name + '</option>')).join("");
+    leftBox.style.display = "block";
+    leftBox.innerHTML = '<div style="font-weight:bold;color:#0f2942;margin-bottom:8px;font-size:13.5px;">💳 SEPA-Daten ausfüllen</div>' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Versicherungsgesellschaft:</label>' +
+      '<select id="s_ins" style="width:100%;padding:6px;border:1px solid #0284c7;border-radius:5px;font-size:12px;font-weight:bold;">' + opts + '</select>' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Polizzen- / Antragsnummer:</label><input data-k="pol" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Kontoinhaber (Name / Firma):</label><input data-k="name" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Straße, Hausnummer:</label><input data-k="str" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">PLZ, Ort:</label><input data-k="ort" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Kreditinstitut (Bank):</label><input data-k="bank" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">IBAN:</label><input data-k="iban" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;font-family:monospace;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">BIC:</label><input data-k="bic" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;font-family:monospace;">' +
+      '<label style="display:block;font-weight:bold;font-size:11.5px;margin-top:6px;">Ort, Datum:</label><input data-k="date" value="' + state.date + '" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">';
+
+    document.getElementById("s_ins").onchange = e => { state.insIdx = e.target.value; redrawSepa(); };
+    leftBox.querySelectorAll("input[data-k]").forEach(inp => { inp.oninput = () => { state[inp.dataset.k] = inp.value; redrawSepa(); }; });
+    redrawSepa();
+  };
+});
+</script>
 </body>
 </html>
+
 
 
 
