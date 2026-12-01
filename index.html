@@ -1126,6 +1126,88 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script src="pth_clean_master.js"></script>
+<script>
+window.addEventListener("load", () => {
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    let ov = document.getElementById("pthUniversalOv");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "pthUniversalOv";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:999999;display:flex;align-items:center;justify-content:center;padding:12px;";
+      document.body.appendChild(ov);
+    }
+    ov.style.display = "flex";
+
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = formKey || Object.keys(forms).find(k => (forms[k].title || "").trim() === (title || "").trim()) || "";
+    const isSepa = (title || "").toLowerCase().includes("sepa");
+    const signUrl = "sign.html?m=mail&d=" + encodeURIComponent((title || "").slice(0, 26)) + "&e=office";
+
+    ov.innerHTML = '<div style="background:#e2e8f0;border-radius:12px;max-width:1180px;width:100%;height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4);">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;background:#0f2942;color:#fff;padding:10px 18px;gap:10px;flex-wrap:wrap;">' +
+        '<strong style="font-size:15px;">📄 ' + title + '</strong>' +
+        '<div style="display:flex;gap:8px;align-items:center;">' +
+          '<button type="button" onclick="window.print()" style="padding:7px 14px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">🖨️ Drucken / PDF</button>' +
+          '<a href="' + signUrl + '" target="_blank" style="padding:7px 14px;background:#0284c7;color:#fff;text-decoration:none;border-radius:6px;font-weight:bold;">📱 Digital unterschreiben</a>' +
+          '<button type="button" onclick="document.getElementById(\'pthUniversalOv\').style.display=\'none\'" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:7px 12px;font-weight:bold;cursor:pointer;">✕ Schließen</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="flex:1;overflow:auto;display:flex;gap:16px;padding:16px;justify-content:center;align-items:flex-start;flex-wrap:wrap;">' +
+        '<div id="pthAnhangPanel" style="width:320px;background:#fff;padding:14px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.08);"></div>' +
+        '<div id="pthCleanShadowHost" style="background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.15);"></div>' +
+      '</div>' +
+    '</div>';
+
+    if (isSepa) {
+      document.getElementById("pthAnhangPanel").style.display = "none";
+      const host = document.getElementById("pthCleanShadowHost");
+      host.style.cssText = "width:210mm;min-height:297mm;padding:16mm;background:#fff;box-sizing:border-box;font-family:Arial,sans-serif;color:#0f172a;";
+      const hdr = typeof window.pthBuildSyncedHeaderHtml === "function" ? window.pthBuildSyncedHeaderHtml() : "";
+      const insList = typeof window.pthGetSepaInsurers === "function" ? window.pthGetSepaInsurers() : (window.PTH_SEPA_INSURERS || []);
+      const opts = ['<option value="">-- Bitte Versicherungsgesellschaft wählen --</option>']
+        .concat(insList.map((v, i) => '<option value="' + i + '">' + v.name + '</option>')).join("");
+
+      host.innerHTML = hdr +
+        '<h2 style="font-size:17px;border-bottom:2px solid #0f2942;padding-bottom:6px;margin:10px 0 14px;">SEPA-Lastschriftmandat (Abbuchungsauftrag)</h2>' +
+        '<div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px 12px;border-radius:6px;margin-bottom:14px;">' +
+          '<label style="font-size:11px;font-weight:bold;color:#334155;display:block;margin-bottom:4px;">Zahlungsempfänger (Versicherungsgesellschaft):</label>' +
+          '<select id="pthHpSepaSel" style="width:100%;padding:7px;border:1px solid #94a3b8;border-radius:5px;font-weight:bold;">' + opts + '</select>' +
+          '<div id="pthHpSepaInfo" style="margin-top:6px;font-size:12px;line-height:1.45;"></div>' +
+        '</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:12.5px;">' +
+          '<tr><td style="padding:6px 0;width:36%;font-weight:bold;">Polizzen- / Antragsnummer:</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;"></td></tr>' +
+          '<tr><td style="padding:6px 0;font-weight:bold;">Kontoinhaber (Name / Firma):</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;"></td></tr>' +
+          '<tr><td style="padding:6px 0;font-weight:bold;">Straße, Hausnummer:</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;"></td></tr>' +
+          '<tr><td style="padding:6px 0;font-weight:bold;">PLZ, Ort:</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;"></td></tr>' +
+          '<tr><td style="padding:6px 0;font-weight:bold;">Kreditinstitut (Bankname):</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;"></td></tr>' +
+          '<tr><td style="padding:6px 0;font-weight:bold;">IBAN Zahlungspflichtiger:</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;font-family:monospace;font-size:13.5px;"></td></tr>' +
+          '<tr><td style="padding:6px 0;font-weight:bold;">BIC:</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;font-family:monospace;"></td></tr>' +
+        '</table>' +
+        '<p style="font-size:11px;line-height:1.5;color:#334155;margin:16px 0;padding:10px;background:#f1f5f9;border-left:3px solid #0f2942;">' +
+          'Ich ermächtige / Wir ermächtigen den oben angeführten Zahlungsempfänger, Zahlungen von meinem / unserem Konto mittels SEPA-Lastschrift einzuziehen. Zugleich weise ich mein / weisen wir unser Kreditinstitut an, die vom Zahlungsempfänger auf mein / unser Konto gezogenen SEPA-Lastschriften einzulösen. Hinweis: Ich kann / Wir können innerhalb von acht Wochen, beginnend mit dem Belastungsdatum, die Erstattung des belasteten Betrages verlangen.' +
+        '</p>' +
+        '<div style="display:flex;justify-content:space-between;margin-top:44px;gap:24px;">' +
+          '<div style="flex:1;border-top:1px solid #0f172a;padding-top:4px;font-size:11px;">Ort, Datum</div>' +
+          '<div style="flex:1;border-top:1px solid #0f172a;padding-top:4px;font-size:11px;">Unterschrift Kontoinhaber / Zahlungspflichtiger</div>' +
+        '</div>';
+
+      const sel = document.getElementById("pthHpSepaSel");
+      const inf = document.getElementById("pthHpSepaInfo");
+      sel.onchange = () => {
+        const v = insList[Number(sel.value)];
+        inf.innerHTML = v ? ('<strong>' + v.name + '</strong> · ' + v.adr + '<br>Gläubiger-ID: <b>' + (v.cid || '-') + '</b>' + (v.iban ? ' · IBAN: <b>' + v.iban + '</b>' : '')) : '';
+      };
+      return;
+    }
+
+    // Für alle 9 Versicherungsformulare: Exaktes 1:1 A4-Originalblatt aus pth_clean_master.js rendern!
+    if (key && typeof window.pthRenderCleanForm === "function") {
+      window.pthRenderCleanForm(key);
+    }
+  };
+});
+</script>
 </body>
 </html>
 
@@ -2221,8 +2303,91 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script src="pth_clean_master.js"></script>
+<script>
+window.addEventListener("load", () => {
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    let ov = document.getElementById("pthUniversalOv");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "pthUniversalOv";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:999999;display:flex;align-items:center;justify-content:center;padding:12px;";
+      document.body.appendChild(ov);
+    }
+    ov.style.display = "flex";
+
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = formKey || Object.keys(forms).find(k => (forms[k].title || "").trim() === (title || "").trim()) || "";
+    const isSepa = (title || "").toLowerCase().includes("sepa");
+    const signUrl = "sign.html?m=mail&d=" + encodeURIComponent((title || "").slice(0, 26)) + "&e=office";
+
+    ov.innerHTML = '<div style="background:#e2e8f0;border-radius:12px;max-width:1180px;width:100%;height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4);">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;background:#0f2942;color:#fff;padding:10px 18px;gap:10px;flex-wrap:wrap;">' +
+        '<strong style="font-size:15px;">📄 ' + title + '</strong>' +
+        '<div style="display:flex;gap:8px;align-items:center;">' +
+          '<button type="button" onclick="window.print()" style="padding:7px 14px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">🖨️ Drucken / PDF</button>' +
+          '<a href="' + signUrl + '" target="_blank" style="padding:7px 14px;background:#0284c7;color:#fff;text-decoration:none;border-radius:6px;font-weight:bold;">📱 Digital unterschreiben</a>' +
+          '<button type="button" onclick="document.getElementById(\'pthUniversalOv\').style.display=\'none\'" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:7px 12px;font-weight:bold;cursor:pointer;">✕ Schließen</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="flex:1;overflow:auto;display:flex;gap:16px;padding:16px;justify-content:center;align-items:flex-start;flex-wrap:wrap;">' +
+        '<div id="pthAnhangPanel" style="width:320px;background:#fff;padding:14px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.08);"></div>' +
+        '<div id="pthCleanShadowHost" style="background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.15);"></div>' +
+      '</div>' +
+    '</div>';
+
+    if (isSepa) {
+      document.getElementById("pthAnhangPanel").style.display = "none";
+      const host = document.getElementById("pthCleanShadowHost");
+      host.style.cssText = "width:210mm;min-height:297mm;padding:16mm;background:#fff;box-sizing:border-box;font-family:Arial,sans-serif;color:#0f172a;";
+      const hdr = typeof window.pthBuildSyncedHeaderHtml === "function" ? window.pthBuildSyncedHeaderHtml() : "";
+      const insList = typeof window.pthGetSepaInsurers === "function" ? window.pthGetSepaInsurers() : (window.PTH_SEPA_INSURERS || []);
+      const opts = ['<option value="">-- Bitte Versicherungsgesellschaft wählen --</option>']
+        .concat(insList.map((v, i) => '<option value="' + i + '">' + v.name + '</option>')).join("");
+
+      host.innerHTML = hdr +
+        '<h2 style="font-size:17px;border-bottom:2px solid #0f2942;padding-bottom:6px;margin:10px 0 14px;">SEPA-Lastschriftmandat (Abbuchungsauftrag)</h2>' +
+        '<div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px 12px;border-radius:6px;margin-bottom:14px;">' +
+          '<label style="font-size:11px;font-weight:bold;color:#334155;display:block;margin-bottom:4px;">Zahlungsempfänger (Versicherungsgesellschaft):</label>' +
+          '<select id="pthHpSepaSel" style="width:100%;padding:7px;border:1px solid #94a3b8;border-radius:5px;font-weight:bold;">' + opts + '</select>' +
+          '<div id="pthHpSepaInfo" style="margin-top:6px;font-size:12px;line-height:1.45;"></div>' +
+        '</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:12.5px;">' +
+          '<tr><td style="padding:6px 0;width:36%;font-weight:bold;">Polizzen- / Antragsnummer:</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;"></td></tr>' +
+          '<tr><td style="padding:6px 0;font-weight:bold;">Kontoinhaber (Name / Firma):</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;"></td></tr>' +
+          '<tr><td style="padding:6px 0;font-weight:bold;">Straße, Hausnummer:</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;"></td></tr>' +
+          '<tr><td style="padding:6px 0;font-weight:bold;">PLZ, Ort:</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;"></td></tr>' +
+          '<tr><td style="padding:6px 0;font-weight:bold;">Kreditinstitut (Bankname):</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;"></td></tr>' +
+          '<tr><td style="padding:6px 0;font-weight:bold;">IBAN Zahlungspflichtiger:</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;font-family:monospace;font-size:13.5px;"></td></tr>' +
+          '<tr><td style="padding:6px 0;font-weight:bold;">BIC:</td><td><input style="width:100%;padding:6px;border:1px solid #94a3b8;font-family:monospace;"></td></tr>' +
+        '</table>' +
+        '<p style="font-size:11px;line-height:1.5;color:#334155;margin:16px 0;padding:10px;background:#f1f5f9;border-left:3px solid #0f2942;">' +
+          'Ich ermächtige / Wir ermächtigen den oben angeführten Zahlungsempfänger, Zahlungen von meinem / unserem Konto mittels SEPA-Lastschrift einzuziehen. Zugleich weise ich mein / weisen wir unser Kreditinstitut an, die vom Zahlungsempfänger auf mein / unser Konto gezogenen SEPA-Lastschriften einzulösen. Hinweis: Ich kann / Wir können innerhalb von acht Wochen, beginnend mit dem Belastungsdatum, die Erstattung des belasteten Betrages verlangen.' +
+        '</p>' +
+        '<div style="display:flex;justify-content:space-between;margin-top:44px;gap:24px;">' +
+          '<div style="flex:1;border-top:1px solid #0f172a;padding-top:4px;font-size:11px;">Ort, Datum</div>' +
+          '<div style="flex:1;border-top:1px solid #0f172a;padding-top:4px;font-size:11px;">Unterschrift Kontoinhaber / Zahlungspflichtiger</div>' +
+        '</div>';
+
+      const sel = document.getElementById("pthHpSepaSel");
+      const inf = document.getElementById("pthHpSepaInfo");
+      sel.onchange = () => {
+        const v = insList[Number(sel.value)];
+        inf.innerHTML = v ? ('<strong>' + v.name + '</strong> · ' + v.adr + '<br>Gläubiger-ID: <b>' + (v.cid || '-') + '</b>' + (v.iban ? ' · IBAN: <b>' + v.iban + '</b>' : '')) : '';
+      };
+      return;
+    }
+
+    // Für alle 9 Versicherungsformulare: Exaktes 1:1 A4-Originalblatt aus pth_clean_master.js rendern!
+    if (key && typeof window.pthRenderCleanForm === "function") {
+      window.pthRenderCleanForm(key);
+    }
+  };
+});
+</script>
 </body>
 </html>
+
 
 
 
