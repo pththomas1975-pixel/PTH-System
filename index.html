@@ -711,6 +711,77 @@ window.addEventListener("click", function(ev) {
   }
 }, true);
 </script>
+<script>
+window.pthRenderCustomerSheet = function(title, formKey) {
+  let ov = document.getElementById("pthUniversalOv");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "pthUniversalOv";
+    ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.85);z-index:999999;display:flex;align-items:center;justify-content:center;padding:12px;";
+    document.body.appendChild(ov);
+  }
+  ov.style.display = "flex";
+
+  const logoL = localStorage.getItem("pth_l") || "";
+  const logoR = localStorage.getItem("pth_r") || "";
+  const forms = window.PTH_ANHANG_FORMS || {};
+  const f = formKey ? forms[formKey] : null;
+  const isSepa = title.toLowerCase().includes("sepa");
+
+  const fields = isSepa
+    ? ["Kontoinhaber (Vor- und Nachname / Firma)", "Straße, Hausnummer, PLZ, Ort", "Kreditinstitut (Bankname)", "IBAN", "BIC", "Versicherungsgesellschaft / Polizzennummer", "Ort, Datum"]
+    : (f && Array.isArray(f.fields) ? f.fields.map(x => x.label || x) : ["Vor- und Nachname / Firma", "Geburtsdatum", "Straße, PLZ, Ort", "Telefon / E-Mail", "Polizzennummer / Kennzeichen", "Anliegen / Bemerkung", "Ort, Datum"]);
+
+  const fieldsHtml = fields.map((lbl, i) =>
+    '<div style="margin-bottom:10px;">' +
+    '<label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">' + lbl + '</label>' +
+    '<input type="text" placeholder="Hier eintragen..." style="width:100%;padding:8px 10px;border:1px solid #94a3b8;border-radius:6px;font-size:13.5px;box-sizing:border-box;background:#f8fafc;">' +
+    '</div>'
+  ).join("");
+
+  const legalNote = isSepa
+    ? "Ich ermächtige die angeführte Versicherungsgesellschaft, Zahlungen von meinem Konto mittels SEPA-Lastschrift einzuziehen. Zugleich weise ich mein Kreditinstitut an, die gezogenen Lastschriften einzulösen."
+    : (f && f.text ? f.text : "Ich bestätige die Richtigkeit der vorstehenden Angaben und beauftrage die PTH Finanz- und Versicherungsservice GmbH mit der Durchführung.");
+
+  const signUrl = "sign.html?m=mail&d=" + encodeURIComponent(title.slice(0, 26)) + "&e=office";
+
+  ov.innerHTML = '<div style="background:#fff;border-radius:12px;max-width:780px;width:100%;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;background:#0f2942;color:#fff;padding:12px 18px;">' +
+      '<strong style="font-size:15px;">📄 ' + title + '</strong>' +
+      '<button type="button" onclick="document.getElementById(\'pthUniversalOv\').style.display=\'none\'" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-weight:bold;cursor:pointer;">✕ Schließen</button>' +
+    '</div>' +
+    '<div id="pthPrintArea" style="padding:24px 28px;overflow:auto;flex:1;color:#0f172a;font-family:Arial,sans-serif;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f2942;padding-bottom:12px;margin-bottom:18px;gap:12px;">' +
+        '<div style="width:120px;">' + (logoL ? '<img src="' + logoL + '" style="max-height:54px;max-width:120px;">' : '<strong style="color:#b91c1c;font-size:18px;">PTH</strong>') + '</div>' +
+        '<div style="text-align:center;font-size:11px;line-height:1.45;color:#1e293b;">' +
+          '<strong style="font-size:13px;color:#0f2942;">PTH Finanz- und Versicherungsservice GmbH</strong><br>' +
+          'Standort 1: Wiener Neustädterstraße 7 · 2514 Traiskirchen · +43 2252 508747 · office@pth-online.at<br>' +
+          'Standort 2: Schwechaterstraße 81-83 · 2322 Zwölfaxing · +43 1 7061694 0 · zwoelfaxing@zulassung-pth.at' +
+        '</div>' +
+        '<div style="width:120px;text-align:right;">' + (logoR ? '<img src="' + logoR + '" style="max-height:54px;max-width:120px;">' : '<strong style="color:#b91c1c;font-size:18px;">PTH</strong>') + '</div>' +
+      '</div>' +
+      '<h2 style="margin:0 0 14px;font-size:17px;color:#0f2942;border-left:4px solid #0284c7;padding-left:10px;">' + title + '</h2>' +
+      fieldsHtml +
+      '<p style="font-size:11.5px;color:#475569;line-height:1.5;margin:14px 0 18px;background:#f1f5f9;padding:10px 12px;border-radius:6px;">' + legalNote + '</p>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
+        '<button type="button" onclick="window.print()" style="flex:1;min-width:180px;padding:12px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;">🖨️ Drucken / als PDF speichern</button>' +
+        '<a href="' + signUrl + '" target="_blank" style="flex:1;min-width:180px;padding:12px;background:#0284c7;color:#fff;text-decoration:none;text-align:center;border-radius:8px;font-weight:bold;font-size:14px;">📱 Digital am Handy unterschreiben</a>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+};
+
+window.addEventListener("click", function(ev) {
+  const card = ev.target.closest("#doc-grid .card");
+  if (!card) return;
+  const title = (card.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+  if (!title) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  const forms = window.PTH_ANHANG_FORMS || {};
+  const key = Object.keys(forms).find(k => (forms[k].title || "").trim() === title);
+  window.pthRenderCustomerSheet(title, key || "");
+}, true);
+</script>
 </body>
 </html>
 
@@ -1391,8 +1462,80 @@ window.addEventListener("click", function(ev) {
   }
 }, true);
 </script>
+<script>
+window.pthRenderCustomerSheet = function(title, formKey) {
+  let ov = document.getElementById("pthUniversalOv");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "pthUniversalOv";
+    ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.85);z-index:999999;display:flex;align-items:center;justify-content:center;padding:12px;";
+    document.body.appendChild(ov);
+  }
+  ov.style.display = "flex";
+
+  const logoL = localStorage.getItem("pth_l") || "";
+  const logoR = localStorage.getItem("pth_r") || "";
+  const forms = window.PTH_ANHANG_FORMS || {};
+  const f = formKey ? forms[formKey] : null;
+  const isSepa = title.toLowerCase().includes("sepa");
+
+  const fields = isSepa
+    ? ["Kontoinhaber (Vor- und Nachname / Firma)", "Straße, Hausnummer, PLZ, Ort", "Kreditinstitut (Bankname)", "IBAN", "BIC", "Versicherungsgesellschaft / Polizzennummer", "Ort, Datum"]
+    : (f && Array.isArray(f.fields) ? f.fields.map(x => x.label || x) : ["Vor- und Nachname / Firma", "Geburtsdatum", "Straße, PLZ, Ort", "Telefon / E-Mail", "Polizzennummer / Kennzeichen", "Anliegen / Bemerkung", "Ort, Datum"]);
+
+  const fieldsHtml = fields.map((lbl, i) =>
+    '<div style="margin-bottom:10px;">' +
+    '<label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">' + lbl + '</label>' +
+    '<input type="text" placeholder="Hier eintragen..." style="width:100%;padding:8px 10px;border:1px solid #94a3b8;border-radius:6px;font-size:13.5px;box-sizing:border-box;background:#f8fafc;">' +
+    '</div>'
+  ).join("");
+
+  const legalNote = isSepa
+    ? "Ich ermächtige die angeführte Versicherungsgesellschaft, Zahlungen von meinem Konto mittels SEPA-Lastschrift einzuziehen. Zugleich weise ich mein Kreditinstitut an, die gezogenen Lastschriften einzulösen."
+    : (f && f.text ? f.text : "Ich bestätige die Richtigkeit der vorstehenden Angaben und beauftrage die PTH Finanz- und Versicherungsservice GmbH mit der Durchführung.");
+
+  const signUrl = "sign.html?m=mail&d=" + encodeURIComponent(title.slice(0, 26)) + "&e=office";
+
+  ov.innerHTML = '<div style="background:#fff;border-radius:12px;max-width:780px;width:100%;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;background:#0f2942;color:#fff;padding:12px 18px;">' +
+      '<strong style="font-size:15px;">📄 ' + title + '</strong>' +
+      '<button type="button" onclick="document.getElementById(\'pthUniversalOv\').style.display=\'none\'" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-weight:bold;cursor:pointer;">✕ Schließen</button>' +
+    '</div>' +
+    '<div id="pthPrintArea" style="padding:24px 28px;overflow:auto;flex:1;color:#0f172a;font-family:Arial,sans-serif;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f2942;padding-bottom:12px;margin-bottom:18px;gap:12px;">' +
+        '<div style="width:120px;">' + (logoL ? '<img src="' + logoL + '" style="max-height:54px;max-width:120px;">' : '<strong style="color:#b91c1c;font-size:18px;">PTH</strong>') + '</div>' +
+        '<div style="text-align:center;font-size:11px;line-height:1.45;color:#1e293b;">' +
+          '<strong style="font-size:13px;color:#0f2942;">PTH Finanz- und Versicherungsservice GmbH</strong><br>' +
+          'Standort 1: Wiener Neustädterstraße 7 · 2514 Traiskirchen · +43 2252 508747 · office@pth-online.at<br>' +
+          'Standort 2: Schwechaterstraße 81-83 · 2322 Zwölfaxing · +43 1 7061694 0 · zwoelfaxing@zulassung-pth.at' +
+        '</div>' +
+        '<div style="width:120px;text-align:right;">' + (logoR ? '<img src="' + logoR + '" style="max-height:54px;max-width:120px;">' : '<strong style="color:#b91c1c;font-size:18px;">PTH</strong>') + '</div>' +
+      '</div>' +
+      '<h2 style="margin:0 0 14px;font-size:17px;color:#0f2942;border-left:4px solid #0284c7;padding-left:10px;">' + title + '</h2>' +
+      fieldsHtml +
+      '<p style="font-size:11.5px;color:#475569;line-height:1.5;margin:14px 0 18px;background:#f1f5f9;padding:10px 12px;border-radius:6px;">' + legalNote + '</p>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
+        '<button type="button" onclick="window.print()" style="flex:1;min-width:180px;padding:12px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;">🖨️ Drucken / als PDF speichern</button>' +
+        '<a href="' + signUrl + '" target="_blank" style="flex:1;min-width:180px;padding:12px;background:#0284c7;color:#fff;text-decoration:none;text-align:center;border-radius:8px;font-weight:bold;font-size:14px;">📱 Digital am Handy unterschreiben</a>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+};
+
+window.addEventListener("click", function(ev) {
+  const card = ev.target.closest("#doc-grid .card");
+  if (!card) return;
+  const title = (card.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+  if (!title) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  const forms = window.PTH_ANHANG_FORMS || {};
+  const key = Object.keys(forms).find(k => (forms[k].title || "").trim() === title);
+  window.pthRenderCustomerSheet(title, key || "");
+}, true);
+</script>
 </body>
 </html>
+
 
 
 
