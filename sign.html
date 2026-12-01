@@ -34,10 +34,10 @@
   </div>
   <script>
     const p = new URLSearchParams(location.search);
-    const docName = p.get("t1") || "PTH Versicherungsdokument";
-    const zielMail = p.get("mail") || "office@pth-service.at";
-    const peerId = p.get("peer") || "";
-    const mode = p.get("mode") || "both";
+    const docName = p.get("d") || p.get("t1") || "PTH Versicherungsdokument";
+    const zielMail = p.get("e") || p.get("mail") || "office@pth-service.at";
+    const peerId = p.get("p") || p.get("peer") || "";
+    const mode = p.get("m") || p.get("mode") || "both";
     document.getElementById("docTitle").innerText = docName;
     document.getElementById("mailInfo").innerText = "Empfänger: " + zielMail;
 
@@ -78,3 +78,4 @@
   </script>
 </body>
 </html>
+

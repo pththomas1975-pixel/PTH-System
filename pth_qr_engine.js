@@ -17,17 +17,17 @@
     }
     return res.subarray(data.length);
   }
-  const VTABLE = "0|19:7:1:|34:10:1:6,18|55:15:1:6,22|80:20:1:6,26|108:26:1:6,30|136:18:2:6,34".split("|");
+  const VTABLE = "0|19:7:1:|34:10:1:6,18|55:15:1:6,22|80:20:1:6,26|108:26:1:6,30|136:18:2:6,34|156:20:2:6,22,38|194:24:2:6,24,42|232:30:2:6,26,46|274:18:4:6,28,50".split("|");
   window.pthMakeIsoQr = function(text, scale) {
     scale = scale || 5;
     const bytes = new TextEncoder().encode(text);
     let ver = 1, cfg = null;
-    while (ver <= 6) {
+    while (ver <= 10) {
       const p = VTABLE.at(ver).split(":");
       if (Number(p.at(0)) >= bytes.length + 2) { cfg = p; break; }
       ver++;
     }
-    if (!cfg) return window.pthMakeIsoQr(text.slice(0, 130), scale);
+    if (!cfg) return window.pthMakeIsoQr(text.slice(0, 250), scale);
     const cap = Number(cfg.at(0)), ecLen = Number(cfg.at(1)), blocks = Number(cfg.at(2));
     const align = cfg.at(3) ? cfg.at(3).split(",").map(Number) : new Array();
     const sz = 17 + ver * 4, bits = new Array();
@@ -109,8 +109,10 @@
       const activeKey = Object.keys(forms).find(k => docSel && docSel.value === k) || "";
       const docTitle = (forms[activeKey]?.title || panelHdr || optTxt || "PTH Versicherungsdokument").trim();
       const fieldVals = Array.from(document.querySelectorAll("#pthAnhangPanel input")).map(i => i.value.trim()).filter(Boolean).slice(0, 3).join(" | ");
-      const base = ["https://pth", "thomas1975-pixel", ".github.io/PTH-System/sign.html?mode="].join("");
-      const url = base + encodeURIComponent(mode) + "&peer=" + encodeURIComponent(peer) + "&mail=" + encodeURIComponent(mail) + "&t1=" + encodeURIComponent(docTitle.slice(0, 22));
+      const base = ["https://pth", "thomas1975-pixel", ".github.io/PTH-System/sign.html?m="].join("");
+      const srTitle = (document.querySelector("#pthCleanShadowHost")?.shadowRoot?.querySelector("h2,h3,strong")?.innerText || "").trim();
+      const visTitle = (srTitle || docTitle || "PTH Versicherungsdokument").replace(/\s+/g, " ").trim();
+      const url = base + encodeURIComponent(mode) + "&d=" + encodeURIComponent(visTitle.slice(0, 32)) + "&e=" + encodeURIComponent(mail) + "&p=" + encodeURIComponent(peer);
       if (href) href.href = url;
       pic.style.cssText = "width:220px;height:220px;border:1px solid #cbd5e1;padding:10px;border-radius:8px;display:block;margin:0 auto;background:#fff;";
       pic.src = window.pthMakeIsoQr(url, 5);
@@ -132,6 +134,9 @@
     }, 900);
   });
 })();
+
+
+
 
 
 
