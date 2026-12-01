@@ -1585,6 +1585,65 @@ document.addEventListener("click", ev => {
   window.pthOpenDualSignModal(title);
 }, true);
 </script>
+<script>
+// 1. Zentraler Unterschrifts-Anker & Archiv-Speicherung
+window.pthSaveToArchive = function(meta) {
+  try {
+    const list = JSON.parse(localStorage.getItem("pth_signed_archive") || "[]");
+    list.unshift({
+      id: "ARC-" + Date.now(),
+      name: (meta.name || "Kunde").trim(),
+      date: meta.date || new Date().toISOString().slice(0, 10),
+      dateDisplay: new Date().toLocaleDateString("de-AT"),
+      docType: (meta.docType || "Formular").trim(),
+      insurer: (meta.insurer || "Allgemein").trim(),
+      html: meta.html || "",
+      sig: meta.sig || ""
+    });
+    localStorage.setItem("pth_signed_archive", JSON.stringify(list));
+  } catch(e) {}
+};
+
+window.pthApplySignatureToSheet = function(dataUrl) {
+  const sheet = document.getElementById("pthExactA4Sheet");
+  if (!sheet || !dataUrl) return;
+
+  // Fester Unterschrifts-Anker (data-pth-sig="1") suchen oder auf der rechten Unterschriftslinie verankern
+  let anchor = sheet.querySelector('[data-pth-sig="1"]');
+  if (!anchor) {
+    const candidates = Array.from(sheet.querySelectorAll("div, td")).filter(el => (el.innerText || "").includes("Unterschrift"));
+    anchor = candidates.at(-1)?.previousElementSibling || candidates.at(-1);
+    if (anchor) anchor.setAttribute("data-pth-sig", "1");
+  }
+  if (anchor) {
+    anchor.style.position = "relative";
+    anchor.style.minHeight = "48px";
+    let img = anchor.querySelector("img.pth-live-sig");
+    if (!img) {
+      img = document.createElement("img");
+      img.className = "pth-live-sig";
+      img.style.cssText = "max-height:54px;max-width:200px;display:block;margin:0 auto;mix-blend-mode:multiply;pointer-events:none;";
+      anchor.insertBefore(img, anchor.firstChild);
+    }
+    img.src = dataUrl;
+  }
+
+  // Metadaten (Name, Formulartyp, Anstalt) aus dem Formular auslesen und im Archiv sichern
+  const docTitle = (document.querySelector("#pthUniversalOv strong")?.innerText || "").replace(/^📄\s*/, "").trim();
+  const inputs = Array.from(document.querySelectorAll("#pthCustLeftInputs input"));
+  const customerName = inputs.map(i => i.value.trim()).find(v => v.length > 2 && !v.includes("@") && !/^\d+$/.test(v)) || "Kunde (Online)";
+  const sepaSel = document.getElementById("s_ins");
+  const insurer = (sepaSel && sepaSel.selectedIndex > 0) ? sepaSel.options.item(sepaSel.selectedIndex).text : (docTitle.split("–").at(0).trim() || "Allgemein");
+
+  window.pthSaveToArchive({
+    name: customerName,
+    docType: docTitle,
+    insurer: insurer,
+    html: sheet.innerHTML,
+    sig: dataUrl
+  });
+};
+</script>
 </body>
 </html>
 
@@ -3126,8 +3185,68 @@ document.addEventListener("click", ev => {
   window.pthOpenDualSignModal(title);
 }, true);
 </script>
+<script>
+// 1. Zentraler Unterschrifts-Anker & Archiv-Speicherung
+window.pthSaveToArchive = function(meta) {
+  try {
+    const list = JSON.parse(localStorage.getItem("pth_signed_archive") || "[]");
+    list.unshift({
+      id: "ARC-" + Date.now(),
+      name: (meta.name || "Kunde").trim(),
+      date: meta.date || new Date().toISOString().slice(0, 10),
+      dateDisplay: new Date().toLocaleDateString("de-AT"),
+      docType: (meta.docType || "Formular").trim(),
+      insurer: (meta.insurer || "Allgemein").trim(),
+      html: meta.html || "",
+      sig: meta.sig || ""
+    });
+    localStorage.setItem("pth_signed_archive", JSON.stringify(list));
+  } catch(e) {}
+};
+
+window.pthApplySignatureToSheet = function(dataUrl) {
+  const sheet = document.getElementById("pthExactA4Sheet");
+  if (!sheet || !dataUrl) return;
+
+  // Fester Unterschrifts-Anker (data-pth-sig="1") suchen oder auf der rechten Unterschriftslinie verankern
+  let anchor = sheet.querySelector('[data-pth-sig="1"]');
+  if (!anchor) {
+    const candidates = Array.from(sheet.querySelectorAll("div, td")).filter(el => (el.innerText || "").includes("Unterschrift"));
+    anchor = candidates.at(-1)?.previousElementSibling || candidates.at(-1);
+    if (anchor) anchor.setAttribute("data-pth-sig", "1");
+  }
+  if (anchor) {
+    anchor.style.position = "relative";
+    anchor.style.minHeight = "48px";
+    let img = anchor.querySelector("img.pth-live-sig");
+    if (!img) {
+      img = document.createElement("img");
+      img.className = "pth-live-sig";
+      img.style.cssText = "max-height:54px;max-width:200px;display:block;margin:0 auto;mix-blend-mode:multiply;pointer-events:none;";
+      anchor.insertBefore(img, anchor.firstChild);
+    }
+    img.src = dataUrl;
+  }
+
+  // Metadaten (Name, Formulartyp, Anstalt) aus dem Formular auslesen und im Archiv sichern
+  const docTitle = (document.querySelector("#pthUniversalOv strong")?.innerText || "").replace(/^📄\s*/, "").trim();
+  const inputs = Array.from(document.querySelectorAll("#pthCustLeftInputs input"));
+  const customerName = inputs.map(i => i.value.trim()).find(v => v.length > 2 && !v.includes("@") && !/^\d+$/.test(v)) || "Kunde (Online)";
+  const sepaSel = document.getElementById("s_ins");
+  const insurer = (sepaSel && sepaSel.selectedIndex > 0) ? sepaSel.options.item(sepaSel.selectedIndex).text : (docTitle.split("–").at(0).trim() || "Allgemein");
+
+  window.pthSaveToArchive({
+    name: customerName,
+    docType: docTitle,
+    insurer: insurer,
+    html: sheet.innerHTML,
+    sig: dataUrl
+  });
+};
+</script>
 </body>
 </html>
+
 
 
 
