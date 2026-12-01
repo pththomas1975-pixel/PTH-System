@@ -74,6 +74,19 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>#pthSyncedDownloadArea{display:none!important;}</style>
+<style id="pthPerfectA4Print">
+@media print {
+  @page { size: A4 portrait; margin: 8mm; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
+  body > *:not(#pthUniversalOv) { display: none !important; }
+  #pthUniversalOv { position: static !important; inset: auto !important; background: #fff !important; padding: 0 !important; display: block !important; height: auto !important; }
+  #pthUniversalOv > div { box-shadow: none !important; border-radius: 0 !important; max-width: 100% !important; height: auto !important; overflow: visible !important; background: #fff !important; }
+  #pthUniversalOv > div > div:first-child, #pthCustLeftInputs, #pthAnhangPanel, select { display: none !important; }
+  #pthUniversalOv > div > div:last-child { padding: 0 !important; display: block !important; overflow: visible !important; }
+  #pthExactA4Sheet { width: 100% !important; max-width: 194mm !important; min-height: auto !important; padding: 6mm 8mm !important; box-shadow: none !important; margin: 0 auto !important; page-break-inside: avoid !important; }
+  #pthExactA4Sheet img { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
 </head>
 <body>
 <header><div class="wrap h-sym">
@@ -2933,6 +2946,7 @@ window.addEventListener("load", () => {
 </script>
 </body>
 </html>
+
 
 
 
