@@ -98,7 +98,7 @@
       Array.from(pic.parentElement.children).forEach(el => { if (el.tagName === "DIV" && !el.querySelector("button,a,h3,p")) el.style.display = "none"; });
       const mode = document.getElementById("sigMode")?.value || "both";
       const peer = window.pthPeerId || "";
-      const mail = document.getElementById("f5")?.value || "office@pth-service.at";
+      const mailEl = document.getElementById("f5") || Array.from(document.querySelectorAll(".links select, .links input")).find(el => (el.value||"").includes("@")); const mail = (mailEl?.value || "office@pth-service.at").trim();
       const forms = window.PTH_ANHANG_FORMS || {};
       const docSel = Array.from(document.querySelectorAll(".links select")).find(s => s.parentElement?.querySelector("button")?.innerText?.includes("Löschen"));
       const title = forms[docSel?.value]?.title || (docSel ? (docSel.options.item(docSel.selectedIndex)?.text || "").replace(/^[📄🟢💳]\s*/, "").trim() : "") || "PTH-Dokument";
@@ -124,3 +124,4 @@
     }, 900);
   });
 })();
+

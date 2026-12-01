@@ -56,7 +56,7 @@
 </div>
 <script>
   const p = new URLSearchParams(window.location.search);
-  const zielEmail = p.get('mail') || "office@pth-service.at";
+  const zielEmail = (p.get("mail") || "office@pth-service.at").trim();
   if(p.get('f1')) document.getElementById('f1').innerText = p.get('f1');
   if(p.get('f2')) document.getElementById('f2').innerText = p.get('f2');
   if(p.get('t1')) { document.getElementById('t1').innerText = p.get('t1'); document.getElementById('t2').innerText = 'Kundenunterschrift · ' + (p.get('mail') || 'office@pth-service.at'); }
@@ -180,6 +180,7 @@
 <script src="sign_auto_mail.js"></script>
 </body>
 </html>
+
 
 
 
