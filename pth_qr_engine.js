@@ -101,8 +101,14 @@
       const mailEl = document.getElementById("f5") || Array.from(document.querySelectorAll(".links select, .links input")).find(el => (el.value||"").includes("@")); const mail = (mailEl?.value || "office@pth-service.at").trim();
       const forms = window.PTH_ANHANG_FORMS || {};
       const docSel = Array.from(document.querySelectorAll(".links select")).find(s => s.parentElement?.querySelector("button")?.innerText?.includes("Löschen"));
-      const title = forms[docSel?.value]?.title || (docSel ? (docSel.options.item(docSel.selectedIndex)?.text || "").replace(/^[📄🟢💳]\s*/, "").trim() : "") || "PTH-Dokument";
-      const url = "https://github.io" + encodeURIComponent(mode) + "&peer=" + encodeURIComponent(peer) + "&mail=" + encodeURIComponent(mail) + "&t1=" + encodeURIComponent(title.slice(0, 18));
+      const forms = window.PTH_ANHANG_FORMS || {};
+      const allSels = Array.from(document.querySelectorAll(".links select"));
+      const docSel = allSels.find(s => s.parentElement?.querySelector("button")?.innerText?.includes("Löschen")) || allSels.at(-1);
+      const valKey = docSel?.value || "";
+      const optTxt = docSel && docSel.selectedIndex >= 0 ? (docSel.options.item(docSel.selectedIndex)?.text || "").replace(/^[📄🟢💳📂]\s*/, "").trim() : "";
+      const panelHdr = (document.querySelector("#pthAnhangPanel")?.innerText || "").split("\n").at(0)?.replace(/^✍️\s*/, "").trim();
+      const title = (forms[valKey]?.title || panelHdr || optTxt || document.getElementById("t1")?.value || "PTH Versicherungsdokument").trim();
+      const url = ["https://pththomas1975-pixel","github.io/PTH-System/sign.html?mode="].join(".") + encodeURIComponent(mode) + "&peer=" + encodeURIComponent(peer) + "&mail=" + encodeURIComponent(mail) + "&t1=" + encodeURIComponent(title.slice(0, 18));
       if (href) href.href = url;
       pic.style.cssText = "width:220px;height:220px;border:1px solid #cbd5e1;padding:10px;border-radius:8px;display:block;margin:0 auto;background:#fff;";
       pic.src = window.pthMakeIsoQr(url, 5);
@@ -124,4 +130,8 @@
     }, 900);
   });
 })();
+
+
+
+
 

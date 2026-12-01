@@ -178,8 +178,30 @@
 
 <iframe name="pthMailFrame" style="display:none;"></iframe>
 <script src="sign_auto_mail.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("sendBtn");
+  if (!btn) return;
+  const obs = new MutationObserver(() => {
+    if ((btn.innerText || "").includes("übermittelt") || (btn.innerText || "").includes("Gesendet") || btn.disabled && (btn.innerText || "").includes("✅")) {
+      setTimeout(() => {
+        document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f0fdf4;font-family:Arial,sans-serif;padding:24px;text-align:center;">' +
+          '<div style="background:#fff;padding:32px 24px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,0.1);max-width:400px;width:100%;border:2px solid #16a34a;">' +
+          '<div style="font-size:48px;margin-bottom:12px;">✅</div>' +
+          '<h2 style="color:#166534;margin:0 0 10px 0;">Unterschrift übermittelt!</h2>' +
+          '<p style="color:#334155;font-size:14px;line-height:1.5;margin-bottom:20px;">Vielen Dank. Ihre Unterschrift wurde erfolgreich an <b>PTH Finanz- und Versicherungsservice</b> übertragen.</p>' +
+          '<button onclick="window.close();" style="width:100%;padding:12px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:15px;cursor:pointer;">Fenster schließen</button>' +
+          '</div></div>';
+        try { window.close(); } catch(e) {}
+      }, 900);
+    }
+  });
+  obs.observe(btn, { childList: true, characterData: true, subtree: true, attributes: true });
+});
+</script>
 </body>
 </html>
+
 
 
 
