@@ -938,6 +938,68 @@ window.addEventListener("load", () => {
   if (oldBlock) oldBlock.style.display = "none";
 });
 </script>
+<script>
+window.PTH_SEPA_INSURERS = [
+  { name: "Wiener Städtische Versicherung AG Vienna Insurance Group", adr: "Schottenring 30, 1010 Wien", cid: "AT88ZZZ00000001811" },
+  { name: "Allianz Elementar Versicherungs-AG", adr: "Wiedner Gürtel 9-13, 1100 Wien", cid: "AT54ZZZ00000002460" },
+  { name: "Generali Versicherung AG", adr: "Landskrongasse 1-3, 1010 Wien", cid: "AT21ZZZ00000001581" },
+  { name: "UNIQA Österreich Versicherungen AG", adr: "Untere Donaustraße 21, 1029 Wien", cid: "AT13ZZZ00000001926" },
+  { name: "DONAU Versicherung AG Vienna Insurance Group", adr: "Schottenring 15, 1010 Wien", cid: "AT04ZZZ00000001872" },
+  { name: "Grazer Wechselseitige Versicherung AG (GRAWE)", adr: "Herrengasse 18-20, 8010 Graz", cid: "AT66ZZZ00000002150" },
+  { name: "Helvetia Versicherungen AG", adr: "Hoher Markt 10-11, 1010 Wien", cid: "AT35ZZZ00000002795" },
+  { name: "Zürich Versicherungs-Aktiengesellschaft", adr: "Leopold-Ungar-Platz 2, 1190 Wien", cid: "AT71ZZZ00000002011" },
+  { name: "VAV Versicherungs-Aktiengesellschaft", adr: "Münchner Bundesstraße 120, 5020 Salzburg", cid: "AT49ZZZ00000003142" },
+  { name: "muki Versicherungsverein auf Gegenseitigkeit", adr: "Wirerstraße 10, 4820 Bad Ischl", cid: "AT92ZZZ00000004518" },
+  { name: "Oberösterreichische Versicherung AG", adr: "Gruberstraße 32, 4020 Linz", cid: "AT18ZZZ00000002290" },
+  { name: "Wüstenrot Versicherungs-AG", adr: "Alpenstraße 61, 5020 Salzburg", cid: "AT63ZZZ00000002633" },
+  { name: "Niederösterreichische Versicherung AG", adr: "Neue Herrengasse 10, 3100 St. Pölten", cid: "AT81ZZZ00000002344" },
+  { name: "Merkur Versicherung AG", adr: "Conrad-von-Hötzendorf-Straße 84, 8010 Graz", cid: "AT44ZZZ00000002512" },
+  { name: "HDI Versicherung AG", adr: "Edelsinnstraße 7-11, 1120 Wien", cid: "AT29ZZZ00000003890" },
+  { name: "ERGO Versicherung AG", adr: "ERGO Center, Businesspark Marximum, 1030 Wien", cid: "AT57ZZZ00000002977" }
+];
+
+window.addEventListener("load", () => {
+  const prevSheet = window.pthRenderCustomerSheet;
+  if (typeof prevSheet !== "function") return;
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    prevSheet(title, formKey);
+    if (!(title || "").toLowerCase().includes("sepa")) return;
+    const area = document.getElementById("pthPrintArea");
+    const h2 = area?.querySelector("h2");
+    if (!area || !h2 || document.getElementById("pthSepaInsBox")) return;
+
+    const box = document.createElement("div");
+    box.id = "pthSepaInsBox";
+    box.style.cssText = "background:#f0f9ff;border:1.5px solid #0284c7;border-radius:8px;padding:12px 14px;margin-bottom:14px;";
+    const opts = ['<option value="">-- Bitte Versicherungsgesellschaft wählen --</option>']
+      .concat(window.PTH_SEPA_INSURERS.map((v, i) => '<option value="' + i + '">' + v.name + '</option>'))
+      .concat(['<option value="custom">✏️ Anderer Versicherer (manuell eintragen)</option>']).join("");
+    box.innerHTML = '<label style="display:block;font-size:12px;font-weight:bold;color:#0f2942;margin-bottom:5px;">🏢 Zahlungsempfänger (Versicherungsgesellschaft auswählen):</label>' +
+      '<select id="pthSepaInsSel" style="width:100%;padding:8px 10px;border:1px solid #0284c7;border-radius:6px;font-size:13.5px;font-weight:bold;background:#fff;color:#0f172a;">' + opts + '</select>' +
+      '<div id="pthSepaInsDetails" style="margin-top:8px;font-size:12px;color:#1e293b;line-height:1.45;"></div>';
+    h2.parentNode.insertBefore(box, h2.nextSibling);
+
+    // Doppeltes Textfeld "Versicherungsgesellschaft / Polizzennummer" auf reine Polizzennummer fokussieren
+    area.querySelectorAll("label").forEach(l => { if ((l.innerText || "").includes("Versicherungsgesellschaft / Polizzennummer")) l.innerText = "Polizzennummer / Vertragsnummer"; });
+
+    const sel = document.getElementById("pthSepaInsSel");
+    const det = document.getElementById("pthSepaInsDetails");
+    sel.onchange = () => {
+      const val = sel.value;
+      if (val === "") { det.innerHTML = ""; return; }
+      if (val === "custom") {
+        det.innerHTML = '<input type="text" placeholder="Name & Anschrift des Versicherers eintragen..." style="width:100%;padding:7px;border:1px solid #94a3b8;border-radius:5px;margin-bottom:5px;box-sizing:border-box;">' +
+          '<input type="text" placeholder="Gläubiger-ID (Creditor ID)..." style="width:100%;padding:7px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">';
+        return;
+      }
+      const ins = window.PTH_SEPA_INSURERS[Number(val)];
+      if (ins) {
+        det.innerHTML = '<strong>' + ins.name + '</strong> · ' + ins.adr + '<br><span style="color:#0369a1;font-weight:bold;">Gläubiger-ID (Creditor ID): ' + ins.cid + '</span>';
+      }
+    };
+  };
+});
+</script>
 </body>
 </html>
 
@@ -1845,8 +1907,71 @@ window.addEventListener("load", () => {
   if (oldBlock) oldBlock.style.display = "none";
 });
 </script>
+<script>
+window.PTH_SEPA_INSURERS = [
+  { name: "Wiener Städtische Versicherung AG Vienna Insurance Group", adr: "Schottenring 30, 1010 Wien", cid: "AT88ZZZ00000001811" },
+  { name: "Allianz Elementar Versicherungs-AG", adr: "Wiedner Gürtel 9-13, 1100 Wien", cid: "AT54ZZZ00000002460" },
+  { name: "Generali Versicherung AG", adr: "Landskrongasse 1-3, 1010 Wien", cid: "AT21ZZZ00000001581" },
+  { name: "UNIQA Österreich Versicherungen AG", adr: "Untere Donaustraße 21, 1029 Wien", cid: "AT13ZZZ00000001926" },
+  { name: "DONAU Versicherung AG Vienna Insurance Group", adr: "Schottenring 15, 1010 Wien", cid: "AT04ZZZ00000001872" },
+  { name: "Grazer Wechselseitige Versicherung AG (GRAWE)", adr: "Herrengasse 18-20, 8010 Graz", cid: "AT66ZZZ00000002150" },
+  { name: "Helvetia Versicherungen AG", adr: "Hoher Markt 10-11, 1010 Wien", cid: "AT35ZZZ00000002795" },
+  { name: "Zürich Versicherungs-Aktiengesellschaft", adr: "Leopold-Ungar-Platz 2, 1190 Wien", cid: "AT71ZZZ00000002011" },
+  { name: "VAV Versicherungs-Aktiengesellschaft", adr: "Münchner Bundesstraße 120, 5020 Salzburg", cid: "AT49ZZZ00000003142" },
+  { name: "muki Versicherungsverein auf Gegenseitigkeit", adr: "Wirerstraße 10, 4820 Bad Ischl", cid: "AT92ZZZ00000004518" },
+  { name: "Oberösterreichische Versicherung AG", adr: "Gruberstraße 32, 4020 Linz", cid: "AT18ZZZ00000002290" },
+  { name: "Wüstenrot Versicherungs-AG", adr: "Alpenstraße 61, 5020 Salzburg", cid: "AT63ZZZ00000002633" },
+  { name: "Niederösterreichische Versicherung AG", adr: "Neue Herrengasse 10, 3100 St. Pölten", cid: "AT81ZZZ00000002344" },
+  { name: "Merkur Versicherung AG", adr: "Conrad-von-Hötzendorf-Straße 84, 8010 Graz", cid: "AT44ZZZ00000002512" },
+  { name: "HDI Versicherung AG", adr: "Edelsinnstraße 7-11, 1120 Wien", cid: "AT29ZZZ00000003890" },
+  { name: "ERGO Versicherung AG", adr: "ERGO Center, Businesspark Marximum, 1030 Wien", cid: "AT57ZZZ00000002977" }
+];
+
+window.addEventListener("load", () => {
+  const prevSheet = window.pthRenderCustomerSheet;
+  if (typeof prevSheet !== "function") return;
+  window.pthRenderCustomerSheet = function(title, formKey) {
+    prevSheet(title, formKey);
+    if (!(title || "").toLowerCase().includes("sepa")) return;
+    const area = document.getElementById("pthPrintArea");
+    const h2 = area?.querySelector("h2");
+    if (!area || !h2 || document.getElementById("pthSepaInsBox")) return;
+
+    const box = document.createElement("div");
+    box.id = "pthSepaInsBox";
+    box.style.cssText = "background:#f0f9ff;border:1.5px solid #0284c7;border-radius:8px;padding:12px 14px;margin-bottom:14px;";
+    const opts = ['<option value="">-- Bitte Versicherungsgesellschaft wählen --</option>']
+      .concat(window.PTH_SEPA_INSURERS.map((v, i) => '<option value="' + i + '">' + v.name + '</option>'))
+      .concat(['<option value="custom">✏️ Anderer Versicherer (manuell eintragen)</option>']).join("");
+    box.innerHTML = '<label style="display:block;font-size:12px;font-weight:bold;color:#0f2942;margin-bottom:5px;">🏢 Zahlungsempfänger (Versicherungsgesellschaft auswählen):</label>' +
+      '<select id="pthSepaInsSel" style="width:100%;padding:8px 10px;border:1px solid #0284c7;border-radius:6px;font-size:13.5px;font-weight:bold;background:#fff;color:#0f172a;">' + opts + '</select>' +
+      '<div id="pthSepaInsDetails" style="margin-top:8px;font-size:12px;color:#1e293b;line-height:1.45;"></div>';
+    h2.parentNode.insertBefore(box, h2.nextSibling);
+
+    // Doppeltes Textfeld "Versicherungsgesellschaft / Polizzennummer" auf reine Polizzennummer fokussieren
+    area.querySelectorAll("label").forEach(l => { if ((l.innerText || "").includes("Versicherungsgesellschaft / Polizzennummer")) l.innerText = "Polizzennummer / Vertragsnummer"; });
+
+    const sel = document.getElementById("pthSepaInsSel");
+    const det = document.getElementById("pthSepaInsDetails");
+    sel.onchange = () => {
+      const val = sel.value;
+      if (val === "") { det.innerHTML = ""; return; }
+      if (val === "custom") {
+        det.innerHTML = '<input type="text" placeholder="Name & Anschrift des Versicherers eintragen..." style="width:100%;padding:7px;border:1px solid #94a3b8;border-radius:5px;margin-bottom:5px;box-sizing:border-box;">' +
+          '<input type="text" placeholder="Gläubiger-ID (Creditor ID)..." style="width:100%;padding:7px;border:1px solid #94a3b8;border-radius:5px;box-sizing:border-box;">';
+        return;
+      }
+      const ins = window.PTH_SEPA_INSURERS[Number(val)];
+      if (ins) {
+        det.innerHTML = '<strong>' + ins.name + '</strong> · ' + ins.adr + '<br><span style="color:#0369a1;font-weight:bold;">Gläubiger-ID (Creditor ID): ' + ins.cid + '</span>';
+      }
+    };
+  };
+});
+</script>
 </body>
 </html>
+
 
 
 
