@@ -581,3 +581,26 @@ window.addEventListener('load', () => {
     if (ev.target && !ev.target.hasAttribute('data-ai')) window.pthRedrawActiveAnhang();
   });
 });
+
+window.addEventListener('load', () => {
+  const modal = document.getElementById('qrModal');
+  const pic = document.getElementById('qrPic');
+  const href = document.getElementById('qrHref');
+  if (!modal || !pic) return;
+
+  const ensureQrVisible = () => {
+    if (modal.style.display === 'none') return;
+    let targetUrl = (href && href.href && !href.href.endsWith('#')) ? href.href : '';
+    if (!targetUrl) {
+      const base = window.location.href.replace(/formular\.html.*$/i, 'sign.html');
+      const mode = document.getElementById('sigMode')?.value || 'both';
+      const title = (document.querySelector('#pthAnhangPanel')?.innerText || '').split('\n').at(0)?.replace(/^✍️\s*/, '').slice(0, 45) || 'PTH-Dokument';
+      targetUrl = base + '?mode=' + encodeURIComponent(mode) + '&t1=' + encodeURIComponent(title);
+      if (href) href.href = targetUrl;
+    }
+    if (!pic.src || pic.naturalWidth === 0) {
+      pic.src = 'https://qrserver.com' + encodeURIComponent(targetUrl);
+    }
+  };
+  new MutationObserver(() => setTimeout(ensureQrVisible, 120)).observe(modal, { attributes: true, attributeFilter: ['style'] });
+});
