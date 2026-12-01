@@ -672,6 +672,32 @@ window.addEventListener("load", () => {
   }, true);
 });
 </script>
+<script>
+window.addEventListener("click", function(ev) {
+  const btn = ev.target.closest("#doc-grid button, #doc-grid .card");
+  if (!btn) return;
+  const card = btn.closest(".card") || btn;
+  const title = (card.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+  if (!title) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+
+  if (title.includes("SEPA")) {
+    window.pthShowUniversalDoc(title, "formular.html?public=1&doc=sepa", "");
+    return;
+  }
+  const forms = window.PTH_ANHANG_FORMS || {};
+  const key = Object.keys(forms).find(k => (forms[k].title || "").trim() === title || title.includes((forms[k].title || "").slice(0, 18)));
+  if (key) {
+    window.pthShowUniversalDoc(title, "formular.html?public=1&doc=" + encodeURIComponent(key), "");
+    return;
+  }
+  const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
+  const found = hpDocs.find(d => (d.title || "").trim() === title);
+  if (found && typeof window.pthShowUniversalDoc === "function") {
+    window.pthShowUniversalDoc(title, found.data || found.dataUrl || "", "");
+  }
+}, true);
+</script>
 </body>
 </html>
 
@@ -1313,6 +1339,33 @@ window.addEventListener("load", () => {
   });
 })();
 </script>
+<script>
+window.addEventListener("click", function(ev) {
+  const btn = ev.target.closest("#doc-grid button, #doc-grid .card");
+  if (!btn) return;
+  const card = btn.closest(".card") || btn;
+  const title = (card.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+  if (!title) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+
+  if (title.includes("SEPA")) {
+    window.pthShowUniversalDoc(title, "formular.html?public=1&doc=sepa", "");
+    return;
+  }
+  const forms = window.PTH_ANHANG_FORMS || {};
+  const key = Object.keys(forms).find(k => (forms[k].title || "").trim() === title || title.includes((forms[k].title || "").slice(0, 18)));
+  if (key) {
+    window.pthShowUniversalDoc(title, "formular.html?public=1&doc=" + encodeURIComponent(key), "");
+    return;
+  }
+  const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
+  const found = hpDocs.find(d => (d.title || "").trim() === title);
+  if (found && typeof window.pthShowUniversalDoc === "function") {
+    window.pthShowUniversalDoc(title, found.data || found.dataUrl || "", "");
+  }
+}, true);
+</script>
 </body>
 </html>
+
 
