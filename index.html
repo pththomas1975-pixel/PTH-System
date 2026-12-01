@@ -1044,6 +1044,36 @@ window.addEventListener("load", () => {
   });
 })();
 </script>
+<script>
+window.pthExportFullStickData = function() {
+  const dump = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("pth_")) dump[k] = localStorage.getItem(k);
+  }
+  const code = "// PTH Komplett-Stand für USB-Stick (" + new Date().toLocaleString("de-AT") + ")\n" +
+    "window.PTH_STICK_DATA = " + JSON.stringify(dump, null, 2) + ";\n" +
+    "(function(){ try { Object.keys(window.PTH_STICK_DATA).forEach(k => { if (!localStorage.getItem(k)) localStorage.setItem(k, window.PTH_STICK_DATA[k]); }); } catch(e) {} })();\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([code], { type: "application/javascript;charset=utf-8" }));
+  a.download = "pth_stick_daten.js";
+  a.click();
+};
+
+window.addEventListener("load", () => {
+  const anchor = document.getElementById("pthInsurerAdminBox") || document.getElementById("pthLegalEditorBox");
+  if (!anchor || document.getElementById("pthStickExportBox")) return;
+  const box = document.createElement("div");
+  box.id = "pthStickExportBox";
+  box.className = "sz-block full";
+  box.style.cssText = "margin-top:14px;padding:12px;background:#ecfdf5;border:1.5px solid #16a34a;border-radius:8px;";
+  box.innerHTML = '<h3 style="margin:0 0 6px;font-size:14px;color:#166534;">🔌 USB-Stick Komplett-Export (für andere PCs)</h3>' +
+    '<p style="margin:0 0 8px;font-size:12px;color:#1e293b;">Exportiert alle geänderten Versicherer-Adressen, IBANs, Rechtstexte, Logos &amp; Formulare in die Datei <b>pth_stick_daten.js</b>. Lege diese Datei einfach in deinen Stick-Ordner <code>PTH-System\\</code>.</p>' +
+    '<button type="button" id="pthBtnStickExport" class="btn" style="background:#16a34a;color:#fff;font-weight:bold;padding:8px 14px;border:none;border-radius:6px;cursor:pointer;">💾 pth_stick_daten.js für USB-Stick herunterladen</button>';
+  anchor.parentNode.insertBefore(box, anchor.nextSibling);
+  document.getElementById("pthBtnStickExport").onclick = window.pthExportFullStickData;
+});
+</script>
 </body>
 </html>
 
@@ -2057,8 +2087,39 @@ window.addEventListener("load", () => {
   });
 })();
 </script>
+<script>
+window.pthExportFullStickData = function() {
+  const dump = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("pth_")) dump[k] = localStorage.getItem(k);
+  }
+  const code = "// PTH Komplett-Stand für USB-Stick (" + new Date().toLocaleString("de-AT") + ")\n" +
+    "window.PTH_STICK_DATA = " + JSON.stringify(dump, null, 2) + ";\n" +
+    "(function(){ try { Object.keys(window.PTH_STICK_DATA).forEach(k => { if (!localStorage.getItem(k)) localStorage.setItem(k, window.PTH_STICK_DATA[k]); }); } catch(e) {} })();\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([code], { type: "application/javascript;charset=utf-8" }));
+  a.download = "pth_stick_daten.js";
+  a.click();
+};
+
+window.addEventListener("load", () => {
+  const anchor = document.getElementById("pthInsurerAdminBox") || document.getElementById("pthLegalEditorBox");
+  if (!anchor || document.getElementById("pthStickExportBox")) return;
+  const box = document.createElement("div");
+  box.id = "pthStickExportBox";
+  box.className = "sz-block full";
+  box.style.cssText = "margin-top:14px;padding:12px;background:#ecfdf5;border:1.5px solid #16a34a;border-radius:8px;";
+  box.innerHTML = '<h3 style="margin:0 0 6px;font-size:14px;color:#166534;">🔌 USB-Stick Komplett-Export (für andere PCs)</h3>' +
+    '<p style="margin:0 0 8px;font-size:12px;color:#1e293b;">Exportiert alle geänderten Versicherer-Adressen, IBANs, Rechtstexte, Logos &amp; Formulare in die Datei <b>pth_stick_daten.js</b>. Lege diese Datei einfach in deinen Stick-Ordner <code>PTH-System\\</code>.</p>' +
+    '<button type="button" id="pthBtnStickExport" class="btn" style="background:#16a34a;color:#fff;font-weight:bold;padding:8px 14px;border:none;border-radius:6px;cursor:pointer;">💾 pth_stick_daten.js für USB-Stick herunterladen</button>';
+  anchor.parentNode.insertBefore(box, anchor.nextSibling);
+  document.getElementById("pthBtnStickExport").onclick = window.pthExportFullStickData;
+});
+</script>
 </body>
 </html>
+
 
 
 
