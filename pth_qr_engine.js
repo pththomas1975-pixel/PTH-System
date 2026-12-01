@@ -98,17 +98,19 @@
       Array.from(pic.parentElement.children).forEach(el => { if (el.tagName === "DIV" && !el.querySelector("button,a,h3,p")) el.style.display = "none"; });
       const mode = document.getElementById("sigMode")?.value || "both";
       const peer = window.pthPeerId || "";
-      const mailEl = document.getElementById("f5") || Array.from(document.querySelectorAll(".links select, .links input")).find(el => (el.value||"").includes("@")); const mail = (mailEl?.value || "office@pth-service.at").trim();
-      const forms = window.PTH_ANHANG_FORMS || {};
-      const docSel = Array.from(document.querySelectorAll(".links select")).find(s => s.parentElement?.querySelector("button")?.innerText?.includes("Löschen"));
+      const mailEl = document.getElementById("f5") || Array.from(document.querySelectorAll(".links select, .links input")).find(el => (el.value || "").includes("@"));
+      const mail = (mailEl?.value || "office@pth-service.at").trim();
       const forms = window.PTH_ANHANG_FORMS || {};
       const allSels = Array.from(document.querySelectorAll(".links select"));
       const docSel = allSels.find(s => s.parentElement?.querySelector("button")?.innerText?.includes("Löschen")) || allSels.at(-1);
       const valKey = docSel?.value || "";
       const optTxt = docSel && docSel.selectedIndex >= 0 ? (docSel.options.item(docSel.selectedIndex)?.text || "").replace(/^[📄🟢💳📂]\s*/, "").trim() : "";
       const panelHdr = (document.querySelector("#pthAnhangPanel")?.innerText || "").split("\n").at(0)?.replace(/^✍️\s*/, "").trim();
-      const title = (forms[valKey]?.title || panelHdr || optTxt || document.getElementById("t1")?.value || "PTH Versicherungsdokument").trim();
-      const url = ["https://pththomas1975-pixel","github.io/PTH-System/sign.html?mode="].join(".") + encodeURIComponent(mode) + "&peer=" + encodeURIComponent(peer) + "&mail=" + encodeURIComponent(mail) + "&t1=" + encodeURIComponent(title.slice(0, 18));
+      const activeKey = Object.keys(forms).find(k => docSel && docSel.value === k) || "";
+      const docTitle = (forms[activeKey]?.title || panelHdr || optTxt || "PTH Versicherungsdokument").trim();
+      const fieldVals = Array.from(document.querySelectorAll("#pthAnhangPanel input")).map(i => i.value.trim()).filter(Boolean).slice(0, 3).join(" | ");
+      const base = ["https://pththomas1975-pixel", "github.io/PTH-System/sign.html?mode="].join(".");
+      const url = base + encodeURIComponent(mode) + "&peer=" + encodeURIComponent(peer) + "&mail=" + encodeURIComponent(mail) + "&t1=" + encodeURIComponent(docTitle.slice(0, 36)) + "&main=" + encodeURIComponent(fieldVals.slice(0, 45));
       if (href) href.href = url;
       pic.style.cssText = "width:220px;height:220px;border:1px solid #cbd5e1;padding:10px;border-radius:8px;display:block;margin:0 auto;background:#fff;";
       pic.src = window.pthMakeIsoQr(url, 5);
@@ -130,8 +132,4 @@
     }, 900);
   });
 })();
-
-
-
-
 

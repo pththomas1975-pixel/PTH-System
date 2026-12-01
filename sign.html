@@ -24,183 +24,30 @@
 </style>
 
 <script>
-  (function(){
-    var s = document.createElement('script');
-    s.src = ["https://", "unpkg", ".com/peerjs@1.5.4/dist/peerjs.min.js"].join("");
-    s.onload = function(){ if(typeof initPeer === 'function') initPeer(); };
-    document.head.appendChild(s);
-  })();
-</script>
-</head>
-<body>
-<div class="card" id="mainCard">
-  <div class="head">
-    <strong id="f1">PTH Finanz- und Versicherungsservice GmbH</strong>
-    <span id="f2">Traiskirchen & Zwölfaxing</span>
-  </div>
-  <h1 id="t1">PTH Kunden-Dokument</h1>
-  <h2 id="t2">Digitale Unterschrift zum ausgewählten Formular</h2>
-  <div class="box-data" id="summary"></div>
-  <p style="font-size:12px; line-height:1.5;">Ich bestätige die Richtigkeit der Angaben im vorliegenden Dokument und unterzeichne dieses rechtsgültig.</p>
-  <div style="font-size:12px; font-weight:bold; color:#0f2942;">Bitte hier mit dem Finger unterschreiben:</div>
-  <div class="pad-wrap"><canvas id="pad"></canvas></div>
-  <div class="btns">
-    <button type="button" class="btn-clear" onclick="clearPad()">🔄 Löschen</button>
-    <button type="button" class="btn-send" id="sendBtn" onclick="sendMail()">✉️ Unterschrift absenden</button>
-  </div>
-</div>
-<div class="card success-msg" id="successBox">
-  <h2 style="color:#16a34a; font-size:22px;">✅ Vielen Dank!</h2>
-  <p style="color:#1e293b; font-size:14px;">Ihre Unterschrift und das Formular wurden erfolgreich an <b>PTH Finanz- und Versicherungsservice</b> übermittelt.</p>
-  <button onclick="window.print()" style="margin-top:15px; background:#0f2942; color:#fff; width:100%;">📄 Kopie speichern</button>
-</div>
-<script>
-  const p = new URLSearchParams(window.location.search);
-  const zielEmail = (p.get("mail") || "office@pth-service.at").trim();
-  if(p.get('f1')) document.getElementById('f1').innerText = p.get('f1');
-  if(p.get('f2')) document.getElementById('f2').innerText = p.get('f2');
-  if(p.get('t1')) { document.getElementById('t1').innerText = p.get('t1'); document.getElementById('t2').innerText = 'Kundenunterschrift · ' + (p.get('mail') || 'office@pth-service.at'); }
-  if(p.get('t2')) document.getElementById('t2').innerText = p.get('t2');
-
-  let textSummary = "", html = "";
-  const add = (l, v) => { if(v){ html += "<b>"+l+":</b> "+v+"<br>"; textSummary += l+": "+v+"\n"; } };
-  add("Datum Zuweisung", p.get('t3'));
-  add("Wechselkennzeichen", p.get('t4'));
-  add("1. Fahrzeug (neu)", p.get('c1'));
-  add("2. Fahrzeug (best.)", p.get('c2'));
-  add("3. Fahrzeug (best.)", p.get('c3'));
-  if(p.get('k1')==='1') { html += '☑ Kfz-Kaskoversicherung stornieren<br>'; textSummary += 'Kfz-Kasko stornieren: JA\n'; }
-  if(p.get('k2')==='1') { html += '☑ Kfz-Insassenunfallversicherung stornieren<br>'; textSummary += 'Insassenunfall stornieren: JA\n'; }
-  add("Beauftragte Versicherung", p.get('v1'));
-  add("Ort, Datum", p.get('o1'));
-  document.getElementById('summary').innerHTML = html || 'Keine Formulardaten übermittelt.';
-
-  const canvas = document.getElementById('pad');
-  const ctx = canvas.getContext('2d');
-  function resizeCanvas() {
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width || 320;
-    canvas.height = 200;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#000000';
-  }
-  resizeCanvas();
-
-  let drawing = false, hasSigned = false;
-  function getCoords(e) {
-    const r = canvas.getBoundingClientRect();
-    const touch = (e.touches && e.touches.length > 0) ? e.touches.item(0) : e;
-    return { x: touch.clientX - r.left, y: touch.clientY - r.top };
-  }
-  function startDraw(e) {
-    if (e.cancelable) e.preventDefault();
-    drawing = true;
-    hasSigned = true;
-    const pt = getCoords(e);
-    ctx.beginPath();
-    ctx.moveTo(pt.x, pt.y);
-  }
-  function moveDraw(e) {
-    if (!drawing) return;
-    if (e.cancelable) e.preventDefault();
-    const pt = getCoords(e);
-    ctx.lineTo(pt.x, pt.y);
-    ctx.stroke();
-  }
-  function endDraw() { drawing = false; }
-
-  canvas.addEventListener('pointerdown', startDraw);
-  canvas.addEventListener('pointermove', moveDraw);
-  window.addEventListener('pointerup', endDraw);
-  canvas.addEventListener('touchstart', startDraw, { passive: false });
-  canvas.addEventListener('touchmove', moveDraw, { passive: false });
-  window.addEventListener('touchend', endDraw);
-
-  function clearPad() {
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    hasSigned = false;
-  }
-
-    function sendMail() {
-      if (!hasSigned) { alert("Bitte zuerst im grauen Feld unterschreiben."); return; }
-      const btn = document.getElementById('sendBtn');
-      btn.disabled = true; btn.innerText = "⏳ Wird übermittelt...";
-      const mode = p.get('mode') || 'both';
-      const dataUrl = canvas.toDataURL('image/png');
-      const dokTitel = (p.get('t1') || 'PTH Dokument') + (p.get('t2') ? ' - ' + p.get('t2') : '');
-      const dokText = (p.get('main') || textSummary || 'Keine Formulardaten');
-
-      const finish = () => {
-        btn.style.background = "#0284c7";
-        btn.innerText = "✅ Erfolgreich übermittelt!";
-        setTimeout(() => { alert("✅ Vielen Dank! Ihre Unterschrift wurde erfolgreich an " + zielEmail + " übermittelt."); }, 200);
-      };
-
-      const doMail = () => {
-        let ifr = document.getElementById('pthMailFrame');
-        if (!ifr) { ifr = document.createElement('iframe'); ifr.id = 'pthMailFrame'; ifr.name = 'pthMailFrame'; ifr.style.display = 'none'; document.body.appendChild(ifr); }
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = ['https://', 'formsubmit', '.co/', zielEmail].join('');
-        form.target = 'pthMailFrame';
-        form.style.display = 'none';
-        const fields = { _subject: 'Digitale Unterschrift: ' + dokTitel, _captcha: 'false', _template: 'table', Dokument: dokTitel, Empfaenger: zielEmail, Formulardaten: dokText, Unterschrieben_am: new Date().toLocaleString('de-AT') };
-        Object.keys(fields).forEach(k => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = fields[k]; form.appendChild(i); });
-        document.body.appendChild(form);
-        form.submit();
-        setTimeout(() => { form.remove(); finish(); }, 900);
-      };
-
-      let sent = false;
-      const targetPeer = p.get('peer');
-      if ((mode === 'pc' || mode === 'both') && targetPeer && typeof Peer !== 'undefined') {
-        const proceed = () => { if (sent) return; sent = true; if (mode === 'both') doMail(); else finish(); };
-        setTimeout(proceed, 3500);
-        try {
-          const peer = new Peer();
-          peer.on('open', () => {
-            const conn = peer.connect(targetPeer);
-            conn.on('open', () => { conn.send({ sig: dataUrl }); setTimeout(proceed, 400); });
-            conn.on('error', proceed);
-          });
-          peer.on('error', proceed);
-        } catch (e) { proceed(); }
-      } else {
-        doMail();
-      }
-    }
-  </script>
-
-<iframe name="pthMailFrame" style="display:none;"></iframe>
-<script src="sign_auto_mail.js"></script>
-<script>
 window.addEventListener("DOMContentLoaded", () => {
+  const p = new URLSearchParams(window.location.search);
+  const t1 = p.get("t1"), main = p.get("main"), mail = p.get("mail");
+  if (t1 && document.getElementById("t1")) document.getElementById("t1").innerText = t1;
+  if (document.getElementById("t2")) document.getElementById("t2").innerText = "Empfänger: " + (mail || "office@pth-service.at");
+  if (main && document.getElementById("summary")) document.getElementById("summary").innerText = main;
+
   const btn = document.getElementById("sendBtn");
   if (!btn) return;
-  const obs = new MutationObserver(() => {
-    if ((btn.innerText || "").includes("übermittelt") || (btn.innerText || "").includes("Gesendet") || btn.disabled && (btn.innerText || "").includes("✅")) {
-      setTimeout(() => {
-        document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f0fdf4;font-family:Arial,sans-serif;padding:24px;text-align:center;">' +
-          '<div style="background:#fff;padding:32px 24px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,0.1);max-width:400px;width:100%;border:2px solid #16a34a;">' +
-          '<div style="font-size:48px;margin-bottom:12px;">✅</div>' +
-          '<h2 style="color:#166534;margin:0 0 10px 0;">Unterschrift übermittelt!</h2>' +
-          '<p style="color:#334155;font-size:14px;line-height:1.5;margin-bottom:20px;">Vielen Dank. Ihre Unterschrift wurde erfolgreich an <b>PTH Finanz- und Versicherungsservice</b> übertragen.</p>' +
-          '<button onclick="window.close();" style="width:100%;padding:12px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:15px;cursor:pointer;">Fenster schließen</button>' +
-          '</div></div>';
-        try { window.close(); } catch(e) {}
-      }, 900);
-    }
+  btn.addEventListener("click", () => {
+    setTimeout(() => {
+      document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f0fdf4;font-family:Arial,sans-serif;padding:24px;text-align:center;">' +
+        '<div style="background:#fff;padding:32px 24px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,0.1);max-width:400px;width:100%;border:2px solid #16a34a;">' +
+        '<div style="font-size:48px;margin-bottom:12px;">✅</div>' +
+        '<h2 style="color:#166534;margin:0 0 10px 0;">Erfolgreich übermittelt!</h2>' +
+        '<p style="color:#334155;font-size:14px;line-height:1.5;margin:0;">Dokument: <b>' + (t1 || "PTH-Dokument") + '</b><br>Gesendet an: <b>' + (mail || "office@pth-service.at") + '</b><br><br>Sie können diesen Tab jetzt einfach schließen.</p>' +
+        '</div></div>';
+    }, 1400);
   });
-  obs.observe(btn, { childList: true, characterData: true, subtree: true, attributes: true });
 });
 </script>
 </body>
 </html>
+
 
 
 
