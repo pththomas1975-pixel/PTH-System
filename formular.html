@@ -423,6 +423,14 @@ window.addEventListener("load", () => {
   setTimeout(applyDoc, 1400);
 });
 </script>
+<script>
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    const btns = Array.from(document.querySelectorAll("button")).filter(b => (b.innerText || "").includes("Formular-Bausteine / Felder bearbeiten"));
+    btns.slice(1).forEach(b => b.remove());
+  }, 600);
+});
+</script>
 </body>
 </html>
 
@@ -460,6 +468,7 @@ window.addEventListener("load", () => {
 
 
 <script src="mail_manager.js"></script>
+
 
 
 

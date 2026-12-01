@@ -143,3 +143,5 @@ window.PTH_ANHANG_FORMS = {
 };
 
 
+if (typeof PTH_ANHANG_FORMS !== 'undefined') window.PTH_ANHANG_FORMS = PTH_ANHANG_FORMS;
+
