@@ -37,10 +37,10 @@
     <strong id="f1">PTH Finanz- und Versicherungsservice GmbH</strong>
     <span id="f2">Traiskirchen & Zwölfaxing</span>
   </div>
-  <h1 id="t1">Wechselkennzeichen</h1>
-  <h2 id="t2">Freigabeansuchen – Vertragsauflösungsansuchen</h2>
+  <h1 id="t1">PTH Kunden-Dokument</h1>
+  <h2 id="t2">Digitale Unterschrift zum ausgewählten Formular</h2>
   <div class="box-data" id="summary"></div>
-  <p style="font-size:12px; line-height:1.5;">Ich beantrage die Stornierung der bestehenden Verträge zum Datum der Zuweisung und beauftrage die angeführte Versicherung mit der Vertragsauflösung beim Vorversicherer.</p>
+  <p style="font-size:12px; line-height:1.5;">Ich bestätige die Richtigkeit der Angaben im vorliegenden Dokument und unterzeichne dieses rechtsgültig.</p>
   <div style="font-size:12px; font-weight:bold; color:#0f2942;">Bitte hier mit dem Finger unterschreiben:</div>
   <div class="pad-wrap"><canvas id="pad"></canvas></div>
   <div class="btns">
@@ -58,7 +58,7 @@
   const zielEmail = p.get('mail') || "office@pth-service.at";
   if(p.get('f1')) document.getElementById('f1').innerText = p.get('f1');
   if(p.get('f2')) document.getElementById('f2').innerText = p.get('f2');
-  if(p.get('t1')) document.getElementById('t1').innerText = p.get('t1');
+  if(p.get('t1')) { document.getElementById('t1').innerText = p.get('t1'); document.getElementById('t2').innerText = 'Kundenunterschrift · ' + (p.get('mail') || 'office@pth-service.at'); }
   if(p.get('t2')) document.getElementById('t2').innerText = p.get('t2');
 
   let textSummary = "", html = "";
@@ -179,6 +179,7 @@
 <script src="sign_auto_mail.js"></script>
 </body>
 </html>
+
 
 
 
