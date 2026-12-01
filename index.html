@@ -890,6 +890,48 @@ window.pthBuildSyncedHeaderHtml = function() {
   '</div>';
 };
 </script>
+<script>
+window.pthGetLegalText = function(customDocText) {
+  if (customDocText) return customDocText;
+  const saved = localStorage.getItem("pth_legal_text");
+  if (saved && saved.trim()) return saved.trim();
+  const firma = (typeof window.C === "object" && window.C?.name) || document.querySelector("header h1, .brand-name")?.innerText?.trim() || "PTH Finanz- und Versicherungsservice GmbH";
+  return "Ich bestätige die Richtigkeit der vorstehenden Angaben und beauftrage die " + firma + " mit der Durchführung.";
+};
+
+window.addEventListener("load", () => {
+  // 1. Rechtstext-Editor direkt in die Systemzentrale einfügen
+  const szBody = document.querySelector("#szModal .sz-body, #szModal > div");
+  if (szBody && !document.getElementById("pthLegalEditorBox")) {
+    const box = document.createElement("div");
+    box.id = "pthLegalEditorBox";
+    box.className = "sz-block full";
+    box.style.cssText = "margin-top:12px;padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;";
+    box.innerHTML = '<h3 style="margin:0 0 6px;font-size:14px;color:#0f2942;">⚖️ Rechtstext / Unterschriften-Hinweis in Formularen</h3>' +
+      '<textarea id="pthLegalTextInput" rows="3" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;font-family:inherit;font-size:13px;box-sizing:border-box;"></textarea>' +
+      '<button type="button" id="pthSaveLegalBtn" style="margin-top:6px;padding:7px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">💾 Rechtstext speichern</button>';
+    szBody.appendChild(box);
+    const ta = document.getElementById("pthLegalTextInput");
+    ta.value = window.pthGetLegalText("");
+    document.getElementById("pthSaveLegalBtn").onclick = () => {
+      localStorage.setItem("pth_legal_text", ta.value.trim());
+      alert("✅ Rechtstext gespeichert! Alle Formulare übernehmen den neuen Text sofort.");
+    };
+  }
+
+  // 2. Beim Öffnen jedes Formulars den gespeicherten Rechtstext einsetzen
+  const prevRender = window.pthRenderCustomerSheet;
+  if (typeof prevRender === "function") {
+    window.pthRenderCustomerSheet = function(title, formKey) {
+      prevRender(title, formKey);
+      const area = document.getElementById("pthPrintArea");
+      const pTag = area?.querySelector("p");
+      const f = formKey ? (window.PTH_ANHANG_FORMS || {})[formKey] : null;
+      if (pTag) pTag.innerText = window.pthGetLegalText(f && f.text ? f.text : "");
+    };
+  }
+});
+</script>
 </body>
 </html>
 
@@ -1749,8 +1791,51 @@ window.pthBuildSyncedHeaderHtml = function() {
   '</div>';
 };
 </script>
+<script>
+window.pthGetLegalText = function(customDocText) {
+  if (customDocText) return customDocText;
+  const saved = localStorage.getItem("pth_legal_text");
+  if (saved && saved.trim()) return saved.trim();
+  const firma = (typeof window.C === "object" && window.C?.name) || document.querySelector("header h1, .brand-name")?.innerText?.trim() || "PTH Finanz- und Versicherungsservice GmbH";
+  return "Ich bestätige die Richtigkeit der vorstehenden Angaben und beauftrage die " + firma + " mit der Durchführung.";
+};
+
+window.addEventListener("load", () => {
+  // 1. Rechtstext-Editor direkt in die Systemzentrale einfügen
+  const szBody = document.querySelector("#szModal .sz-body, #szModal > div");
+  if (szBody && !document.getElementById("pthLegalEditorBox")) {
+    const box = document.createElement("div");
+    box.id = "pthLegalEditorBox";
+    box.className = "sz-block full";
+    box.style.cssText = "margin-top:12px;padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;";
+    box.innerHTML = '<h3 style="margin:0 0 6px;font-size:14px;color:#0f2942;">⚖️ Rechtstext / Unterschriften-Hinweis in Formularen</h3>' +
+      '<textarea id="pthLegalTextInput" rows="3" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;font-family:inherit;font-size:13px;box-sizing:border-box;"></textarea>' +
+      '<button type="button" id="pthSaveLegalBtn" style="margin-top:6px;padding:7px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">💾 Rechtstext speichern</button>';
+    szBody.appendChild(box);
+    const ta = document.getElementById("pthLegalTextInput");
+    ta.value = window.pthGetLegalText("");
+    document.getElementById("pthSaveLegalBtn").onclick = () => {
+      localStorage.setItem("pth_legal_text", ta.value.trim());
+      alert("✅ Rechtstext gespeichert! Alle Formulare übernehmen den neuen Text sofort.");
+    };
+  }
+
+  // 2. Beim Öffnen jedes Formulars den gespeicherten Rechtstext einsetzen
+  const prevRender = window.pthRenderCustomerSheet;
+  if (typeof prevRender === "function") {
+    window.pthRenderCustomerSheet = function(title, formKey) {
+      prevRender(title, formKey);
+      const area = document.getElementById("pthPrintArea");
+      const pTag = area?.querySelector("p");
+      const f = formKey ? (window.PTH_ANHANG_FORMS || {})[formKey] : null;
+      if (pTag) pTag.innerText = window.pthGetLegalText(f && f.text ? f.text : "");
+    };
+  }
+});
+</script>
 </body>
 </html>
+
 
 
 
