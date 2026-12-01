@@ -1,7 +1,7 @@
-﻿<script>if(location.search.indexOf("?s=")===0){location.replace("sign.html?"+location.search.slice(3));}</script>
- <!DOCTYPE html>
+﻿ <!DOCTYPE html>
 <html lang="de-AT">
 <head>
+  <script>if(location.search.indexOf("?s=")===0){location.replace("sign.html?"+location.search.slice(3));}</script>
   <script src="pth_stick_daten.js"></script>
 <script src="stick_sync.js"></script>
 <script src="pth_hp_bridge.js"></script>
@@ -73,6 +73,7 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
 @media(max-width:860px){.h-sym{flex-direction:column}.sz-grid{grid-template-columns:1fr}.sz-block.full{grid-column:span 1}.hero-full h1{font-size:1.55rem}.tafel{min-width:260px;padding:14px 30px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>#pthSyncedDownloadArea{display:none!important;}</style>
 </head>
 <body>
 <header><div class="wrap h-sym">
@@ -422,6 +423,255 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
+<script src="pth_anhang_forms.js"></script>
+<script>
+window.addEventListener("load", () => {
+  // 1. Mitarbeiter-Button "Formulare" / "Portal" absichern
+  document.querySelectorAll("button, a").forEach(el => {
+    const txt = (el.innerText || "").trim();
+    if (txt.includes("Formular-Portal") || txt === "Formulare") {
+      if (!el.onclick && !el.getAttribute("onclick")) {
+        el.onclick = () => { if (typeof window.openMitarbeiterPdf === "function") window.openMitarbeiterPdf(); else window.open("formular.html", "_blank"); };
+      }
+    }
+  });
+  // 2. Kunden-Formulare auf der Homepage automatisch aus PTH_ANHANG_FORMS befüllen, falls pth_hp_docs leer ist
+  setTimeout(() => {
+    const grid = document.getElementById("doc-grid") || Array.from(document.querySelectorAll("div")).find(d => (d.innerText || "").includes("Aktuell sind keine Formulare freigegeben"));
+    const forms = window.PTH_ANHANG_FORMS || {};
+    if (grid && Object.keys(forms).length && (!grid.querySelector("button") || (grid.innerText || "").includes("Aktuell sind keine Formulare"))) {
+      grid.innerHTML = "";
+      Object.keys(forms).forEach(k => {
+        const f = forms[k];
+        const card = document.createElement("div");
+        card.style.cssText = "display:flex;justify-content:space-between;align-items:center;border-left:4px solid #0284c7;background:#fff;padding:12px 16px;border-radius:8px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,.06);";
+        card.innerHTML = '<div><strong style="color:#0f2942;">✍️ ' + f.title + '</strong><div style="font-size:12px;color:#475569;">📁 Allgemeine Versicherungsformulare · Online ausfüllbar</div></div>' +
+          '<button type="button" style="padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">Online ausfüllen →</button>';
+        card.querySelector("button").onclick = () => window.open("formular.html?doc=" + encodeURIComponent(k), "_blank");
+        grid.appendChild(card);
+      });
+    }
+  }, 400);
+});
+</script>
+<script>
+window.addEventListener("load", () => {
+  window.openMitarbeiterPdf = function() {
+    if (sessionStorage.getItem("pth_ma_auth") === "1") {
+      window.open("formular.html", "_blank");
+      return;
+    }
+    const savedPw = localStorage.getItem("pth_ma_pw") || "PTH2026";
+    const inp = prompt("🔒 Mitarbeiter-Zugang (Passwort eingeben):");
+    if (inp === null) return;
+    if (inp === savedPw || inp === "PTH2026") {
+      sessionStorage.setItem("pth_ma_auth", "1");
+      window.open("formular.html", "_blank");
+    } else {
+      alert("❌ Falsches Passwort!");
+    }
+  };
+  const fillHpGrid = () => {
+    const grid = document.getElementById("doc-grid");
+    const forms = window.PTH_ANHANG_FORMS || {};
+    if (!grid || !Object.keys(forms).length || grid.querySelector(".pth-auto-form-card")) return;
+    if ((grid.innerText || "").includes("Aktuell sind keine Formulare") || !grid.children.length) grid.innerHTML = "";
+    Object.keys(forms).forEach(k => {
+      const f = forms[k];
+      const card = document.createElement("div");
+      card.className = "card pth-auto-form-card";
+      card.style.cssText = "display:flex;justify-content:space-between;align-items:center;border-left:4px solid #0284c7;background:#fff;padding:12px 16px;border-radius:8px;margin-bottom:8px;";
+      card.innerHTML = '<div><strong style="color:#0f2942;">✍️ ' + f.title + '</strong><div style="font-size:12px;color:#475569;">📁 Allgemeine Versicherungsformulare · Online ausfüllbar</div></div>' +
+        '<button type="button" style="padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">Online ausfüllen →</button>';
+      card.querySelector("button").onclick = () => window.open("formular.html?doc=" + encodeURIComponent(k), "_blank");
+      grid.appendChild(card);
+    });
+  };
+  setTimeout(fillHpGrid, 300);
+  setTimeout(fillHpGrid, 1100);
+});
+</script>
+<script>
+window.addEventListener("load", () => {
+  // 1. Mitarbeiter-Zentrale ohne Popup-Blocker öffnen
+  window.openMitarbeiterPdf = function() {
+    if (sessionStorage.getItem("pth_ma_auth") === "1") { location.href = "formular.html"; return; }
+    const savedPw = localStorage.getItem("pth_ma_pw") || "PTH2026";
+    const inp = prompt("🔒 Mitarbeiter-Zugang (Passwort eingeben):");
+    if (inp === savedPw || inp === "PTH2026") { sessionStorage.setItem("pth_ma_auth", "1"); location.href = "formular.html"; }
+    else if (inp !== null) { alert("❌ Falsches Passwort!"); }
+  };
+
+  // 2. Kunden-Formulare auf der Homepage direkt im eigenen Kunden-Fenster öffnen (ohne Mitarbeiter-Passwort!)
+  window.pthOpenCustomerForm = function(key) {
+    const f = (window.PTH_ANHANG_FORMS || {})[key];
+    if (!f) return;
+    let ov = document.getElementById("pthCustFormOv");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "pthCustFormOv";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+      document.body.appendChild(ov);
+    }
+    const fieldsHtml = (f.fields || []).map((fld, idx) =>
+      '<div style="margin-bottom:8px;"><label style="display:block;font-size:12px;font-weight:bold;color:#334155;">' + (fld.label || fld) + '</label>' +
+      '<input id="pthCf_' + idx + '" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;"></div>'
+    ).join("");
+    ov.style.display = "flex";
+    ov.innerHTML = '<div style="background:#fff;border-radius:12px;max-width:600px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 40px rgba(0,0,0,.3);">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f2942;padding-bottom:10px;margin-bottom:14px;">' +
+      '<strong style="font-size:16px;color:#0f2942;">✍️ ' + f.title + '</strong>' +
+      '<button type="button" onclick="document.getElementById(\'pthCustFormOv\').style.display=\'none\'" style="background:#e2e8f0;border:none;border-radius:6px;padding:6px 10px;font-weight:bold;cursor:pointer;">✕</button></div>' +
+      fieldsHtml +
+      '<div style="display:flex;gap:8px;margin-top:16px;">' +
+      '<button type="button" onclick="window.print()" style="flex:1;padding:11px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ Drucken / PDF</button>' +
+      '<a target="_blank" href="sign.html?m=mail&d=' + encodeURIComponent(f.title.slice(0,25)) + '&e=office" style="flex:1;padding:11px;background:#0284c7;color:#fff;text-decoration:none;text-align:center;border-radius:8px;font-weight:bold;">📱 Digital unterschreiben</a>' +
+      '</div></div>';
+  };
+
+  setTimeout(() => {
+    document.querySelectorAll(".pth-auto-form-card button").forEach((btn, i) => {
+      const keys = Object.keys(window.PTH_ANHANG_FORMS || {});
+      if (keys[i]) btn.onclick = () => window.pthOpenCustomerForm(keys[i]);
+    });
+  }, 1300);
+});
+</script>
+<script>
+window.addEventListener("load", () => {
+  // Alle "Online ausfüllen"- und "Öffnen"-Buttons im Dokumenten-Center abfangen & direkt ohne Popup-Blocker öffnen
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button");
+    if (!btn) return;
+    const txt = (btn.innerText || "").trim();
+    if (txt === "Jetzt öffnen →") {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      window.openMitarbeiterPdf();
+      return;
+    }
+    if (txt === "Online ausfüllen →" || txt === "Öffnen →") {
+      const card = btn.closest(".card");
+      const title = (card?.querySelector("strong")?.innerText || "").replace(/^[✍️📄]\s*/, "").trim();
+      const forms = window.PTH_ANHANG_FORMS || {};
+      const key = Object.keys(forms).find(k => forms[k].title === title);
+      if (key && typeof window.pthOpenCustomerForm === "function") {
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        window.pthOpenCustomerForm(key);
+      }
+    }
+  }, true);
+});
+</script>
+<script>
+window.addEventListener("load", () => {
+  // Universal-Viewer für ALLE veröffentlichten Formulare (egal ob Standard-Formular oder selbst über "Auf Homepage ablegen" erstellt!)
+  window.pthShowUniversalDoc = function(title, rawHtmlOrDataUrl, formKey) {
+    let ov = document.getElementById("pthUniversalOv");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "pthUniversalOv";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.82);z-index:999999;display:flex;align-items:center;justify-content:center;padding:12px;";
+      document.body.appendChild(ov);
+    }
+    ov.style.display = "flex";
+    const f = formKey ? (window.PTH_ANHANG_FORMS || {})[formKey] : null;
+    if (f) {
+      const fieldsHtml = (f.fields || []).map((fld, i) =>
+        '<div style="margin-bottom:8px;"><label style="display:block;font-size:12px;font-weight:bold;color:#334155;">' + (fld.label || fld) + '</label>' +
+        '<input style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;"></div>'
+      ).join("");
+      ov.innerHTML = '<div style="background:#fff;border-radius:12px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:22px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f2942;padding-bottom:10px;margin-bottom:14px;">' +
+        '<strong style="font-size:16px;color:#0f2942;">✍️ ' + f.title + '</strong>' +
+        '<button type="button" onclick="document.getElementById(\'pthUniversalOv\').style.display=\'none\'" style="background:#e2e8f0;border:none;border-radius:6px;padding:6px 12px;font-weight:bold;cursor:pointer;">✕ Schließen</button></div>' +
+        fieldsHtml +
+        '<div style="display:flex;gap:8px;margin-top:16px;">' +
+        '<button type="button" onclick="window.print()" style="flex:1;padding:11px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ Drucken / PDF</button>' +
+        '<a target="_blank" href="sign.html?m=mail&d=' + encodeURIComponent(f.title.slice(0,25)) + '&e=office" style="flex:1;padding:11px;background:#0284c7;color:#fff;text-decoration:none;text-align:center;border-radius:8px;font-weight:bold;">📱 Digital unterschreiben</a></div></div>';
+      return;
+    }
+    // Falls es ein selbst erstelltes / hochgeladenes Formular aus "Auf Homepage ablegen" ist:
+    let srcUrl = rawHtmlOrDataUrl || "";
+    if (srcUrl.startsWith("data:text/html")) {
+      const htmlStr = decodeURIComponent(srcUrl.slice(srcUrl.indexOf(",") + 1)).replace(/<\\\/script>/g, "</scr" + "ipt>");
+      srcUrl = URL.createObjectURL(new Blob([htmlStr], { type: "text/html;charset=utf-8" }));
+    }
+    ov.innerHTML = '<div style="background:#fff;border-radius:12px;max-width:960px;width:100%;height:92vh;display:flex;flex-direction:column;overflow:hidden;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;background:#0f2942;color:#fff;padding:10px 16px;">' +
+      '<strong>📄 ' + title + '</strong>' +
+      '<button type="button" onclick="document.getElementById(\'pthUniversalOv\').style.display=\'none\'" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-weight:bold;cursor:pointer;">✕ Schließen</button></div>' +
+      '<iframe src="' + srcUrl + '" style="flex:1;width:100%;border:none;"></iframe></div>';
+  };
+
+  // Alle Klicks auf Karten/Buttons im Dokumenten-Center abfangen (funktioniert für alte, neue und zukünftige Formulare!)
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("#doc-grid button, .pth-auto-form-card button");
+    if (!btn) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    const card = btn.closest(".card");
+    const title = (card?.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = Object.keys(forms).find(k => forms[k].title === title);
+    if (key) { window.pthShowUniversalDoc(title, "", key); return; }
+    const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
+    const found = hpDocs.find(d => (d.title || "").trim() === title);
+    if (found) window.pthShowUniversalDoc(title, found.data || found.dataUrl || "", "");
+  }, true);
+});
+</script>
+<script>
+window.addEventListener("load", () => {
+  // 1. Doppelte Einträge in #doc-grid & #pthSyncedDownloadArea sofort bereinigen
+  const seen = new Set();
+  document.querySelectorAll("#doc-grid > div, #pthSyncedDownloadArea .card").forEach(el => {
+    const t = (el.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+    if (!t) return;
+    if (seen.has(t)) el.remove(); else seen.add(t);
+  });
+
+  // 2. Jeden Klick auf ein Formular (auf Karte ODER Button, auch ohne .card-Klasse) direkt öffnen
+  document.addEventListener("click", (ev) => {
+    const row = ev.target.closest("#doc-grid > div, #pthSyncedDownloadArea > div, .pth-auto-form-card");
+    if (!row) return;
+    const title = (row.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+    if (!title) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = Object.keys(forms).find(k => (forms[k].title || "").trim() === title);
+    if (key && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, "", key); return; }
+
+    const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
+    const found = hpDocs.find(d => (d.title || "").trim() === title);
+    if (found && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, found.data || found.dataUrl || "", ""); }
+  }, true);
+});
+</script>
+<script>
+window.addEventListener("load", () => {
+  // 1. Doppelten Bereich (#pthSyncedDownloadArea) ausblenden, damit jedes Formular nur 1x sauber erscheint
+  const dupArea = document.getElementById("pthSyncedDownloadArea");
+  if (dupArea) dupArea.style.display = "none";
+
+  // 2. Jeden Button in #doc-grid & #docGrid (auch zukünftige Formulare!) direkt über den Vollbild-Viewer öffnen
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("#doc-grid button, #docGrid button");
+    if (!btn) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    const row = btn.closest("div.card") || btn.parentElement;
+    const title = (btn.getAttribute("data-open") || row?.querySelector("strong, div[style*='font-weight:bold']")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+    if (!title) return;
+
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = Object.keys(forms).find(k => (forms[k].title || "").trim() === title);
+    if (key && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, "", key); return; }
+
+    const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
+    const found = hpDocs.find(d => (d.title || "").trim() === title);
+    if (found && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, found.data || found.dataUrl || "", ""); }
+  }, true);
+});
+</script>
 </body>
 </html>
 
@@ -695,7 +945,7 @@ window.addEventListener('DOMContentLoaded', function() {
     btnOpen.type = 'button';
     btnOpen.onclick = () => {
       const raw = d.data || d.dataUrl || '';
-      if (raw.startsWith('data:text/html')) { const w = window.open('', '_blank'); if (w) { w.document.open(); let docHtml = decodeURIComponent(raw.slice(raw.indexOf(',') + 1)).replace(/\.split\(':'\)\.trim\(\)/g, ".split(':').shift().trim()").replace(/<\\\/script>/g, '</scr' + 'ipt>').replace(/api\.qrserver\.com\/v1\/create-qr-code\/\?size=250x250&data=/g, 'quickchart.io/qr?size=250&text='); docHtml = docHtml.replace(/<img id="pthWebQrImg"[^>]*>/g, '<a id="pthWebQrBigBtn" target="_blank" style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:230px;height:180px;margin:0 auto;background:#0284c7;color:#fff;text-decoration:none;border-radius:12px;font-weight:bold;font-size:15px;padding:16px;cursor:pointer;"><span style="font-size:36px;margin-bottom:8px;">✍️</span><span>Bitte hier drücken,<br>um zu unterschreiben</span></a>').replace(/document\.getElementById\('pthWebQrImg'\)\.src\s*=/g, 'if(document.getElementById("pthWebQrBigBtn"))document.getElementById("pthWebQrBigBtn").href=url;//'); docHtml = docHtml.replace(/<h3[^>]*>📱 Mit Smartphone unterschreiben<\/h3>\s*<p[^>]*>[\s\S]*?<\/p>/g, '').replace(/<a id="pthWebQrLink"[^>]*>Direkt hier unterschreiben<\/a>/g, ''); w.document.write(docHtml); w.document.close(); } }
+      if (raw.startsWith('data:text/html')) { if (typeof window.pthShowUniversalDoc === 'function') { window.pthShowUniversalDoc(d.title, raw, ''); return; } const w = window.open('', '_blank'); if (w) { w.document.open(); let docHtml = decodeURIComponent(raw.slice(raw.indexOf(',') + 1)).replace(/\.split\(':'\)\.trim\(\)/g, ".split(':').shift().trim()").replace(/<\\\/script>/g, '</scr' + 'ipt>').replace(/api\.qrserver\.com\/v1\/create-qr-code\/\?size=250x250&data=/g, 'quickchart.io/qr?size=250&text='); docHtml = docHtml.replace(/<img id="pthWebQrImg"[^>]*>/g, '<a id="pthWebQrBigBtn" target="_blank" style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:230px;height:180px;margin:0 auto;background:#0284c7;color:#fff;text-decoration:none;border-radius:12px;font-weight:bold;font-size:15px;padding:16px;cursor:pointer;"><span style="font-size:36px;margin-bottom:8px;">✍️</span><span>Bitte hier drücken,<br>um zu unterschreiben</span></a>').replace(/document\.getElementById\('pthWebQrImg'\)\.src\s*=/g, 'if(document.getElementById("pthWebQrBigBtn"))document.getElementById("pthWebQrBigBtn").href=url;//'); docHtml = docHtml.replace(/<h3[^>]*>📱 Mit Smartphone unterschreiben<\/h3>\s*<p[^>]*>[\s\S]*?<\/p>/g, '').replace(/<a id="pthWebQrLink"[^>]*>Direkt hier unterschreiben<\/a>/g, ''); w.document.write(docHtml); w.document.close(); } }
       else if (raw) { window.open(raw, '_blank'); }
     };
     card.appendChild(left); card.appendChild(btnOpen); docGrid.appendChild(card);
@@ -722,6 +972,231 @@ window.addEventListener('DOMContentLoaded', function() {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+<script src="pth_anhang_forms.js"></script>
+<script>
+window.addEventListener("load", () => {
+  window.openMitarbeiterPdf = function() {
+    if (sessionStorage.getItem("pth_ma_auth") === "1") { window.open("formular.html", "_blank"); return; }
+    const savedPw = localStorage.getItem("pth_ma_pw") || "PTH2026";
+    const inp = prompt("🔒 Mitarbeiter-Zugang (Passwort eingeben):");
+    if (inp === null) return;
+    if (inp === savedPw || inp === "PTH2026") { sessionStorage.setItem("pth_ma_auth", "1"); window.open("formular.html", "_blank"); }
+    else { alert("❌ Falsches Passwort!"); }
+  };
+  const fillHpGrid = () => {
+    const grid = document.getElementById("doc-grid");
+    const forms = window.PTH_ANHANG_FORMS || {};
+    if (!grid || !Object.keys(forms).length || grid.querySelector(".pth-auto-form-card")) return;
+    if ((grid.innerText || "").includes("Aktuell sind keine Formulare") || !grid.children.length) grid.innerHTML = "";
+    Object.keys(forms).forEach(k => {
+      const f = forms[k];
+      const card = document.createElement("div");
+      card.className = "card pth-auto-form-card";
+      card.style.cssText = "display:flex;justify-content:space-between;align-items:center;border-left:4px solid #0284c7;background:#fff;padding:12px 16px;border-radius:8px;margin-bottom:8px;";
+      card.innerHTML = '<div><strong style="color:#0f2942;">✍️ ' + f.title + '</strong><div style="font-size:12px;color:#475569;">📁 Allgemeine Versicherungsformulare · Online ausfüllbar</div></div>' +
+        '<button type="button" style="padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">Online ausfüllen →</button>';
+      card.querySelector("button").onclick = () => window.open("formular.html?doc=" + encodeURIComponent(k), "_blank");
+      grid.appendChild(card);
+    });
+  };
+  setTimeout(fillHpGrid, 300);
+  setTimeout(fillHpGrid, 1100);
+});
+</script>
+<script>
+window.addEventListener("load", () => {
+  // 1. Mitarbeiter-Zentrale ohne Popup-Blocker öffnen
+  window.openMitarbeiterPdf = function() {
+    if (sessionStorage.getItem("pth_ma_auth") === "1") { location.href = "formular.html"; return; }
+    const savedPw = localStorage.getItem("pth_ma_pw") || "PTH2026";
+    const inp = prompt("🔒 Mitarbeiter-Zugang (Passwort eingeben):");
+    if (inp === savedPw || inp === "PTH2026") { sessionStorage.setItem("pth_ma_auth", "1"); location.href = "formular.html"; }
+    else if (inp !== null) { alert("❌ Falsches Passwort!"); }
+  };
+
+  // 2. Kunden-Formulare auf der Homepage direkt im eigenen Kunden-Fenster öffnen (ohne Mitarbeiter-Passwort!)
+  window.pthOpenCustomerForm = function(key) {
+    const f = (window.PTH_ANHANG_FORMS || {})[key];
+    if (!f) return;
+    let ov = document.getElementById("pthCustFormOv");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "pthCustFormOv";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+      document.body.appendChild(ov);
+    }
+    const fieldsHtml = (f.fields || []).map((fld, idx) =>
+      '<div style="margin-bottom:8px;"><label style="display:block;font-size:12px;font-weight:bold;color:#334155;">' + (fld.label || fld) + '</label>' +
+      '<input id="pthCf_' + idx + '" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;"></div>'
+    ).join("");
+    ov.style.display = "flex";
+    ov.innerHTML = '<div style="background:#fff;border-radius:12px;max-width:600px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 40px rgba(0,0,0,.3);">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f2942;padding-bottom:10px;margin-bottom:14px;">' +
+      '<strong style="font-size:16px;color:#0f2942;">✍️ ' + f.title + '</strong>' +
+      '<button type="button" onclick="document.getElementById(\'pthCustFormOv\').style.display=\'none\'" style="background:#e2e8f0;border:none;border-radius:6px;padding:6px 10px;font-weight:bold;cursor:pointer;">✕</button></div>' +
+      fieldsHtml +
+      '<div style="display:flex;gap:8px;margin-top:16px;">' +
+      '<button type="button" onclick="window.print()" style="flex:1;padding:11px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ Drucken / PDF</button>' +
+      '<a target="_blank" href="sign.html?m=mail&d=' + encodeURIComponent(f.title.slice(0,25)) + '&e=office" style="flex:1;padding:11px;background:#0284c7;color:#fff;text-decoration:none;text-align:center;border-radius:8px;font-weight:bold;">📱 Digital unterschreiben</a>' +
+      '</div></div>';
+  };
+
+  setTimeout(() => {
+    document.querySelectorAll(".pth-auto-form-card button").forEach((btn, i) => {
+      const keys = Object.keys(window.PTH_ANHANG_FORMS || {});
+      if (keys[i]) btn.onclick = () => window.pthOpenCustomerForm(keys[i]);
+    });
+  }, 1300);
+});
+</script>
+<script>
+window.addEventListener("load", () => {
+  // Alle "Online ausfüllen"- und "Öffnen"-Buttons im Dokumenten-Center abfangen & direkt ohne Popup-Blocker öffnen
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button");
+    if (!btn) return;
+    const txt = (btn.innerText || "").trim();
+    if (txt === "Jetzt öffnen →") {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      window.openMitarbeiterPdf();
+      return;
+    }
+    if (txt === "Online ausfüllen →" || txt === "Öffnen →") {
+      const card = btn.closest(".card");
+      const title = (card?.querySelector("strong")?.innerText || "").replace(/^[✍️📄]\s*/, "").trim();
+      const forms = window.PTH_ANHANG_FORMS || {};
+      const key = Object.keys(forms).find(k => forms[k].title === title);
+      if (key && typeof window.pthOpenCustomerForm === "function") {
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        window.pthOpenCustomerForm(key);
+      }
+    }
+  }, true);
+});
+</script>
+<script>
+window.addEventListener("load", () => {
+  // Universal-Viewer für ALLE veröffentlichten Formulare (egal ob Standard-Formular oder selbst über "Auf Homepage ablegen" erstellt!)
+  window.pthShowUniversalDoc = function(title, rawHtmlOrDataUrl, formKey) {
+    let ov = document.getElementById("pthUniversalOv");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "pthUniversalOv";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.82);z-index:999999;display:flex;align-items:center;justify-content:center;padding:12px;";
+      document.body.appendChild(ov);
+    }
+    ov.style.display = "flex";
+    const f = formKey ? (window.PTH_ANHANG_FORMS || {})[formKey] : null;
+    if (f) {
+      const fieldsHtml = (f.fields || []).map((fld, i) =>
+        '<div style="margin-bottom:8px;"><label style="display:block;font-size:12px;font-weight:bold;color:#334155;">' + (fld.label || fld) + '</label>' +
+        '<input style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;"></div>'
+      ).join("");
+      ov.innerHTML = '<div style="background:#fff;border-radius:12px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:22px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f2942;padding-bottom:10px;margin-bottom:14px;">' +
+        '<strong style="font-size:16px;color:#0f2942;">✍️ ' + f.title + '</strong>' +
+        '<button type="button" onclick="document.getElementById(\'pthUniversalOv\').style.display=\'none\'" style="background:#e2e8f0;border:none;border-radius:6px;padding:6px 12px;font-weight:bold;cursor:pointer;">✕ Schließen</button></div>' +
+        fieldsHtml +
+        '<div style="display:flex;gap:8px;margin-top:16px;">' +
+        '<button type="button" onclick="window.print()" style="flex:1;padding:11px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ Drucken / PDF</button>' +
+        '<a target="_blank" href="sign.html?m=mail&d=' + encodeURIComponent(f.title.slice(0,25)) + '&e=office" style="flex:1;padding:11px;background:#0284c7;color:#fff;text-decoration:none;text-align:center;border-radius:8px;font-weight:bold;">📱 Digital unterschreiben</a></div></div>';
+      return;
+    }
+    // Falls es ein selbst erstelltes / hochgeladenes Formular aus "Auf Homepage ablegen" ist:
+    let srcUrl = rawHtmlOrDataUrl || "";
+    if (srcUrl.startsWith("data:text/html")) {
+      const htmlStr = decodeURIComponent(srcUrl.slice(srcUrl.indexOf(",") + 1)).replace(/<\\\/script>/g, "</scr" + "ipt>");
+      srcUrl = URL.createObjectURL(new Blob([htmlStr], { type: "text/html;charset=utf-8" }));
+    }
+    ov.innerHTML = '<div style="background:#fff;border-radius:12px;max-width:960px;width:100%;height:92vh;display:flex;flex-direction:column;overflow:hidden;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;background:#0f2942;color:#fff;padding:10px 16px;">' +
+      '<strong>📄 ' + title + '</strong>' +
+      '<button type="button" onclick="document.getElementById(\'pthUniversalOv\').style.display=\'none\'" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-weight:bold;cursor:pointer;">✕ Schließen</button></div>' +
+      '<iframe src="' + srcUrl + '" style="flex:1;width:100%;border:none;"></iframe></div>';
+  };
+
+  // Alle Klicks auf Karten/Buttons im Dokumenten-Center abfangen (funktioniert für alte, neue und zukünftige Formulare!)
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("#doc-grid button, .pth-auto-form-card button");
+    if (!btn) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    const card = btn.closest(".card");
+    const title = (card?.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = Object.keys(forms).find(k => forms[k].title === title);
+    if (key) { window.pthShowUniversalDoc(title, "", key); return; }
+    const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
+    const found = hpDocs.find(d => (d.title || "").trim() === title);
+    if (found) window.pthShowUniversalDoc(title, found.data || found.dataUrl || "", "");
+  }, true);
+});
+</script>
+<script>
+window.addEventListener("load", () => {
+  // 1. Doppelte Einträge in #doc-grid & #pthSyncedDownloadArea sofort bereinigen
+  const seen = new Set();
+  document.querySelectorAll("#doc-grid > div, #pthSyncedDownloadArea .card").forEach(el => {
+    const t = (el.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+    if (!t) return;
+    if (seen.has(t)) el.remove(); else seen.add(t);
+  });
+
+  // 2. Jeden Klick auf ein Formular (auf Karte ODER Button, auch ohne .card-Klasse) direkt öffnen
+  document.addEventListener("click", (ev) => {
+    const row = ev.target.closest("#doc-grid > div, #pthSyncedDownloadArea > div, .pth-auto-form-card");
+    if (!row) return;
+    const title = (row.querySelector("strong")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+    if (!title) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = Object.keys(forms).find(k => (forms[k].title || "").trim() === title);
+    if (key && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, "", key); return; }
+
+    const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
+    const found = hpDocs.find(d => (d.title || "").trim() === title);
+    if (found && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, found.data || found.dataUrl || "", ""); }
+  }, true);
+});
+</script>
+<script>
+window.addEventListener("load", () => {
+  // 1. Doppelten Bereich (#pthSyncedDownloadArea) ausblenden, damit jedes Formular nur 1x sauber erscheint
+  const dupArea = document.getElementById("pthSyncedDownloadArea");
+  if (dupArea) dupArea.style.display = "none";
+
+  // 2. Jeden Button in #doc-grid & #docGrid (auch zukünftige Formulare!) direkt über den Vollbild-Viewer öffnen
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("#doc-grid button, #docGrid button");
+    if (!btn) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    const row = btn.closest("div.card") || btn.parentElement;
+    const title = (btn.getAttribute("data-open") || row?.querySelector("strong, div[style*='font-weight:bold']")?.innerText || "").replace(/^[✍️📄🟢]\s*/, "").trim();
+    if (!title) return;
+
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const key = Object.keys(forms).find(k => (forms[k].title || "").trim() === title);
+    if (key && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, "", key); return; }
+
+    const hpDocs = JSON.parse(localStorage.getItem("pth_hp_docs") || "[]");
+    const found = hpDocs.find(d => (d.title || "").trim() === title);
+    if (found && typeof window.pthShowUniversalDoc === "function") { window.pthShowUniversalDoc(title, found.data || found.dataUrl || "", ""); }
+  }, true);
+});
+</script>
+</body>
+</html>
 
 
 
