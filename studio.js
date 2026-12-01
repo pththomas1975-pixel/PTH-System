@@ -562,3 +562,7 @@ window.addEventListener('load', function() {
   }, 150);
 });
 
+
+window.addEventListener('load', () => {
+  setTimeout(() => { if (typeof window.pthReloadStudio === 'function') window.pthReloadStudio(); }, 150);
+});

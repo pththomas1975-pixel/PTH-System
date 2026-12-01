@@ -157,7 +157,7 @@
       sepaSheetWrap.style.display = 'none';
       sepaPanel.style.display = 'none';
       Array.from(links.children).forEach(el => {
-        if ((el.innerText || '').includes('Formular-Bausteine') || (el.innerText || '').includes('Formulardaten eingeben')) {
+        if (false || (el.innerText || '').includes('Formulardaten eingeben')) {
           el.style.display = 'block';
         }
       });
@@ -167,7 +167,7 @@
       sepaPanel.style.display = 'block';
       sepaSheetWrap.style.display = 'flex';
       Array.from(links.children).forEach(el => {
-        if ((el.innerText || '').includes('Formular-Bausteine') || (el.innerText || '').includes('Formulardaten eingeben')) {
+        if (false || (el.innerText || '').includes('Formulardaten eingeben')) {
           el.style.display = 'none';
         }
       });
@@ -277,6 +277,7 @@ window.addEventListener('load', function() {
     });
   }, 150);
 });
+
 
 
 

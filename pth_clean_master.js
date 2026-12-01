@@ -604,3 +604,164 @@ window.addEventListener('load', () => {
   };
   new MutationObserver(() => setTimeout(ensureQrVisible, 120)).observe(modal, { attributes: true, attributeFilter: ['style'] });
 });
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const allSels = Array.from(document.querySelectorAll('.links select'));
+    const catSel = allSels.at(0);
+    const docSel = allSels.find(el => el.parentElement && el.parentElement.querySelector('button')?.innerText?.includes('Löschen'));
+    const forms = window.PTH_ANHANG_FORMS || {};
+    if (!catSel || !docSel) return;
+
+    Object.keys(forms).forEach(k => {
+      if (!Array.from(docSel.options).some(o => o.value === k)) docSel.add(new Option('📄 ' + forms[k].title, k));
+    });
+
+    const openFirstClean = () => {
+      if (!(catSel.value || '').includes('Allgemeine') && !(catSel.value || '').includes('Formulare')) return;
+      Array.from(docSel.options).forEach(o => { const ok = !!forms[o.value]; o.hidden = !ok; o.disabled = !ok; });
+      const firstKey = Object.keys(forms).at(0);
+      if (firstKey) {
+        docSel.value = firstKey;
+        if (typeof window.pthShowCleanDoc === 'function') window.pthShowCleanDoc(docSel);
+      }
+    };
+
+    catSel.addEventListener('change', () => setTimeout(openFirstClean, 180));
+    if ((catSel.value || '').includes('Allgemeine')) openFirstClean();
+  }, 700);
+});
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const allSels = Array.from(document.querySelectorAll('.links select'));
+    const catSel = allSels.at(0);
+    const docSel = allSels.find(el => el.parentElement && el.parentElement.querySelector('button')?.innerText?.includes('Löschen'));
+    const forms = window.PTH_ANHANG_FORMS || {};
+    if (!catSel || !docSel) return;
+
+    const triggerInstant = () => {
+      if (!(catSel.value || '').includes('Allgemeine') && !(catSel.value || '').includes('Formulare')) return;
+      Object.keys(forms).forEach(k => { if (!Array.from(docSel.options).some(o => o.value === k)) docSel.add(new Option('📄 ' + forms[k].title, k)); });
+      Array.from(docSel.options).forEach(o => { const ok = !!forms[o.value]; o.hidden = !ok; o.disabled = !ok; });
+      const firstKey = Object.keys(forms).at(0);
+      if (firstKey) { docSel.value = firstKey; if (typeof window.pthShowCleanDoc === 'function') window.pthShowCleanDoc(docSel); }
+    };
+
+    catSel.addEventListener('change', () => {
+      setTimeout(triggerInstant, 50);
+      setTimeout(triggerInstant, 350);
+    });
+    docSel.addEventListener('change', () => {
+      if (forms[docSel.value] && typeof window.pthShowCleanDoc === 'function') window.pthShowCleanDoc(docSel);
+    });
+  }, 600);
+});
+
+window.addEventListener('load', () => {
+  const forms = window.PTH_ANHANG_FORMS || {};
+  const rechts = document.querySelector('.rechts');
+  if (!rechts || !Object.keys(forms).length) return;
+
+  let wrap = document.getElementById('pthAnhangSheetWrap');
+  if (!wrap) { wrap = document.createElement('div'); wrap.id = 'pthAnhangSheetWrap'; rechts.appendChild(wrap); }
+  wrap.style.cssText = 'display:none;justify-content:center;width:100%;padding:15px 0;';
+
+  let host = document.getElementById('pthCleanShadowHost');
+  if (!host) { host = document.createElement('div'); host.id = 'pthCleanShadowHost'; wrap.appendChild(host); }
+  const sr = host.shadowRoot || host.attachShadow({ mode: 'open' });
+
+  let panel = document.getElementById('pthAnhangPanel');
+  if (!panel) { panel = document.createElement('div'); panel.id = 'pthAnhangPanel'; }
+  panel.style.cssText = 'display:none;background:#fef2f2;border:2px solid #b91c1c;border-radius:6px;padding:10px;margin:8px 0;font-size:12px;';
+
+  const vals = {};
+  window.pthRenderCleanForm = function(k) {
+    const f = forms[k]; if (!f) return;
+    if (!vals[k]) vals[k] = [];
+    const s = document.getElementById('sigOnDoc');
+    const sigHtml = (s && s.src && s.src.startsWith('data:image')) ? '<img src="'+s.src+'" style="max-height:66px;mix-blend-mode:multiply;">' : '<div style="height:52px;"></div>';
+    const hdr = (typeof window.pthBuildHdrHtml === 'function') ? window.pthBuildHdrHtml() : '';
+    sr.innerHTML = '<div style="background:#fff;width:210mm;min-height:297mm;padding:16mm 18mm;box-shadow:0 4px 18px rgba(0,0,0,.15);box-sizing:border-box;">' + hdr + f.render(vals[k], sigHtml) + '</div>';
+  };
+
+  window.pthOpenAnhangForm = function(k, docSel) {
+    const f = forms[k]; if (!f) return;
+    const gkBox = document.getElementById('pthGreenCardStage');
+    if (gkBox) gkBox.style.display = 'none';
+    Array.from(rechts.children).forEach(ch => { if (ch !== wrap) ch.style.display = 'none'; });
+    wrap.style.display = 'flex';
+    const anchor = docSel?.closest('div');
+    if (anchor && panel.parentElement !== anchor.parentElement) anchor.parentElement.insertBefore(panel, anchor.nextSibling);
+    panel.style.display = 'block';
+    if (!vals[k]) vals[k] = [];
+    panel.innerHTML = '<div style="font-weight:bold;color:#991b1b;margin-bottom:6px;">✍️ ' + f.title + '</div>' +
+      f.fields.map((l, i) => '<label style="display:block;font-weight:bold;font-size:11px;margin-top:4px;">' + l + ':</label><input type="text" data-ai="' + i + '" value="' + (vals[k][i]||'').replace(/"/g,'&quot;') + '" style="width:100%;padding:5px;border:1px solid #94a3b8;border-radius:4px;font-size:12px;background:#fff;">').join('');
+    panel.querySelectorAll('input[data-ai]').forEach(el => el.oninput = () => { vals[k][el.getAttribute('data-ai')] = el.value; window.pthRenderCleanForm(k); });
+    window.pthRenderCleanForm(k);
+  };
+
+  setTimeout(() => {
+    const allSels = Array.from(document.querySelectorAll('.links select'));
+    const catSel = allSels.at(0);
+    const docSel = allSels.find(el => el.parentElement && el.parentElement.querySelector('button')?.innerText?.includes('Löschen'));
+    if (!catSel || !docSel) return;
+
+    const activateGroup = () => {
+      const g = catSel.value || '';
+      if (!g.includes('Allgemeine') && !g.includes('Formulare')) return;
+      Object.keys(forms).forEach(k => { if (!Array.from(docSel.options).some(o => o.value === k)) docSel.add(new Option('📄 ' + forms[k].title, k)); });
+      Array.from(docSel.options).forEach(o => { const ok = !!forms[o.value]; o.hidden = !ok; o.disabled = !ok; });
+      const cur = forms[docSel.value] ? docSel.value : Object.keys(forms).at(0);
+      if (cur) { docSel.value = cur; window.pthOpenAnhangForm(cur, docSel); }
+    };
+
+    catSel.addEventListener('change', () => { setTimeout(activateGroup, 40); setTimeout(activateGroup, 320); });
+    docSel.addEventListener('change', () => { if (forms[docSel.value]) window.pthOpenAnhangForm(docSel.value, docSel); });
+    if ((catSel.value || '').includes('Allgemeine')) activateGroup();
+  }, 500);
+});
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const allSels = Array.from(document.querySelectorAll('.links select'));
+    const catSel = allSels.at(0);
+    const insSel = allSels.at(1);
+    const sparteSel = allSels.at(2);
+    const docSel = allSels.find(el => el.parentElement && el.parentElement.querySelector('button')?.innerText?.includes('Löschen'));
+    const forms = window.PTH_ANHANG_FORMS || {};
+    if (!catSel || !docSel) return;
+
+    const forceShowAnhang = () => {
+      const g = catSel.value || '';
+      if (!g.includes('Allgemeine') && !g.includes('Formulare')) return;
+      Object.keys(forms).forEach(k => { if (!Array.from(docSel.options).some(o => o.value === k)) docSel.add(new Option('📄 ' + forms[k].title, k)); });
+      Array.from(docSel.options).forEach(o => { const ok = !!forms[o.value]; o.hidden = !ok; o.disabled = !ok; });
+      const cur = forms[docSel.value] ? docSel.value : Object.keys(forms).at(0);
+      if (cur && typeof window.pthOpenAnhangForm === 'function') { docSel.value = cur; window.pthOpenAnhangForm(cur, docSel); }
+    };
+
+    [catSel, insSel, sparteSel].filter(Boolean).forEach(s => {
+      s.addEventListener('change', () => setTimeout(forceShowAnhang, 650));
+    });
+  }, 800);
+});
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const panels = Array.from(document.querySelectorAll('#pthAnhangPanel'));
+    if (panels.length > 1) panels.slice(0, -1).forEach(p => p.remove());
+  }, 900);
+});
+
+(function(){
+  const s = document.createElement('style');
+  s.textContent = `.links #pthAnhangPanel:has(~ #pthAnhangPanel) { display: none !important; }`;
+  document.head.appendChild(s);
+})();
+
+(function(){
+  const s = document.createElement('style');
+  s.textContent = `.links button, .links .btn { display: block !important; visibility: visible !important; }`;
+  document.head.appendChild(s);
+})();
