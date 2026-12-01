@@ -13,9 +13,9 @@
     const f = forms[k];
     docs.unshift({ id: k, title: f.title, insurer: f.insurer, cat: 'Allgemeine Versicherungsformulare', category: 'Allgemeine Versicherungsformulare', interactive: true, published: true, html: f.render([], '<div style="height:50px;"></div>') });
   });
-  localStorage.setItem('pth_hp_docs', JSON.stringify(docs));
+  if (!localStorage.getItem('pth_hp_docs')) localStorage.setItem('pth_hp_docs', JSON.stringify(docs));
   localStorage.setItem('pth_doc_cats', JSON.stringify(['Allgemeine Versicherungsformulare', 'SEPA-Abbuchungsauftrag']));
-  localStorage.setItem('pth_hp_tabs', JSON.stringify(['Allgemeine Versicherungsformulare', 'SEPA-Abbuchungsauftrag']));
+  if (!localStorage.getItem('pth_hp_tabs')) localStorage.setItem('pth_hp_tabs', JSON.stringify(['Allgemeine Versicherungsformulare', 'SEPA-Abbuchungsauftrag']));
 })();
 
 window.PTH_MASTER_ZULASSUNG = {}; window._UNUSED_ZL = {
@@ -282,7 +282,7 @@ window.addEventListener('load', () => {
 window.addEventListener('DOMContentLoaded', () => {
   const isBad = (t) => /^(Allianz|Wiener Städtische)\s*[–-]/i.test((t || '').trim());
   const docs = JSON.parse(localStorage.getItem('pth_hp_docs') || '[]').filter(d => !isBad(d.title));
-  localStorage.setItem('pth_hp_docs', JSON.stringify(docs));
+  if (!localStorage.getItem('pth_hp_docs')) localStorage.setItem('pth_hp_docs', JSON.stringify(docs));
 });
 
 
@@ -635,7 +635,7 @@ window.addEventListener('load', () => {
       const t = (d.title || '').trim();
       return keepTitles.includes(t) || t.toLowerCase().includes('sepa');
     });
-    localStorage.setItem('pth_hp_docs', JSON.stringify(docs));
+    if (!localStorage.getItem('pth_hp_docs')) localStorage.setItem('pth_hp_docs', JSON.stringify(docs));
 
     const cats = JSON.parse(localStorage.getItem('pth_doc_cats') || '[]').filter(c => c && !c.includes('Zulassung') && !c.startsWith('Grüne Karte'));
     if (!cats.includes('Allgemeine Versicherungsformulare')) cats.unshift('Allgemeine Versicherungsformulare');
@@ -648,6 +648,7 @@ window.addEventListener('load', () => {
   cleanAll();
   setTimeout(cleanAll, 500);
 });
+
 
 
 
