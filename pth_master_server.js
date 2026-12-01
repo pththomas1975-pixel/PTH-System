@@ -239,7 +239,7 @@ window.addEventListener('load', () => {
     const allItems = [...stored];
     Object.keys(srv).forEach(k => {
       const d = srv[k], t = d.label.replace(/^[^\wÄÖÜäöüß]+/, '').trim();
-      if (!allItems.some(x => x.title === t)) {
+      if (!allItems.some(x => (x.title || '').trim() === t)) {
         const defC = k.startsWith('__zl_') ? (cats.find(c => c.includes('Zulassung')) || cats.at(0)) : (cats.find(c => c.includes('Allgemein')) || cats.at(0));
         const rowsH = d.fields.map(f => `<div style="display:flex;align-items:baseline;margin:10px 0;font-size:13px;"><span style="min-width:230px;font-weight:bold;">${f}:</span><input type="text" style="flex:1;border:none;border-bottom:1px solid #0284c7;background:#f0f9ff;font-weight:bold;padding:3px 6px;"></div>`).join('');
         allItems.push({ title: t, insurer: window.PTH_MASTER.INSURERS.find(i => t.toLowerCase().includes(i.toLowerCase())) || 'Alle / Neutral', cat: defC, category: defC, interactive: true, published: true, html: `<h1 style="text-align:center;font-size:18px;color:#0f2942;">${d.head}</h1><h2 style="text-align:center;font-size:12px;color:#475569;margin-bottom:18px;">${d.sub}</h2>${rowsH}` });
@@ -648,6 +648,7 @@ window.addEventListener('load', () => {
   cleanAll();
   setTimeout(cleanAll, 500);
 });
+
 
 
 

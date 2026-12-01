@@ -1,6 +1,33 @@
 ﻿ <!DOCTYPE html>
 <html lang="de-AT">
 <head>
+<script>
+// Gemeinsamer Speicher-Sync über localStorage + window.name (funktioniert auch lokal unter file:///)
+(function(){
+  try {
+    if (window.name && window.name.startsWith("PTH_SYNC:")) {
+      const payload = JSON.parse(window.name.slice(9));
+      if (payload.pth_hp_docs) localStorage.setItem("pth_hp_docs", payload.pth_hp_docs);
+      if (payload.pth_hp_hidden_folders) localStorage.setItem("pth_hp_hidden_folders", payload.pth_hp_hidden_folders);
+      if (payload.pth_hp_tabs) localStorage.setItem("pth_hp_tabs", payload.pth_hp_tabs);
+    }
+  } catch(e) {}
+
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v) {
+    origSetItem(k, v);
+    if (["pth_hp_docs", "pth_hp_hidden_folders", "pth_hp_tabs"].includes(k)) {
+      try {
+        window.name = "PTH_SYNC:" + JSON.stringify({
+          pth_hp_docs: localStorage.getItem("pth_hp_docs"),
+          pth_hp_hidden_folders: localStorage.getItem("pth_hp_hidden_folders"),
+          pth_hp_tabs: localStorage.getItem("pth_hp_tabs")
+        });
+      } catch(e) {}
+    }
+  };
+})();
+</script>
   <script>if(location.search.indexOf("?s=")===0){location.replace("sign.html?"+location.search.slice(3));}</script>
   <script src="pth_stick_daten.js"></script>
 <script src="stick_sync.js"></script>
@@ -3870,6 +3897,7 @@ window.pthApplyAdminVisibility = function() {
 </script>
 </body>
 </html>
+
 
 
 
