@@ -115,8 +115,9 @@
       const docTitle = (forms[activeKey]?.title || panelHdr || optTxt || "PTH Versicherungsdokument").trim();
       const fieldVals = Array.from(document.querySelectorAll("#pthAnhangPanel input")).map(i => i.value.trim()).filter(Boolean).slice(0, 3).join(" | ");
       const base = ["https://pth", "thomas1975-pixel", ".github.io/PTH-System/?s=m="].join("");
-      const srTitle = "";
-      const visTitle = (docTitle || "PTH Versicherungsdokument").replace(/\s+/g, " ").trim();
+      let info = document.getElementById("pthQrDocInfo"); if (!info && pic.parentElement) { info = document.createElement("div"); info.id = "pthQrDocInfo"; info.style.cssText = "font-size:13px;font-weight:bold;color:#0f2942;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;margin:8px auto 4px;max-width:240px;text-align:center;"; pic.parentElement.insertBefore(info, href); }
+      const shTxt = (document.querySelector("#pthCleanShadowHost")?.shadowRoot?.querySelector("h1,h2,h3")?.innerText || "").trim();
+      const visTitle = (shTxt || docTitle || "PTH Dokument").replace(/\s+/g, " ").trim(); if (info) info.innerText = "📄 " + visTitle;
       const cleanT = visTitle.replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/Ä/g,"Ae").replace(/Ö/g,"Oe").replace(/Ü/g,"Ue").replace(/ß/g,"ss").replace(/[^a-zA-Z0-9 \-]/g,"").slice(0, 16);
       const shortMail = mail.replace("@pth-service.at", "");
       const url = base + encodeURIComponent(mode) + "&d=" + encodeURIComponent(cleanT) + "&e=" + encodeURIComponent(shortMail) + "&p=" + encodeURIComponent(peer);
@@ -152,3 +153,29 @@
 
 
 
+
+
+
+
+window.addEventListener("load", () => {
+  const modal = document.getElementById("qrModal"), pic = document.getElementById("qrPic"), href = document.getElementById("qrHref");
+  if (!modal || !pic) return;
+  function syncQrDocField() {
+    if (modal.style.display === "none" || getComputedStyle(modal).display === "none") return;
+    let info = document.getElementById("pthQrDocInfo");
+    if (!info) {
+      info = document.createElement("div");
+      info.id = "pthQrDocInfo";
+      info.style.cssText = "font-size:13px;font-weight:bold;color:#0f2942;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;margin:8px auto 4px;max-width:240px;text-align:center;";
+      pic.parentElement.insertBefore(info, href || pic.nextSibling);
+    }
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const docSel = Array.from(document.querySelectorAll(".links select")).find(s => s.parentElement?.querySelector("button")?.innerText?.includes("Löschen"));
+    const shH = (document.querySelector("#pthCleanShadowHost")?.shadowRoot?.querySelector("h1,h2,h3")?.innerText || "").trim();
+    const optT = docSel && docSel.selectedIndex >= 0 ? (docSel.options.item(docSel.selectedIndex)?.text || "").replace(/^[📄🟢💳📂]\s*/, "").trim() : "";
+    const title = (shH || forms[docSel?.value]?.title || optT || "PTH Versicherungsdokument").trim();
+    info.innerText = "📄 " + title;
+  }
+  document.addEventListener("click", ev => { if ((ev.target?.innerText || "").includes("QR") || ev.target?.id?.toLowerCase().includes("qr")) setTimeout(syncQrDocField, 250); }, true);
+  new MutationObserver(() => setTimeout(syncQrDocField, 250)).observe(modal, { attributes: true, attributeFilter: ["style"] });
+});
