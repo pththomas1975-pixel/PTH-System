@@ -765,3 +765,33 @@ window.addEventListener('load', () => {
   s.textContent = `.links button, .links .btn { display: block !important; visibility: visible !important; }`;
   document.head.appendChild(s);
 })();
+
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    // 1. Doppelten Button entfernen (nur 1 behalten)
+    const btns = Array.from(document.querySelectorAll(".links button")).filter(b => (b.innerText || "").includes("Formular-Bausteine"));
+    if (btns.length > 1) btns.slice(1).forEach(b => b.remove());
+
+    // 2. Allgemeine Versicherungsformulare im Dropdown wiederherstellen & öffnen
+    const forms = window.PTH_ANHANG_FORMS || {};
+    const allSels = Array.from(document.querySelectorAll(".links select"));
+    const catSel = allSels.at(0);
+    const docSel = allSels.find(s => s.parentElement?.querySelector("button")?.innerText?.includes("Löschen"));
+    if (!catSel || !docSel || !Object.keys(forms).length) return;
+
+    const fillAnhang = () => {
+      if (!(catSel.value || "").includes("Allgemeine")) return;
+      Object.keys(forms).forEach(k => {
+        if (!Array.from(docSel.options).some(o => o.value === k)) docSel.add(new Option("📄 " + forms[k].title, k));
+      });
+      Array.from(docSel.options).forEach(o => { const ok = !!forms[o.value]; o.hidden = !ok; o.disabled = !ok; });
+      const firstKey = Object.keys(forms).at(0);
+      if (firstKey && !forms[docSel.value]) {
+        docSel.value = firstKey;
+        if (typeof window.pthOpenAnhangForm === "function") window.pthOpenAnhangForm(firstKey, docSel);
+      }
+    };
+    catSel.addEventListener("change", () => setTimeout(fillAnhang, 250));
+    fillAnhang();
+  }, 850);
+});

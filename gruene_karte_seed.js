@@ -506,3 +506,21 @@ window.addEventListener('load', () => {
 
 
 
+
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    const allSels = Array.from(document.querySelectorAll(".links select"));
+    const catSel = allSels.at(0);
+    const docSel = allSels.find(s => s.parentElement?.querySelector("button")?.innerText?.includes("Löschen"));
+    if (!catSel || !docSel) return;
+    const ensureGkOptions = () => {
+      if (!(catSel.value || "").includes("Grüne")) return;
+      const docs = JSON.parse(localStorage.getItem("pth_studio_docs") || "[]").filter(d => (d.cat || "").includes("Grüne") || (d.title || "").includes("Grüne Karte"));
+      docs.forEach(d => {
+        if (!Array.from(docSel.options).some(o => o.value === d.id)) docSel.add(new Option("🟢 " + d.title, d.id));
+      });
+    };
+    catSel.addEventListener("change", () => setTimeout(ensureGkOptions, 250));
+    ensureGkOptions();
+  }, 550);
+});
