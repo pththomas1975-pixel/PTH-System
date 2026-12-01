@@ -1711,6 +1711,43 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script src="qr.js"></script>
+<script>
+window.addEventListener("load", () => {
+  const prevModal = window.pthOpenDualSignModal;
+  if (typeof prevModal !== "function") return;
+  window.pthOpenDualSignModal = function(docTitle) {
+    prevModal(docTitle);
+    const oldImg = document.getElementById("pthHpQrImg");
+    if (!oldImg) return;
+    const cleanTitle = (docTitle || "PTH Dokument").replace(/\s*\($/, "").trim();
+    const peerId = "pth-" + Math.random().toString(36).substring(2, 10);
+    const exactUrl = "=both&d=" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
+
+    const cv = document.createElement("canvas");
+    cv.id = "pthHpQrCanvas";
+    cv.style.cssText = "width:170px;height:170px;background:#fff;padding:6px;border-radius:8px;border:1px solid #bae6fd;display:block;margin:0 auto;";
+    oldImg.replaceWith(cv);
+
+    if (typeof window.QRious === "function") {
+      new window.QRious({ element: cv, value: exactUrl, size: 170, level: "M" });
+    }
+    const linkEl = document.getElementById("pthHpQrDirectLink");
+    if (linkEl) linkEl.href = exactUrl;
+
+    if (typeof Peer !== "undefined") {
+      const peer = new Peer(peerId);
+      peer.on("connection", conn => conn.on("data", data => {
+        if (data && data.sig) {
+          window.pthApplySignatureToSheet(data.sig);
+          const m = document.getElementById("pthHpDualSignModal");
+          if (m) m.style.display = "none";
+        }
+      }));
+    }
+  };
+});
+</script>
 </body>
 </html>
 
@@ -3378,8 +3415,46 @@ window.addEventListener("load", () => {
   };
 });
 </script>
+<script src="qr.js"></script>
+<script>
+window.addEventListener("load", () => {
+  const prevModal = window.pthOpenDualSignModal;
+  if (typeof prevModal !== "function") return;
+  window.pthOpenDualSignModal = function(docTitle) {
+    prevModal(docTitle);
+    const oldImg = document.getElementById("pthHpQrImg");
+    if (!oldImg) return;
+    const cleanTitle = (docTitle || "PTH Dokument").replace(/\s*\($/, "").trim();
+    const peerId = "pth-" + Math.random().toString(36).substring(2, 10);
+    const exactUrl = "=both&d=" + encodeURIComponent(cleanTitle.slice(0, 22)) + "&e=office&p=" + encodeURIComponent(peerId);
+
+    const cv = document.createElement("canvas");
+    cv.id = "pthHpQrCanvas";
+    cv.style.cssText = "width:170px;height:170px;background:#fff;padding:6px;border-radius:8px;border:1px solid #bae6fd;display:block;margin:0 auto;";
+    oldImg.replaceWith(cv);
+
+    if (typeof window.QRious === "function") {
+      new window.QRious({ element: cv, value: exactUrl, size: 170, level: "M" });
+    }
+    const linkEl = document.getElementById("pthHpQrDirectLink");
+    if (linkEl) linkEl.href = exactUrl;
+
+    if (typeof Peer !== "undefined") {
+      const peer = new Peer(peerId);
+      peer.on("connection", conn => conn.on("data", data => {
+        if (data && data.sig) {
+          window.pthApplySignatureToSheet(data.sig);
+          const m = document.getElementById("pthHpDualSignModal");
+          if (m) m.style.display = "none";
+        }
+      }));
+    }
+  };
+});
+</script>
 </body>
 </html>
+
 
 
 
