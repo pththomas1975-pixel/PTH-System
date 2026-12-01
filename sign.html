@@ -35,7 +35,7 @@
   <script>
     const p = new URLSearchParams(location.search);
     const docName = p.get("d") || p.get("t1") || "PTH Versicherungsdokument";
-    const zielMail = p.get("e") || p.get("mail") || "office@pth-service.at";
+    const rawMail = p.get("e") || p.get("mail") || "office"; const zielMail = rawMail.includes("@") ? rawMail : (rawMail + "@pth-service.at");
     const peerId = p.get("p") || p.get("peer") || "";
     const mode = p.get("m") || p.get("mode") || "both";
     document.getElementById("docTitle").innerText = docName;
@@ -78,4 +78,5 @@
   </script>
 </body>
 </html>
+
 

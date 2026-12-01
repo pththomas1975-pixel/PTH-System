@@ -112,7 +112,9 @@
       const base = ["https://pth", "thomas1975-pixel", ".github.io/PTH-System/sign.html?m="].join("");
       const srTitle = "";
       const visTitle = (docTitle || "PTH Versicherungsdokument").replace(/\s+/g, " ").trim();
-      const url = base + encodeURIComponent(mode) + "&d=" + encodeURIComponent(visTitle.slice(0, 32)) + "&e=" + encodeURIComponent(mail) + "&p=" + encodeURIComponent(peer);
+      const cleanT = visTitle.replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/Ä/g,"Ae").replace(/Ö/g,"Oe").replace(/Ü/g,"Ue").replace(/ß/g,"ss").replace(/[^a-zA-Z0-9 \-]/g,"").slice(0, 22);
+      const shortMail = mail.replace("@pth-service.at", "");
+      const url = base + encodeURIComponent(mode) + "&d=" + encodeURIComponent(cleanT) + "&e=" + encodeURIComponent(shortMail) + "&p=" + encodeURIComponent(peer);
       if (href) href.href = url;
       pic.style.cssText = "width:220px;height:220px;border:1px solid #cbd5e1;padding:10px;border-radius:8px;display:block;margin:0 auto;background:#fff;";
       pic.src = window.pthMakeIsoQr(url, 5);
@@ -134,6 +136,8 @@
     }, 900);
   });
 })();
+
+
 
 
 
