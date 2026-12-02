@@ -168,6 +168,113 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
     }
   }
 </style>
+<style id="pthModernCorporateDesign">
+  body {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif !important;
+  }
+
+  /* 1. Header: Sauberer Abstand oben/unten & edle Trennlinie */
+  header {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 14px 0 !important;
+  }
+
+  /* 2. Hero-Bereich: Volle Breite im Hintergrund, 1280px zentrierter Inhalt */
+  .hero {
+    max-width: 100% !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+    padding: 36px 24px 44px !important;
+    background: linear-gradient(135deg, #881313 0%, #b91c1c 100%) !important;
+    box-shadow: inset 0 -6px 20px rgba(0,0,0,0.12) !important;
+  }
+  .hero > * {
+    max-width: 1280px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .hero .vb-box, .vb-box {
+    max-width: 1280px !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.16) !important;
+  }
+
+  /* 3. Leistungskarten & Standort-Boxen: Einheitliche Höhe & weiche Schatten */
+  #srv-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 18px !important;
+    max-width: 1280px !important;
+  }
+  #srv-grid > div {
+    border-radius: 12px !important;
+    padding: 20px !important;
+    min-height: 170px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.14) !important;
+    transition: transform .18s ease, box-shadow .18s ease !important;
+  }
+  #srv-grid > div:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 14px 28px rgba(0,0,0,0.2) !important;
+  }
+
+  /* 4. Dokumenten-Center: Gleiche Kartenhöhe in jeder Reihe & PTH-Corporate-Design */
+  #doc-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+  }
+  #doc-grid .card {
+    height: 100% !important;
+    margin-bottom: 0 !important;
+    border-left: 4px solid #991b1b !important;
+    border-top: 1px solid #e2e8f0 !important;
+    border-right: 1px solid #e2e8f0 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    padding: 16px 18px !important;
+    gap: 12px !important;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.05) !important;
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease !important;
+  }
+  #doc-grid .card:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 10px 22px rgba(15,23,42,0.1) !important;
+    border-color: #cbd5e1 !important;
+  }
+  #doc-grid .card button {
+    background: #991b1b !important;
+    border-radius: 8px !important;
+    padding: 9px 14px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  #doc-grid .card button:hover {
+    background: #7f1d1d !important;
+  }
+
+  /* 5. Ordner-Tabs als moderne Pill-Leiste */
+  #pthDocTabs button {
+    border-radius: 999px !important;
+    padding: 8px 16px !important;
+    border: 1px solid #cbd5e1 !important;
+    transition: all .15s ease !important;
+  }
+
+  @media (max-width: 960px) {
+    #srv-grid, #doc-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  }
+  @media (max-width: 640px) {
+    #srv-grid, #doc-grid { grid-template-columns: 1fr !important; }
+  }
+</style>
 </head>
 <body>
 <header><div class="wrap h-sym">
@@ -3991,6 +4098,7 @@ window.pthApplyAdminVisibility = function() {
 </script>
 </body>
 </html>
+
 
 
 
