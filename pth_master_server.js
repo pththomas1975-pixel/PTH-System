@@ -665,3 +665,27 @@ window.pthOpenSyncedHomepage = function() {
 
 
 
+
+document.addEventListener("click", ev => {
+  const btn = ev.target.closest("button");
+  if (!btn || !(btn.innerText || "").includes("🗑")) return;
+  const row = btn.closest("div");
+  if (!row || row.classList.contains("pth-m-row") || !document.getElementById("pthHpMgrModal")?.contains(row)) return;
+
+  const clone = row.cloneNode(true);
+  clone.querySelectorAll("button, input").forEach(x => x.remove());
+  const delName = (clone.innerText || "").trim();
+  if (!delName) return;
+
+  setTimeout(() => {
+    if (window.PTH_MASTER) {
+      const nextCats = window.PTH_MASTER.getCats().filter(c => c !== delName);
+      window.PTH_MASTER.setCats(nextCats);
+      const nextHid = window.PTH_MASTER.getHidden().filter(h => h !== delName);
+      window.PTH_MASTER.setHidden(nextHid);
+      const bar = document.getElementById("pthGroupHomeSwitchBar");
+      if (bar) bar.removeAttribute("data-sig");
+    }
+  }, 60);
+}, true);
+
