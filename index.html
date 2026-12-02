@@ -2164,6 +2164,30 @@ window.pthApplyAdminVisibility = function() {
   window.addEventListener("hashchange", applyStrictSync);
 })();
 </script>
+<script>
+// Stellt sicher, dass jede in der Homepage-Verwaltungszentrale angelegte Ebene dauerhaft gespeichert bleibt!
+window.addEventListener("load", () => {
+  const syncEbenenFromDom = () => {
+    const ebeneBox = document.getElementById("pthHpMgrModal")?.firstElementChild?.children.item(1);
+    if (!ebeneBox) return;
+    const domCats = Array.from(ebeneBox.querySelectorAll("div")).map(d => {
+      if (!d.querySelector("button") || d.id === "pthGroupHomeSwitchBar") return "";
+      const clone = d.cloneNode(true);
+      clone.querySelectorAll("button, input").forEach(x => x.remove());
+      return (clone.innerText || "").trim();
+    }).filter(t => t && !t.includes("Homepage-Ebenen"));
+
+    if (domCats.length && window.PTH_MASTER) {
+      const cur = window.PTH_MASTER.getCats();
+      if (JSON.stringify(cur) !== JSON.stringify(domCats)) {
+        window.PTH_MASTER.setCats(domCats);
+        document.getElementById("pthGroupHomeSwitchBar")?.removeAttribute("data-sig");
+      }
+    }
+  };
+  setInterval(syncEbenenFromDom, 400);
+});
+</script>
 </body>
 </html>
 
@@ -4096,8 +4120,33 @@ window.pthApplyAdminVisibility = function() {
   window.addEventListener("hashchange", applyStrictSync);
 })();
 </script>
+<script>
+// Stellt sicher, dass jede in der Homepage-Verwaltungszentrale angelegte Ebene dauerhaft gespeichert bleibt!
+window.addEventListener("load", () => {
+  const syncEbenenFromDom = () => {
+    const ebeneBox = document.getElementById("pthHpMgrModal")?.firstElementChild?.children.item(1);
+    if (!ebeneBox) return;
+    const domCats = Array.from(ebeneBox.querySelectorAll("div")).map(d => {
+      if (!d.querySelector("button") || d.id === "pthGroupHomeSwitchBar") return "";
+      const clone = d.cloneNode(true);
+      clone.querySelectorAll("button, input").forEach(x => x.remove());
+      return (clone.innerText || "").trim();
+    }).filter(t => t && !t.includes("Homepage-Ebenen"));
+
+    if (domCats.length && window.PTH_MASTER) {
+      const cur = window.PTH_MASTER.getCats();
+      if (JSON.stringify(cur) !== JSON.stringify(domCats)) {
+        window.PTH_MASTER.setCats(domCats);
+        document.getElementById("pthGroupHomeSwitchBar")?.removeAttribute("data-sig");
+      }
+    }
+  };
+  setInterval(syncEbenenFromDom, 400);
+});
+</script>
 </body>
 </html>
+
 
 
 
