@@ -36,10 +36,7 @@ window.PTH_MASTER_ZULASSUNG = {}; window._UNUSED_ZL = {
 
 window.PTH_MASTER = {
   INSURERS: ['Allianz','Wiener Städtische','Wüstenrot','ERGO','GRAWE','NV','EUROHERC','UNIQA','Generali','Donau','Helvetia','Zürich','PTH'],
-  getCats() {
-    const c = JSON.parse(localStorage.getItem('pth_doc_cats') || '["KFZ Zulassungsformulare","Allgemeine Versicherungsformulare","SEPA-Abbuchungsauftrag"]').filter(x => x && !x.startsWith('Grüne Karte'));
-    return c.length ? c : ['KFZ Zulassungsformulare','Allgemeine Versicherungsformulare','SEPA-Abbuchungsauftrag'];
-  },
+  getCats() { try { const s = JSON.parse(localStorage.getItem("pth_doc_cats") || "null"); if (Array.isArray(s) && s.length) return s; } catch(e) {} return ["Allgemeine Versicherungsformulare", "SEPA-Abbuchungsauftrag"]; },
   setCats(arr) {
     const clean = arr.filter(x => x && !x.startsWith('Grüne Karte'));
     localStorage.setItem('pth_doc_cats', JSON.stringify(clean));
@@ -665,5 +662,6 @@ window.pthOpenSyncedHomepage = function() {
   const cats = window.PTH_MASTER.getCats(); const payload = encodeURIComponent(JSON.stringify({ docs, hid, cats }));
   window.open("index.html#pthsync=" + payload, "_blank");
 };
+
 
 
