@@ -451,27 +451,34 @@ window.addEventListener("load", () => {
 });
 </script>
 <script>
-// Stellt sicher, dass jede in der Homepage-Verwaltungszentrale angelegte Ebene dauerhaft gespeichert bleibt!
 window.addEventListener("load", () => {
-  const syncEbenenFromDom = () => {
-    const ebeneBox = document.getElementById("pthHpMgrModal")?.firstElementChild?.children.item(1);
-    if (!ebeneBox) return;
-    const domCats = Array.from(ebeneBox.querySelectorAll("div")).map(d => {
-      if (!d.querySelector("button") || d.id === "pthGroupHomeSwitchBar") return "";
-      const clone = d.cloneNode(true);
-      clone.querySelectorAll("button, input").forEach(x => x.remove());
-      return (clone.innerText || "").trim();
-    }).filter(t => t && !t.includes("Homepage-Ebenen"));
+  setInterval(() => {
+    const modal = document.getElementById("pthHpMgrModal");
+    if (!modal || modal.style.display === "none") return;
 
-    if (domCats.length && window.PTH_MASTER) {
+    // Alle Ebenen-Zeilen im Modal finden (erkennbar am Stift- und Lösch-Button)
+    const foundCats = [];
+    modal.querySelectorAll("div").forEach(row => {
+      const btns = row.querySelectorAll(":scope > button, :scope > div > button");
+      const txtBtns = Array.from(btns).map(b => (b.innerText || "").trim());
+      if (txtBtns.some(t => t.includes("✏")) && txtBtns.some(t => t.includes("🗑"))) {
+        const clone = row.cloneNode(true);
+        clone.querySelectorAll("button, input").forEach(x => x.remove());
+        const name = (clone.innerText || "").trim();
+        if (name && !foundCats.includes(name)) foundCats.push(name);
+      }
+    });
+
+    if (foundCats.length && window.PTH_MASTER) {
       const cur = window.PTH_MASTER.getCats();
-      if (JSON.stringify(cur) !== JSON.stringify(domCats)) {
-        window.PTH_MASTER.setCats(domCats);
-        document.getElementById("pthGroupHomeSwitchBar")?.removeAttribute("data-sig");
+      if (JSON.stringify(cur) !== JSON.stringify(foundCats)) {
+        window.PTH_MASTER.setCats(foundCats);
+        const bar = document.getElementById("pthGroupHomeSwitchBar");
+        if (bar) bar.removeAttribute("data-sig");
+        if (typeof window.pthApplyAdminVisibility === "function") window.pthApplyAdminVisibility();
       }
     }
-  };
-  setInterval(syncEbenenFromDom, 400);
+  }, 350);
 });
 </script>
 </body>
@@ -511,6 +518,7 @@ window.addEventListener("load", () => {
 
 
 <script src="mail_manager.js"></script>
+
 
 
 
