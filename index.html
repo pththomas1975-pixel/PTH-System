@@ -2195,6 +2195,44 @@ window.addEventListener("load", () => {
   }, 350);
 });
 </script>
+<script>
+// Bidirektionale Synchronisation zwischen pth_hp_tabs (Homepage-Ebenen-Editor) und pth_doc_cats (Master-Server)
+(function(){
+  const syncCatsAndTabs = () => {
+    try {
+      const cats = JSON.parse(localStorage.getItem("pth_doc_cats") || "[]");
+      const tabs = JSON.parse(localStorage.getItem("pth_hp_tabs") || "[]");
+      const hid = JSON.parse(localStorage.getItem("pth_hp_hidden_folders") || "[]");
+      // Alle in pth_hp_tabs neu angelegten Ebenen automatisch in pth_doc_cats aufnehmen
+      let changed = false;
+      tabs.forEach(t => { if (t && !cats.includes(t)) { cats.push(t); changed = true; } });
+      if (changed) localStorage.setItem("pth_doc_cats", JSON.stringify(cats));
+      // Umgekehrt aktive Gruppen aus pth_doc_cats in pth_hp_tabs halten
+      const activeTabs = cats.filter(c => !hid.includes(c));
+      if (activeTabs.length && JSON.stringify(tabs) !== JSON.stringify(activeTabs)) {
+        localStorage.setItem("pth_hp_tabs", JSON.stringify(activeTabs));
+      }
+    } catch(e) {}
+  };
+
+  window.addEventListener("load", () => {
+    syncCatsAndTabs();
+    document.addEventListener("click", ev => {
+      const btn = ev.target.closest("button");
+      if (!btn) return;
+      const txt = (btn.innerText || "").trim();
+      if (txt.includes("+ Ebene") || txt.includes("🗑") || txt.includes("✏") || txt.includes("Verwalten")) {
+        setTimeout(() => {
+          syncCatsAndTabs();
+          const bar = document.getElementById("pthGroupHomeSwitchBar");
+          if (bar) bar.removeAttribute("data-sig");
+          if (typeof window.pthApplyAdminVisibility === "function") window.pthApplyAdminVisibility();
+        }, 180);
+      }
+    }, true);
+  });
+})();
+</script>
 </body>
 </html>
 
@@ -4158,8 +4196,47 @@ window.addEventListener("load", () => {
   }, 350);
 });
 </script>
+<script>
+// Bidirektionale Synchronisation zwischen pth_hp_tabs (Homepage-Ebenen-Editor) und pth_doc_cats (Master-Server)
+(function(){
+  const syncCatsAndTabs = () => {
+    try {
+      const cats = JSON.parse(localStorage.getItem("pth_doc_cats") || "[]");
+      const tabs = JSON.parse(localStorage.getItem("pth_hp_tabs") || "[]");
+      const hid = JSON.parse(localStorage.getItem("pth_hp_hidden_folders") || "[]");
+      // Alle in pth_hp_tabs neu angelegten Ebenen automatisch in pth_doc_cats aufnehmen
+      let changed = false;
+      tabs.forEach(t => { if (t && !cats.includes(t)) { cats.push(t); changed = true; } });
+      if (changed) localStorage.setItem("pth_doc_cats", JSON.stringify(cats));
+      // Umgekehrt aktive Gruppen aus pth_doc_cats in pth_hp_tabs halten
+      const activeTabs = cats.filter(c => !hid.includes(c));
+      if (activeTabs.length && JSON.stringify(tabs) !== JSON.stringify(activeTabs)) {
+        localStorage.setItem("pth_hp_tabs", JSON.stringify(activeTabs));
+      }
+    } catch(e) {}
+  };
+
+  window.addEventListener("load", () => {
+    syncCatsAndTabs();
+    document.addEventListener("click", ev => {
+      const btn = ev.target.closest("button");
+      if (!btn) return;
+      const txt = (btn.innerText || "").trim();
+      if (txt.includes("+ Ebene") || txt.includes("🗑") || txt.includes("✏") || txt.includes("Verwalten")) {
+        setTimeout(() => {
+          syncCatsAndTabs();
+          const bar = document.getElementById("pthGroupHomeSwitchBar");
+          if (bar) bar.removeAttribute("data-sig");
+          if (typeof window.pthApplyAdminVisibility === "function") window.pthApplyAdminVisibility();
+        }, 180);
+      }
+    }, true);
+  });
+})();
+</script>
 </body>
 </html>
+
 
 
 
