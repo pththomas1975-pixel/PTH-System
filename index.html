@@ -114,6 +114,60 @@ footer{background:var(--p);color:#fff;padding:30px 0;margin-top:auto;font-size:.
   #pthExactA4Sheet img { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 </style>
+<style id="pthPro1280Layout">
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+  *, *::before, *::after {
+    box-sizing: border-box !important;
+  }
+  /* Einheitliche 1280px Profi-Breite für alle Bereiche von oben bis unten */
+  header > div,
+  header .wrap,
+  main,
+  section,
+  footer > div,
+  footer .wrap,
+  .wrap,
+  .container,
+  .hero,
+  .vb-box,
+  #services,
+  #documents,
+  #links,
+  #locations,
+  #subpage {
+    max-width: 1280px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+  /* Header & Footer Balken über volle Bildschirmbreite, Inhalt exakt 1280px zentriert */
+  header, footer {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  /* Saubere Spaltenausrichtung für Karten & Standort-Boxen */
+  #doc-grid, #pthDocTabs, #srv-grid, #link-grid, #loc-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  @media (max-width: 768px) {
+    header > div, main, section, footer > div, .wrap, .container {
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+    }
+  }
+</style>
 </head>
 <body>
 <header><div class="wrap h-sym">
@@ -3937,6 +3991,7 @@ window.pthApplyAdminVisibility = function() {
 </script>
 </body>
 </html>
+
 
 
 
