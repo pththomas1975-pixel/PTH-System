@@ -2490,7 +2490,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
     const sd = window.PTH_STICK_DATA || {};
   const parseArr = (v, fb) => { if (Array.isArray(v)) return v; try { const p = JSON.parse(v); return Array.isArray(p) ? p : fb; } catch(e) { return fb; } };
-  const lsTabs = parseArr(localStorage.getItem('pth_hp_tabs'), []); const sdTabs = parseArr(sd.pth_hp_tabs, []); const activeTabs = sdTabs.length ? sdTabs : (lsTabs.length ? lsTabs : ['KFZ & Zulassung', 'SEPA-Abbuchungsauftrag', 'Allgemein']);
+  const lsTabs = parseArr(localStorage.getItem('pth_hp_tabs'), []); const sdTabs = lsTabs.length ? [] : parseArr(sd.pth_hp_tabs, []); const activeTabs = sdTabs.length ? sdTabs : (lsTabs.length ? lsTabs : ['KFZ & Zulassung', 'SEPA-Abbuchungsauftrag', 'Allgemein']);
   const lsDocs = parseArr(localStorage.getItem('pth_hp_docs'), []); const sdDocs = parseArr(sd.pth_hp_docs, []); const liveDocs = sdDocs.length ? sdDocs : lsDocs;
   docGrid.innerHTML = '';
 
@@ -4236,6 +4236,7 @@ window.addEventListener("load", () => {
 </script>
 </body>
 </html>
+
 
 
 
