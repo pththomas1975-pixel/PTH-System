@@ -14,7 +14,7 @@
     docs.unshift({ id: k, title: f.title, insurer: f.insurer, cat: 'Allgemeine Versicherungsformulare', category: 'Allgemeine Versicherungsformulare', interactive: true, published: true, html: f.render([], '<div style="height:50px;"></div>') });
   });
   if (!localStorage.getItem('pth_hp_docs')) localStorage.setItem('pth_hp_docs', JSON.stringify(docs));
-  localStorage.setItem('pth_doc_cats', JSON.stringify(['Allgemeine Versicherungsformulare', 'SEPA-Abbuchungsauftrag']));
+  if (!localStorage.getItem('pth_doc_cats')) localStorage.setItem('pth_doc_cats', JSON.stringify(['Allgemeine Versicherungsformulare', 'SEPA-Abbuchungsauftrag']));
   if (!localStorage.getItem('pth_hp_tabs')) localStorage.setItem('pth_hp_tabs', JSON.stringify(['Allgemeine Versicherungsformulare', 'SEPA-Abbuchungsauftrag']));
 })();
 
@@ -662,7 +662,8 @@ window.addEventListener('load', () => {
 window.pthOpenSyncedHomepage = function() {
   const docs = window.PTH_MASTER.getDocs().map(d => ({ title: d.title, cat: d.cat || d.category || "Allgemeine Versicherungsformulare", published: d.published !== false }));
   const hid = window.PTH_MASTER.getHidden();
-  const payload = encodeURIComponent(JSON.stringify({ docs, hid }));
+  const cats = window.PTH_MASTER.getCats(); const payload = encodeURIComponent(JSON.stringify({ docs, hid, cats }));
   window.open("index.html#pthsync=" + payload, "_blank");
 };
+
 

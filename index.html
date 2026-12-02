@@ -2108,7 +2108,7 @@ window.pthApplyAdminVisibility = function() {
   const activeDocs = rawDocs.filter(d => d && d.published !== false && !hiddenFolders.includes((d.cat || d.category || "").trim()));
 
   // Tab-Leiste oben auf der Homepage exakt nach den aktiven Gruppen aufbauen
-  const activeCats = Array.from(new Set(activeDocs.map(d => (d.cat || d.category || "Allgemeine Versicherungsformulare").trim())));
+  const savedCats = JSON.parse(localStorage.getItem("pth_doc_cats") || "[]").filter(c => !hiddenFolders.includes(c)); const activeCats = Array.from(new Set(savedCats.concat(activeDocs.map(d => (d.cat || d.category || "Allgemeine Versicherungsformulare").trim()))));
   let tabBar = document.getElementById("pthDocTabs");
   if (!tabBar) {
     tabBar = document.createElement("div");
@@ -2151,7 +2151,7 @@ window.pthApplyAdminVisibility = function() {
       if (location.hash.startsWith("#pthsync=")) {
         const data = JSON.parse(decodeURIComponent(location.hash.slice(9)));
         if (Array.isArray(data.docs)) localStorage.setItem("pth_hp_docs", JSON.stringify(data.docs));
-        if (Array.isArray(data.hid)) localStorage.setItem("pth_hp_hidden_folders", JSON.stringify(data.hid));
+        if (Array.isArray(data.hid)) localStorage.setItem("pth_hp_hidden_folders", JSON.stringify(data.hid)); if (Array.isArray(data.cats)) localStorage.setItem("pth_doc_cats", JSON.stringify(data.cats));
       }
     } catch(e) {}
     if (typeof window.pthApplyAdminVisibility === "function") window.pthApplyAdminVisibility();
@@ -4040,7 +4040,7 @@ window.pthApplyAdminVisibility = function() {
   const activeDocs = rawDocs.filter(d => d && d.published !== false && !hiddenFolders.includes((d.cat || d.category || "").trim()));
 
   // Tab-Leiste oben auf der Homepage exakt nach den aktiven Gruppen aufbauen
-  const activeCats = Array.from(new Set(activeDocs.map(d => (d.cat || d.category || "Allgemeine Versicherungsformulare").trim())));
+  const savedCats = JSON.parse(localStorage.getItem("pth_doc_cats") || "[]").filter(c => !hiddenFolders.includes(c)); const activeCats = Array.from(new Set(savedCats.concat(activeDocs.map(d => (d.cat || d.category || "Allgemeine Versicherungsformulare").trim()))));
   let tabBar = document.getElementById("pthDocTabs");
   if (!tabBar) {
     tabBar = document.createElement("div");
@@ -4083,7 +4083,7 @@ window.pthApplyAdminVisibility = function() {
       if (location.hash.startsWith("#pthsync=")) {
         const data = JSON.parse(decodeURIComponent(location.hash.slice(9)));
         if (Array.isArray(data.docs)) localStorage.setItem("pth_hp_docs", JSON.stringify(data.docs));
-        if (Array.isArray(data.hid)) localStorage.setItem("pth_hp_hidden_folders", JSON.stringify(data.hid));
+        if (Array.isArray(data.hid)) localStorage.setItem("pth_hp_hidden_folders", JSON.stringify(data.hid)); if (Array.isArray(data.cats)) localStorage.setItem("pth_doc_cats", JSON.stringify(data.cats));
       }
     } catch(e) {}
     if (typeof window.pthApplyAdminVisibility === "function") window.pthApplyAdminVisibility();
@@ -4098,6 +4098,7 @@ window.pthApplyAdminVisibility = function() {
 </script>
 </body>
 </html>
+
 
 
 
